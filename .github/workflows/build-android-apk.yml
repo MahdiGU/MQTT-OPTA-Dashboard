@@ -18,12 +18,31 @@ on:
       - Android_FLOW_Design
       - Android_Orange_Live_Design
       - Android_Flock_Age_Pads
+      - Opta_Fans_Pads_Feedback
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  verify-firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: '1.4.1'
+      - name: Compile the Opta feedback firmware
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:mbed_opta@4.6.0
+          arduino-cli lib install ArduinoMqttClient@0.1.8 Arduino_Opta_Blueprint@0.2.9
+          arduino-cli compile --fqbn arduino:mbed_opta:opta firmware/opta_mqtt_control_v4_0_phase1 --output-dir firmware-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElMAJD-Opta-4.2.0-compile-check
+          path: firmware-build/
+          retention-days: 30
   build-apk:
     runs-on: ubuntu-24.04
     steps:
@@ -67,13 +86,13 @@ jobs:
           "$signer" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
 
       - name: Create named install package
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ElMajd-Automation-1.18.0.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ElMajd-Automation-1.19.0.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ElMajd-Automation-debug-apk
           path: |
-            app/build/outputs/apk/debug/ElMajd-Automation-1.18.0.apk
+            app/build/outputs/apk/debug/ElMajd-Automation-1.19.0.apk
           if-no-files-found: error
           retention-days: 30

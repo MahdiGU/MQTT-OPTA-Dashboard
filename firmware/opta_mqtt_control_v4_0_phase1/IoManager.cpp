@@ -38,13 +38,16 @@ void IoManager::capture(TelemetryFrame& frame) const {
     frame.inputs[i] = digitalRead(DIGITAL_INPUT_PINS[i]) == HIGH;
   }
   frame.temperature = readTemperature();
-  captureFeedChains(frame);
+  captureExpansionFeedback(frame);
 }
 
-void IoManager::captureFeedChains(TelemetryFrame& frame) const {
-  frame.feedChainsAvailable = false;
-  frame.feedChainMask = 0;
-  const uint8_t slot = Config::FEED_CHAIN_EXPANSION_SLOT;
+void IoManager::captureExpansionFeedback(TelemetryFrame& frame) const {
+  frame.feedChainsAvailable = true;
+  frame.feedChainMask = Config::FEED_CHAIN_SIMULATION_MASK & 0xFFF;
+  frame.expansionAvailable = false;
+  frame.fanFeedbackMask = 0;
+  frame.coolingPadMask = 0;
+  const uint8_t slot = Config::FEEDBACK_EXPANSION_SLOT;
   if (slot >= OptaController.getExpansionNum() ||
       OptaController.getExpansionType(slot) != EXPANSION_OPTA_DIGITAL_MEC) {
     return;
@@ -56,12 +59,17 @@ void IoManager::captureFeedChains(TelemetryFrame& frame) const {
     return;
   }
 
-  for (uint8_t chain = 0; chain < sizeof(Config::FEED_CHAIN_INPUTS); ++chain) {
-    if (expansion->digitalRead(Config::FEED_CHAIN_INPUTS[chain], false) == HIGH) {
-      frame.feedChainMask |= 1u << chain;
+  for (uint8_t fan = 0; fan < 8; ++fan) {
+    if (expansion->digitalRead(Config::FAN_INPUTS[fan], false) == HIGH) {
+      frame.fanFeedbackMask |= 1u << fan;
     }
   }
-  frame.feedChainsAvailable = true;
+  for (uint8_t pad = 0; pad < 2; ++pad) {
+    if (expansion->digitalRead(Config::PAD_INPUTS[pad], false) == HIGH) {
+      frame.coolingPadMask |= 1u << pad;
+    }
+  }
+  frame.expansionAvailable = true;
 }
 
 void IoManager::setOutput(uint8_t index, bool on) {

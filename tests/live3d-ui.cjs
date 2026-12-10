@@ -78,7 +78,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#historyDialog').getAttribute('data-sensor'), 'I4');
     await page.click('#closeChart');
     await page.click('[data-live3d-item="silo-1"]');
-    assert.match(await page.locator('#live3dSelectedSource').textContent(), /I6/);
+    assert.match(await page.locator('#live3dSelectedSource').textContent(), /Simulation/);
     await inventory.click();
     assert.match(await page.locator('#live3dSelectedName').textContent(), /Dépôt/);
     assert.equal(await page.locator('[data-live3d-view="depot"]').getAttribute('aria-pressed'), 'true');
@@ -145,7 +145,7 @@ const server = http.createServer((request, response) => {
     await page.waitForTimeout(300);
     if (process.env.UI_SCREENSHOT) await page.screenshot({ path: process.env.UI_SCREENSHOT, fullPage: true });
     // A subsequent frame replaces the bitmask; zeros must never inherit earlier running states.
-    await send({ feed_chains: 0, outputs: { D0: 0, D1: 0, D2: 0, D3: 0 }, leds: { L0: 0, L1: 0, L2: 0, L3: 0 }, inputs: { ...await page.evaluate(() => sample.inputs), I7: 0 } });
+    await send({ feed_chains: 0, fan_feedback: 0, cooling_pads: 0, outputs: { D0: 0, D1: 0, D2: 0, D3: 0 }, leds: { L0: 0, L1: 0, L2: 0, L3: 0 }, inputs: { ...await page.evaluate(() => sample.inputs), I7: 0 } });
     assert.equal(await page.locator('[data-live3d-item][data-state="stopped"]').count(), 27);
     await send({ feed_chains: 4096 });
     assert.equal(await page.locator('[data-live3d-item^="feed-"][data-state="unavailable"]').count(), 12);

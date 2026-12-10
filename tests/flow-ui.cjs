@@ -68,6 +68,19 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await shot('overview');await page.click('[data-nav="production"]');await page.click('#webProductionExport');const exported=await page.evaluate(()=>testCalls.filter(([a])=>a==='csv').at(-1)[1]);assert.match(exported.csv,/2026-11-11/);assert.match(exported.filename,/ElMAJD-production-2026-11-12\.csv/);
   await page.click('[data-nav="status"]');await shot('status');
   assert.equal(await page.locator('.fan-card[data-flow-state="stopped"]').count(),6);
+  await send({fan_feedback:192,cooling_pads:1,outputs:{D0:0,D1:0,D2:0,D3:0},leds:{L0:0,L1:0,L2:0,L3:0}});
+  assert.equal(await page.locator('#fan-6').getAttribute('data-flow-state'),'running');
+  assert.equal(await page.locator('#fan-7').getAttribute('data-flow-state'),'running','V7 and V8 share physical I7');
+  assert.equal(await page.locator('#coolingPad').getAttribute('data-state'),'running');
+  assert.equal(await page.locator('#coolingPadRight').getAttribute('data-state'),'stopped','left and right pads are independent');
+  await page.click('#coolingPadRight');
+  assert.equal(await page.locator('#historyDialog').getAttribute('data-sensor'),'P2');
+  await page.click('#closeChart');
+  await send({fan_feedback:null,cooling_pads:null,outputs:{D0:1,D1:1,D2:1,D3:1},leds:{L0:1,L1:1,L2:1,L3:1}});
+  assert.equal(await page.locator('.fan-card[data-flow-state="unavailable"]').count(),8,'relay commands never replace missing feedback');
+  assert.equal(await page.locator('#coolingPad').getAttribute('data-state'),'unavailable');
+  await send({fan_feedback:18,cooling_pads:3});
+
   await page.click('[data-nav="live3d"]');
   assert.equal(await page.locator('#wlBuilding').isVisible(),true);
   assert.equal(await page.locator('script[src="live3d-scene.bundle.js"]').count(),0,'architectural mode avoids starting WebGL');
@@ -86,7 +99,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   assert.match(await page.evaluate(()=>e.chartTitle.textContent),/12/);
   await page.click('#closeChart');
   await shot('live3d');
-  await send({inputs:{I2:0,I3:1,I4:0,I5:0,I6:1,I7:0,I8:0}});
+  await send({cooling_pads:0,inputs:{I2:0,I3:1,I4:0,I5:0,I6:1,I7:0,I8:0}});
   await page.waitForFunction(()=>document.querySelector('#wlBuilding [data-wl-select="silo-1"]').dataset.state==='running');
   const grain=index=>page.locator(`#wlBuilding [data-wl-select="silo-${index}"] .wl-grain`).evaluate(n=>getComputedStyle(n).opacity);
   // Finish the short visual transition before inspecting its result.

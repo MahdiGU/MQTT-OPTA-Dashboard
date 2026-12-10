@@ -1,0 +1,22 @@
+/* Physical feedback is independent of relay commands. Missing fields stay unknown. */
+(() => {
+  const maskBit = (mask, bit, max) => Number.isInteger(mask) && mask >= 0 && mask <= max
+    ? (mask >> bit) & 1 : null;
+  const api = {
+    fan: (p, index) => maskBit(p?.fan_feedback, Math.min(index, 6), 255),
+    pad: (p, index) => maskBit(p?.cooling_pads, index, 3),
+    simulated: p => p?.feed_chains_mode === 'simulation',
+  };
+  window.OptaFeedback = api;
+  I18n.add({
+    'Left cooling pad': 'Pad cooling gauche', 'Right cooling pad': 'Pad cooling droit',
+    'Expansion I1–I7 · V7/V8 shared': 'Extension I1–I7 · V7/V8 commun',
+    'Expansion I8 left · I9 right': 'Extension I8 gauche · I9 droit',
+    'Fan running feedback': 'Retour de marche du ventilateur',
+    'V7/V8 share expansion I7; their individual states cannot be distinguished.': 'V7/V8 partagent I7 de l’extension ; leurs états individuels ne peuvent pas être distingués.',
+    'Independent expansion feedback: left I8, right I9.': 'Retours indépendants de l’extension : gauche I8, droit I9.',
+    'Simulation · no physical chain inputs': 'Simulation · aucune entrée physique de chaîne',
+    'Simulated running': 'Marche simulée', 'Simulated stopped': 'Arrêt simulé',
+    'Stopped': 'À l’arrêt', 'Running confirmed': 'Marche confirmée',
+  });
+})();

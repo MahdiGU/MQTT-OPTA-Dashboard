@@ -1,5 +1,5 @@
 /*
-  ElMAJD Automation - Arduino Opta firmware 4.0.0-phase1
+  ElMAJD Automation - Arduino Opta firmware 4.2.0-fans-pads
 
   Phase 1 changes from v3.3:
   - sensor, I/O, time, encoding and buffering are separate modules;
@@ -9,7 +9,9 @@
   - boot_id + seq is the cloud idempotency key;
   - captured_at is populated after NTP synchronization;
   - I1 uses the approved 0-10 V = -50..100 C baseline;
-  - I2-I6 are binary full/empty sensors and I7 is cooling control feedback;
+  - I2-I6 are binary full/empty sensors; main I7/I8 are reserved legacy telemetry;
+  - expansion I1-I6: V1-V6, I7: shared V7/V8, I8: left pad, I9: right pad;
+  - feeding chains are explicitly simulated and have no physical input mapping;
   - relay/LED values remain command/control status, not proof of equipment motion.
 
   MQTT telemetry and commands use QoS 0. Commands must never be retained.

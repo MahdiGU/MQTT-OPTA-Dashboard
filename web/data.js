@@ -1,3 +1,4 @@
+const feedbackBit=(value,index,max)=>Number.isInteger(value)&&value>=0&&value<=max?(value>>index)&1:null;
 export const bit = value => value === true || value === 1 ? 1 : value === false || value === 0 ? 0 : null;
 export const businessDate = () => new Date(Date.now() + 3600000).toISOString().slice(0, 10);
 export function telemetry(row) {
@@ -6,6 +7,9 @@ export function telemetry(row) {
     device_id: row.device_id, mqtt_status: row.mqtt_status, received_at: row.received_at,
     captured_at: row.captured_at, firmware: row.firmware_version, replay: row.replay,
     seq: row.seq, up_s: row.up_s, rssi: row.rssi,
+    fan_feedback: raw.fan_feedback ?? row.fan_feedback ?? null,
+    cooling_pads: raw.cooling_pads ?? row.cooling_pads ?? null,
+    feed_chains_mode: raw.feed_chains_mode ?? row.feed_chains_mode ?? null,
     feed_chains: raw.feed_chains ?? row.feed_chains ?? null,
     feed_chains_received_at: raw.feed_chains_received_at ?? row.feed_chains_received_at ?? null,
     outputs: Object.fromEntries([0,1,2,3].map(n => ['D'+n, bit(row['d'+n])])),
@@ -16,7 +20,9 @@ export function telemetry(row) {
 }
 export function history(rows) {
   return rows.map(row => ({t: Date.parse(row.bucket_start), temp: row.temp_last,
-    ...Object.fromEntries([2,3,4,5,6,7].map(n => ['I'+n, bit(row['i'+n+'_last'])]))
+    ...Object.fromEntries([2,3,4,5,6,7].map(n => ['I'+n, bit(row['i'+n+'_last'])])),
+    ...Object.fromEntries(Array.from({length:8},(_,n)=>['V'+(n+1),feedbackBit(row.equipment_last?.fan_feedback,Math.min(n,6),255)])),
+    P1: feedbackBit(row.equipment_last?.cooling_pads,0,3), P2: feedbackBit(row.equipment_last?.cooling_pads,1,3)
   })).filter(row => Number.isFinite(row.t));
 }
 export function operation(action, input, farm) {

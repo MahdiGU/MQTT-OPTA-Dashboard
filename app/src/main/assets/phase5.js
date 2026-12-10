@@ -195,7 +195,7 @@
       e.updated.textContent=`Measured: ${source?new Date(source).toLocaleString(I18n.locale()):'time unavailable'} • received: ${p.received_at?new Date(p.received_at).toLocaleTimeString():'—'}`;
       if(p.i1?.temp_c===null||p.i1?.temp_c===undefined){e.temp.textContent=e.otemp.textContent='—';e.tempStatus.textContent=e.otempStatus.textContent='Temperature unavailable';}
       else {const t=+p.i1.temp_c;e.alert.textContent=`Temperature is at or above ${criticalC} °C`;e.alert.classList.toggle('show',t>=criticalC);e.tempStatus.textContent=e.otempStatus.textContent=t>=criticalC?'Critical temperature':t>=warningC?'Temperature warning':'Below warning threshold';}
-      $('coolingPadDescription').textContent=p.inputs.I7===1?'Running — auxiliary contact confirmed':'Not running — auxiliary contact open';
+      [0,1].forEach(i=>{const value=OptaFeedback.pad(p,i);$('coolingPadDescription'+(i?'Right':'')).textContent=I18n.text(value===null?'No recent data':value?'Cooling active':'Stopped');});
     }
     controls();
   };

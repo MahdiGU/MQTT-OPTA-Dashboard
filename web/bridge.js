@@ -55,7 +55,7 @@ async function configuration(){return once('configuration',async()=>{
 });}
 async function samples(){return once('samples',async()=>{
   const generation=epoch;authenticated();const since=new Date(Date.now()-43200000).toISOString();
-  const rows=await unwrap(client.from('telemetry_five_minute').select('bucket_start,temp_last,i2_last,i3_last,i4_last,i5_last,i6_last,i7_last').eq('farm_id',farm.id).gte('bucket_start',since).order('bucket_start').limit(160));
+  const rows=await unwrap(client.from('telemetry_five_minute').select('bucket_start,temp_last,i2_last,i3_last,i4_last,i5_last,i6_last,i7_last,equipment_last').eq('farm_id',farm.id).gte('bucket_start',since).order('bucket_start').limit(160));
   announce('history',history(rows),generation);
 });}
 async function shared(){return once('shared',async()=>{

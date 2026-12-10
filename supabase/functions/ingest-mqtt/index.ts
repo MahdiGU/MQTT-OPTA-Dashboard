@@ -102,12 +102,24 @@ Deno.serve(async (request) => {
     const buffer = object(telemetry.buffer);
     const feedChains = telemetry.feed_chains;
     // Older firmware omits the field. Keep other telemetry usable if this optional reading is invalid.
-    const rawPayload = feedChains === undefined ? telemetry : {
+    const rawPayload = {
       ...telemetry,
-      feed_chains: typeof feedChains === "number" && Number.isInteger(feedChains)
-          && feedChains >= 0 && feedChains <= 0xfff ? feedChains : null,
-      feed_chains_received_at: receivedAt,
+      ...(feedChains === undefined ? {} : {
+        feed_chains: typeof feedChains === "number" && Number.isInteger(feedChains)
+            && feedChains >= 0 && feedChains <= 0xfff ? feedChains : null,
+        feed_chains_received_at: receivedAt,
+      }),
     };
+    for (const [key, max] of [["fan_feedback", 255], ["cooling_pads", 3]] as const) {
+      if (telemetry[key] !== undefined) {
+        const value = telemetry[key];
+        rawPayload[key] = typeof value === "number" && Number.isInteger(value)
+          && value >= 0 && value <= max ? value : null;
+      }
+    }
+    if (telemetry.feed_chains_mode !== undefined) {
+      rawPayload.feed_chains_mode = telemetry.feed_chains_mode === "simulation" ? "simulation" : null;
+    }
     const normalized = {
       received_at: receivedAt,
       captured_at: capturedAt(telemetry.captured_at),

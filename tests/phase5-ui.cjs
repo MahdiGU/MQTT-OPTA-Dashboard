@@ -34,8 +34,8 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     const sendFeed=(mask,age=0)=>page.evaluate(({mask,age})=>elMajdNativeEvent('telemetry',
       JSON.stringify({...sample,feed_chains:mask,captured_at:new Date(Date.now()-age).toISOString(),mqtt_status:'online'})),{mask,age});
     await sendFeed(2081); // I1, I6, I12
-    for (const input of [1,6,12]) assert.match(await feedTile(input).innerText(),/En marche/);
-    assert.match(await feedTile(2).innerText(),/À l’arrêt/);
+    for (const input of [1,6,12]) assert.match(await feedTile(input).innerText(),/Marche simulée/);
+    assert.match(await feedTile(2).innerText(),/Arrêt simulé/);
     const trackAnimation=input=>feedTile(input).locator('.feed-chain-track').evaluate(el=>getComputedStyle(el).animationName);
     assert.equal(await trackAnimation(1),'feed-chain-travel');
     assert.equal(await trackAnimation(2),'none');

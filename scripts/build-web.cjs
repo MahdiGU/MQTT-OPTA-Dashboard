@@ -4,7 +4,7 @@ fs.mkdirSync(out,{recursive:true});
 // Explicit asset allowlist: no firmware, keystores, Android config or backend artifacts.
 const assets=['flow.css','flow-scene.css','flow-building.png','flow-logo.svg','flow-data.js','flow-ui.js',
   'flow-scene-view.js','flow-performance.js','i18n.js','phase5.js','account.js','history.js','feed-chains.js',
-  'live3d.js','live3d.css','live3d-scene.bundle.js','THREE-LICENSE.txt','elmajd-icon.png'];
+  'equipment-feedback.js','live3d.js','live3d.css','live3d-scene.bundle.js','THREE-LICENSE.txt','elmajd-icon.png'];
 for(const asset of assets)fs.copyFileSync(path.join(source,asset),path.join(out,asset));
 fs.copyFileSync(path.join(root,'web/flock-age.js'),path.join(out,'web-flock-age.js'));
 fs.copyFileSync(path.join(root,'web/performance.js'),path.join(out,'flow-performance.js'));

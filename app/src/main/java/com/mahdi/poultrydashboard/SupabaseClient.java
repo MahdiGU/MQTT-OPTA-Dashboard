@@ -96,6 +96,7 @@ final class SupabaseClient {
     String readLatest() throws Exception {
         ensureSession();
         String path = "/rest/v1/device_latest?select=device_id,mqtt_status,received_at,captured_at,firmware_version,replay,buffer_pending,seq,up_s,rssi,volts,temp_c,sensor_fault,d0,d1,d2,d3,l0,l1,l2,l3,i2,i3,i4,i5,i6,i7,i8"
+            + ",fan_feedback:raw_payload-%3Efan_feedback,cooling_pads:raw_payload-%3Ecooling_pads,feed_chains_mode:raw_payload-%3E%3Efeed_chains_mode"
             + ",feed_chains:raw_payload-%3Efeed_chains,feed_chains_received_at:raw_payload-%3E%3Efeed_chains_received_at"
             + "&farm_id=eq." + farmId + "&order=received_at.desc&limit=1";
         JSONArray rows = new JSONArray(request("GET", path, null, null, accessToken));
@@ -117,6 +118,9 @@ final class SupabaseClient {
             .put("received_at", row.optString("received_at", ""))
             .put("captured_at", row.opt("captured_at"))
             .put("firmware", row.opt("firmware_version"))
+            .put("fan_feedback", feedSource.opt("fan_feedback"))
+            .put("cooling_pads", feedSource.opt("cooling_pads"))
+            .put("feed_chains_mode", feedSource.opt("feed_chains_mode"))
             .put("feed_chains", feedSource.opt("feed_chains"))
             .put("feed_chains_received_at", feedSource.opt("feed_chains_received_at"))
             .put("replay", row.optBoolean("replay"))
@@ -226,7 +230,7 @@ final class SupabaseClient {
     String readHistory(long sinceMs) throws Exception {
         ensureSession();
         String since = URLEncoder.encode(Instant.ofEpochMilli(sinceMs).toString(), StandardCharsets.UTF_8);
-        String path = "/rest/v1/telemetry_five_minute?select=bucket_start,temp_last,i2_last,i3_last,i4_last,i5_last,i6_last,i7_last"
+        String path = "/rest/v1/telemetry_five_minute?select=bucket_start,temp_last,i2_last,i3_last,i4_last,i5_last,i6_last,i7_last,equipment_last"
             + "&farm_id=eq." + farmId + "&bucket_start=gte." + since + "&order=bucket_start.asc&limit=1000";
         JSONArray rows = new JSONArray(request("GET", path, null, null, accessToken));
         JSONArray result = new JSONArray();
@@ -240,7 +244,11 @@ final class SupabaseClient {
                 .put("I4", historyBit(row,"i4_last"))
                 .put("I5", historyBit(row,"i5_last"))
                 .put("I6", historyBit(row,"i6_last"))
-                .put("I7", historyBit(row,"i7_last")));
+                .put("I7", historyBit(row,"i7_last"))
+                .put("P1", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",0,3))
+                .put("P2", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",1,3)));
+            JSONObject point = result.getJSONObject(result.length()-1);
+            for(int fan=0;fan<8;fan++) point.put("V"+(fan+1),feedbackBit(row.optJSONObject("equipment_last"),"fan_feedback",Math.min(fan,6),255));
         }
         return result.toString();
     }
@@ -275,6 +283,14 @@ final class SupabaseClient {
 
     private static int bit(JSONObject row, String key) {
         return row.optBoolean(key, false) ? 1 : 0;
+    }
+
+    private static Object feedbackBit(JSONObject source, String key, int bit, int max) {
+        Object value = source == null ? null : source.opt(key);
+        if (!(value instanceof Number)) return JSONObject.NULL;
+        double number = ((Number)value).doubleValue();
+        if (!Double.isFinite(number) || number < 0 || number > max || number != Math.floor(number)) return JSONObject.NULL;
+        return (((int)number) >> bit) & 1;
     }
 
     private static Object historyBit(JSONObject row, String key) {

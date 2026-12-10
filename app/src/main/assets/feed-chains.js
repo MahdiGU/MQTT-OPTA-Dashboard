@@ -2,11 +2,11 @@
   I18n.add({
     'Feed chains': 'Chaînes d’aliment',
     'Running feedback': 'Retours de marche',
-    'Expansion inputs I1–I12': 'Entrées I1–I12 de l’extension',
+    'Simulation · no physical chain inputs': 'Simulation · aucune entrée physique de chaîne',
     'Row 1': 'Rangée 1', 'Row 2': 'Rangée 2', 'Row 3': 'Rangée 3', 'Row 4': 'Rangée 4',
     'Level 1': 'Étage 1', 'Level 2': 'Étage 2', 'Level 3': 'Étage 3',
     'Chain running': 'En marche', 'Chain stopped': 'À l’arrêt', 'Chain status unavailable': 'Indisponible',
-    'Waiting for expansion signals': 'En attente des signaux de l’extension',
+    'Simulation · no physical chain inputs': 'Simulation · aucune entrée physique de chaîne',
     'No recent expansion reading': 'Aucune lecture récente de l’extension',
   });
 
@@ -55,7 +55,7 @@
       const input = row * 3 + level + 1;
       return `<div class="feed-chain-tile" data-input="${input}">
         ${symbol}
-        <strong>Level ${level + 1}</strong><small>I${input}</small>
+        <strong>Level ${level + 1}</strong><small>Simulation</small>
         <span class="feed-chain-state">Chain status unavailable</span>
       </div>`;
     }).join('');
@@ -65,9 +65,9 @@
 
   document.querySelector('#siloGrid').closest('.panel').insertAdjacentHTML('afterend', `
     <section class="panel" id="feedChainPanel" aria-labelledby="feedChainTitle">
-      <div class="panel-head"><div><div class="eyebrow">Running feedback</div>
-      <h3 id="feedChainTitle">Feed chains</h3></div><span class="hint">Expansion inputs I1–I12</span></div>
-      <p id="feedChainSummary" class="feed-chain-summary">Waiting for expansion signals</p>
+      <div class="panel-head"><div><div class="eyebrow">Simulation</div>
+      <h3 id="feedChainTitle">Feed chains</h3></div><span class="hint">Simulation · no physical chain inputs</span></div>
+      <p id="feedChainSummary" class="feed-chain-summary">Simulation · no physical chain inputs</p>
       ${rows}
     </section>`);
 
@@ -80,17 +80,17 @@
   function update() {
     clearTimeout(expiryTimer);
     const mask = latest?.feed_chains;
-    const valid = Number.isInteger(mask) && mask >= 0 && mask <= 0xfff;
+    const valid = OptaFeedback.simulated(latest) && Number.isInteger(mask) && mask >= 0 && mask <= 0xfff;
     const timestamp = Date.parse(latest?.captured_at ?? latest?.feed_chains_received_at);
     const remaining = maxAgeMs - Math.max(0, Date.now() - timestamp);
     const available = valid && state.cloud && latest.mqtt_status !== 'offline' && remaining > 0;
-    summary.textContent = available ? 'Running feedback' :
-      valid ? 'No recent expansion reading' : 'Waiting for expansion signals';
+    summary.textContent = available ? 'Simulation · no physical chain inputs' :
+      valid ? 'No recent expansion reading' : 'Simulation · no physical chain inputs';
     tiles.forEach((tile, bit) => {
       const status = available ? ((mask & (1 << bit)) ? 'running' : 'stopped') : 'unavailable';
       tile.dataset.state = status;
       tile.querySelector('.feed-chain-state').textContent = {
-        running: 'Chain running', stopped: 'Chain stopped', unavailable: 'Chain status unavailable',
+        running: 'Simulated running', stopped: 'Simulated stopped', unavailable: 'Chain status unavailable',
       }[status];
     });
     if (available) expiryTimer = setTimeout(update, remaining + 1);

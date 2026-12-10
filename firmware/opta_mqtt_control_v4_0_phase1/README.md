@@ -1,4 +1,6 @@
-# ElMAJD Opta Firmware 4.0.0 Phase 1
+# ElMAJD Opta Firmware 4.2.0 — fan and pad feedback
+
+**Current wiring supersedes the historical 4.1 mapping below.** AFX00005 slot 0: I1–I6 = V1–V6, I7 = shared V7/V8, I8 = left pad, I9 = right pad. Feeding chains have no physical inputs and use the explicitly labelled simulation mask in `Config.h`. Main I7 is no longer the source of cooling-pad status. See [wiring, payload and acceptance checks](../../docs/phase-5/09-expansion-fans-pads.md).
 
 This project evolves the approved v3.3 firmware on the `Phase_1_Opta_Firmware` branch. It does not replace or rewrite the v3.3 baseline.
 
@@ -68,7 +70,7 @@ Populate the Wi-Fi and MQTT placeholders only in a private working copy. Never c
 - I8: reserved.
 - D0-D3 and L0-L3: command/control state only; they do not prove actual fan rotation.
 
-## AFX00005 feed chain feedback (4.1.0)
+## Historical AFX00005 feed chain feedback (4.1.0 — superseded)
 
 Install `Arduino_Opta_Blueprint` **0.2.9** in Arduino IDE Library Manager. The board remains `arduino:mbed_opta:opta`. Keep your site's Wi-Fi, broker and device settings in a private copy of `Config.h`. The sketch reads the AFX00005 (D1608E) immediately to the right of the OPTA, at expansion slot 0.
 

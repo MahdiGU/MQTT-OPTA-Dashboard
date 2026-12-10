@@ -18,5 +18,8 @@ struct TelemetryFrame {
   bool inputs[7];  // I2..I8
   uint16_t feedChainMask;
   bool feedChainsAvailable;
+  uint8_t fanFeedbackMask;
+  uint8_t coolingPadMask;
+  bool expansionAvailable;
   TemperatureReading temperature;
 };

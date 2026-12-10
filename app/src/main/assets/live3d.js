@@ -18,12 +18,12 @@
     'Equipment details': 'Détails de l’équipement', 'Tap the model or choose an item below.': 'Touchez le modèle ou choisissez un élément ci-dessous.',
     'Front view · 2 + (2 × 2) + 2': 'Vue de face · 2 + (2 × 2) + 2',
     'Control active': 'Commande active', 'Control inactive': 'Commande inactive',
-    'Fan state follows the relay or LED control. Rotation feedback is not installed.': 'L’état du ventilateur suit la commande relais ou LED. Le retour de rotation reste à installer.',
+    'V7/V8 share expansion I7; their individual states cannot be distinguished.': 'V7/V8 partagent I7 de l’extension ; leurs états individuels ne peuvent pas être distingués.',
     'Running confirmed': 'Marche confirmée', 'Stopped': 'À l’arrêt',
     'Expansion running feedback': 'Retour de marche de l’extension',
-    'Shared I7 auxiliary feedback': 'Retour auxiliaire I7 commun',
-    'Both pads display the same I7 signal. Individual pad faults cannot be distinguished.': 'Les deux pads affichent le même signal I7. Un défaut propre à un pad ne peut pas être distingué.',
-    'Feed-chain running feedback from expansion input': 'Retour de marche de chaîne sur l’entrée extension',
+    'Independent expansion feedback: left I8, right I9.': 'Retour auxiliaire I7 commun',
+    'Independent expansion feedback: left I8, right I9.': 'Retours indépendants de l’extension : gauche I8, droit I9.',
+    'Simulation · no physical chain inputs': 'Simulation · aucune entrée physique de chaîne',
     'Waiting for live telemetry': 'En attente des données en direct',
     'Live telemetry': 'Données en direct', 'Telemetry delayed': 'Données retardées',
     'Illustrative preview': 'Aperçu simulé', 'Preview data — not connected to the farm': 'Données simulées — aperçu du bâtiment',
@@ -58,14 +58,14 @@
   const equipment = [
     ...FANS.map(([section, key], index) => ({
       id: `fan-${index}`, kind: 'fan', title: `Fan ${index + 1}`, short: `V${index + 1}`,
-      source: key, section, key,
+      source: `EXT I${Math.min(index, 6) + 1}`, section, key, historyKey: `V${index + 1}`,
     })),
     ...Array.from({ length: 12 }, (_, index) => ({
       id: `feed-${index}`, kind: 'feed', row: Math.floor(index / 3) + 1, level: index % 3 + 1,
-      short: `R${Math.floor(index / 3) + 1} · E${index % 3 + 1}`, source: `I${index + 1}`, bit: index,
+      short: `R${Math.floor(index / 3) + 1} · E${index % 3 + 1}`, source: 'Simulation', bit: index,
     })),
     ...Array.from({ length: 2 }, (_, index) => ({
-      id: `pad-${index}`, kind: 'pad', title: `Pad ${index + 1}`, short: `P${index + 1}`, source: 'I7',
+      id: `pad-${index}`, kind: 'pad', title: index === 0 ? 'Left cooling pad' : 'Right cooling pad', short: `P${index + 1}`, source: `EXT I${index + 8}`, historyKey: `P${index + 1}`, bit: index,
     })),
     ...Array.from({ length: 3 }, (_, index) => ({
       id: `cistern-${index}`, kind: 'cistern', title: `Cistern ${index + 1}`, short: `C${index + 1}`, source: `I${index + 2}`,
@@ -100,9 +100,9 @@
         <h2 id="live3dTitle">3D live visualisation</h2><p>Explore the house and tap an equipment item to inspect its status.</p></div></div>
       <div class="live3d-data"><span id="live3dDataState" data-state="unavailable">Waiting for live telemetry</span><time id="live3dTime"></time></div>
       <div class="live3d-summary" aria-label="Equipment status">
-        <div>${svg('fan')}<span>Fans</span><strong id="live3dFanCount">— / 8</strong><small>Control status</small></div>
-        <div>${svg('feed')}<span>Chains</span><strong id="live3dFeedCount">— / 12</strong><small>Running feedback</small></div>
-        <div data-kind="pad" id="live3dPadSummary">${svg('pad')}<span>Pads</span><strong id="live3dPadCount">— / 2</strong><small>Shared I7 auxiliary feedback</small></div>
+        <div>${svg('fan')}<span>Fans</span><strong id="live3dFanCount">— / 8</strong><small>Fan running feedback</small></div>
+        <div>${svg('feed')}<span>Chains</span><strong id="live3dFeedCount">— / 12</strong><small>Simulation · no physical chain inputs</small></div>
+        <div data-kind="pad" id="live3dPadSummary">${svg('pad')}<span>Pads</span><strong id="live3dPadCount">— / 2</strong><small>Independent expansion feedback: left I8, right I9.</small></div>
       </div>
       <section class="live3d-model" aria-label="3D house">
         <div class="live3d-viewbar" role="group" aria-label="Camera view">
@@ -141,12 +141,12 @@
           <small><span>Latest stock date</span> · <span id="live3dStockDate">—</span></small>
         </button><p class="live3d-note">Actual flock × 7 eggs · 30 eggs per tray</p><p class="live3d-note">Tray stacks are a scaled illustration of saved egg stock.</p>
       </section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Fans</h3><span class="hint">D0–D3 · L0–L3</span></div>
-        <div class="live3d-fans">${tiles('fan')}</div><p class="live3d-note">Fan state follows the relay or LED control. Rotation feedback is not installed.</p></section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Feed chains</h3><span class="hint">Expansion inputs I1–I12</span></div>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Fans</h3><span class="hint">Expansion I1–I7 · V7/V8 shared</span></div>
+        <div class="live3d-fans">${tiles('fan')}</div><p class="live3d-note">V7/V8 share expansion I7; their individual states cannot be distinguished.</p></section>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Feed chains</h3><span class="hint">Simulation · no physical chain inputs</span></div>
         <div class="live3d-chains">${tiles('feed')}</div></section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Cooling pads</h3><span class="hint">Input I7</span></div>
-        <div class="live3d-pads">${tiles('pad')}</div><p class="live3d-note">Both pads display the same I7 signal. Individual pad faults cannot be distinguished.</p></section>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Cooling pads</h3><span class="hint">Expansion I8 left · I9 right</span></div>
+        <div class="live3d-pads">${tiles('pad')}</div><p class="live3d-note">Independent expansion feedback: left I8, right I9.</p></section>
       <p class="live3d-note">Based on your pictures. Building dimensions and equipment positions are indicative.</p>
     </section>`);
   document.querySelector('[data-nav="status"]').insertAdjacentHTML('afterend', `
@@ -231,7 +231,8 @@
     if (item.kind === 'depot') return depotLabel();
     if (status === 'unavailable') return I18n.text('No recent data');
     if (item.kind === 'cistern' || item.kind === 'silo') return I18n.text(status === 'running' ? 'Full' : 'Empty');
-    if (item.kind === 'fan') return I18n.text(status === 'running' ? 'Control active' : 'Control inactive');
+    if (item.kind === 'fan') return I18n.text(status === 'running' ? 'Running confirmed' : 'Stopped');
+    if (item.kind === 'feed') return I18n.text(status === 'running' ? 'Simulated running' : 'Simulated stopped');
     return I18n.text(status === 'running' ? 'Running confirmed' : 'Stopped');
   }
   function details() {
@@ -241,7 +242,7 @@
     $('live3dSelectedState').textContent = stateLabel(item, statuses[item.id]);
     $('live3dDetail').dataset.state = statuses[item.id];
     $('live3dDetail').dataset.kind = item.kind;
-    const level = item.kind === 'cistern' || item.kind === 'silo';
+    const level = ['cistern','silo','fan','pad'].includes(item.kind);
     $('live3dLevelHistory').classList.toggle('hidden', !level);
     $('live3dOpenProduction').classList.toggle('hidden', item.kind !== 'depot');
     if (item.kind === 'depot') {
@@ -249,8 +250,8 @@
       return;
     }
     const descriptions = {
-      fan: 'Fan state follows the relay or LED control. Rotation feedback is not installed.',
-      feed: 'Feed-chain running feedback from expansion input', pad: 'Shared I7 auxiliary feedback',
+      fan: 'V7/V8 share expansion I7; their individual states cannot be distinguished.',
+      feed: 'Simulation · no physical chain inputs', pad: 'Independent expansion feedback: left I8, right I9.',
       cistern: 'Binary level feedback', silo: 'Binary level feedback',
     };
     $('live3dSelectedSource').textContent = `${item.kind === 'feed' ? 'EXT · ' : ''}${item.source} · ${I18n.text(descriptions[item.kind])}`;
@@ -278,15 +279,15 @@
     telemetryAvailable = available;
     const feedTimestamp = Date.parse(latest?.captured_at || latest?.feed_chains_received_at);
     const feedAge = Date.now() - feedTimestamp;
-    const feedAvailable = available && Number.isInteger(latest.feed_chains)
+    const feedAvailable = available && OptaFeedback.simulated(latest) && Number.isInteger(latest.feed_chains)
       && latest.feed_chains >= 0 && latest.feed_chains <= 0xfff
       && Number.isFinite(feedAge) && feedAge >= -60_000 && feedAge < maxAge;
     for (const item of equipment) {
       if (item.kind === 'depot') continue;
       let signal;
       if (available) {
-        if (item.kind === 'fan') signal = latest[item.section]?.[item.key];
-        else if (item.kind === 'pad') signal = latest.inputs?.I7;
+        if (item.kind === 'fan') signal = OptaFeedback.fan(latest, Number(item.id.split('-')[1]));
+        else if (item.kind === 'pad') signal = OptaFeedback.pad(latest, item.bit);
         else if (item.kind === 'cistern' || item.kind === 'silo') signal = latest.inputs?.[item.source];
         else if (feedAvailable) signal = (latest.feed_chains >> item.bit) & 1;
       }
@@ -405,7 +406,8 @@
   $('live3dReset').onclick = () => screen.querySelector('[data-live3d-view="overview"]').click();
   $('live3dLevelHistory').onclick = () => {
     const item = equipment.find(candidate => candidate.id === selected);
-    if (item && (item.kind === 'cistern' || item.kind === 'silo')) $(`asset-${item.source}`).click();
+    if(item?.historyKey) document.querySelector('[data-sensor="'+item.historyKey+'"]')?.click();
+    else if(item) $(`asset-${item.source}`)?.click();
   };
   $('live3dOpenProduction').onclick = () => document.querySelector('[data-nav="production"]').click();
   $('live3dZoomIn').onclick = () => engine?.zoom(0.82);

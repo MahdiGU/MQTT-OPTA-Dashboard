@@ -16,7 +16,7 @@ class IoManager {
   void restoreLeds() const;
 
  private:
-  void captureFeedChains(TelemetryFrame& frame) const;
+  void captureExpansionFeedback(TelemetryFrame& frame) const;
   float readRtdVolts() const;
   TemperatureReading readTemperature() const;
 

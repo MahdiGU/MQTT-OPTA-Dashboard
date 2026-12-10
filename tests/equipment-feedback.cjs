@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const window={};vm.runInNewContext(fs.readFileSync('app/src/main/assets/equipment-feedback.js','utf8'),{window,I18n:{add(){}}});
+const f=window.OptaFeedback;
+for(let input=0;input<7;input++)for(let fan=0;fan<8;fan++)
+ assert.equal(f.fan({fan_feedback:1<<input},fan),Math.min(fan,6)===input?1:0);
+assert.equal(f.pad({cooling_pads:1},0),1);assert.equal(f.pad({cooling_pads:1},1),0);
+assert.equal(f.pad({cooling_pads:2},0),0);assert.equal(f.pad({cooling_pads:2},1),1);
+for(const bad of [undefined,null,true,false,'1',-1,256,1.5,Infinity])assert.equal(f.fan({fan_feedback:bad},0),null);
+for(const bad of [undefined,null,true,'1',-1,4,1.5])assert.equal(f.pad({cooling_pads:bad},0),null);
+assert.equal(f.fan({outputs:{D0:1},leds:{L0:1}},0),null,'commands are never physical feedback');
+assert.equal(f.pad({inputs:{I7:1}},0),null,'main I7 never substitutes for either pad');
+assert.equal(f.simulated({feed_chains_mode:'simulation'}),true);
+assert.equal(f.simulated({feed_chains:4095}),false,'legacy bitmask cannot be presented as live feedback');
+console.log('PASS: seven fan inputs, shared V7/V8, independent pads, invalid/missing feedback and explicit simulation');
