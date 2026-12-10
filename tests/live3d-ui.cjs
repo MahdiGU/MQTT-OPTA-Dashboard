@@ -78,7 +78,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#historyDialog').getAttribute('data-sensor'), 'I4');
     await page.click('#closeChart');
     await page.click('[data-live3d-item="silo-1"]');
-    assert.match(await page.locator('#live3dSelectedSource').textContent(), /Simulation/);
+    assert.match(await page.locator('#live3dSelectedSource').textContent(), /I6/);
     await inventory.click();
     assert.match(await page.locator('#live3dSelectedName').textContent(), /Dépôt/);
     assert.equal(await page.locator('[data-live3d-view="depot"]').getAttribute('aria-pressed'), 'true');
@@ -115,7 +115,7 @@ const server = http.createServer((request, response) => {
     await records([record(350)]);
     await page.click('[data-live3d-item="feed-5"]');
     assert.match(await page.locator('#live3dSelectedName').textContent(), /Rangée 2.*Étage 3/);
-    assert.match(await page.locator('#live3dSelectedSource').textContent(), /I6/);
+    assert.match(await page.locator('#live3dSelectedSource').textContent(), /Simulation/);
     await page.click('[data-live3d-view="fans"]');
     assert.equal(await page.locator('[data-live3d-view="fans"]').getAttribute('aria-pressed'), 'true');
     await page.locator('#live3dCanvas').scrollIntoViewIfNeeded();
