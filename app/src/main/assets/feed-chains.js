@@ -6,7 +6,6 @@
     'Row 1': 'Rangée 1', 'Row 2': 'Rangée 2', 'Row 3': 'Rangée 3', 'Row 4': 'Rangée 4',
     'Level 1': 'Étage 1', 'Level 2': 'Étage 2', 'Level 3': 'Étage 3',
     'Chain running': 'En marche', 'Chain stopped': 'À l’arrêt', 'Chain status unavailable': 'Indisponible',
-    'Simulation · no physical chain inputs': 'Simulation · aucune entrée physique de chaîne',
     'No recent expansion reading': 'Aucune lecture récente de l’extension',
   });
 

@@ -34,7 +34,7 @@
     <button type="button" data-wl-view="free" aria-pressed="false">${t('Free 3D view')}</button>
     <button type="button" data-wl-reset>${t('Reset view')}</button>
     <button type="button" data-wl-labels aria-pressed="true">${t('Hide labels')}</button></div>
-    <div id="wlBuilding" class="wl-building"></div><div class="wl-matrix"><h3>${t('Feeding-chain feedback')}</h3><div class="wl-matrix-grid" role="group" aria-label="${esc(t('Feed chains'))}"></div></div>
+    <div id="wlBuilding" class="wl-building"></div><div class="wl-matrix"><h3>${t('Feed chains: simulation only')}</h3><div class="wl-matrix-grid" role="group" aria-label="${esc(t('Feed chains'))}"></div></div>
     <p class="wl-scene-note">${t('Architectural illustration · indicative positions')}</p>`;
   model.before(workspace);workspace.append(scene,detail);scene.querySelector('#wlBuilding').after(model);
   const lists=document.createElement('details');lists.className='wl-equipment-lists';lists.innerHTML='<summary>'+t('Equipment lists')+'</summary><div class="wl-equipment-content"></div>';
@@ -110,6 +110,7 @@
   // Share the front illustration with Overview. Namespace every SVG resource so
   // gradients, textures and inventory nodes never collide with the 3D tab.
   const overviewCard=document.querySelector('.flow-building-card');overviewCard.classList.add('wl-overview-card');
+  const simulationNote=document.createElement('p');simulationNote.className='wl-simulation-note';simulationNote.textContent=t('Feed chains: simulation only');overviewCard.append(simulationNote);
   const overviewArt=document.getElementById('flowOverviewArt');overviewArt.id='wlOverviewBuilding';
   const overviewHeader=document.createElement('div');overviewHeader.className='wl-overview-header';
   overviewHeader.append(overviewCard.querySelector('.flow-building-title'),overviewCard.querySelector('.flow-temperature'));overviewCard.prepend(overviewHeader);

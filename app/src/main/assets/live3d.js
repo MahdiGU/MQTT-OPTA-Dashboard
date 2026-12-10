@@ -21,7 +21,6 @@
     'V7/V8 share expansion I7; their individual states cannot be distinguished.': 'V7/V8 partagent I7 de l’extension ; leurs états individuels ne peuvent pas être distingués.',
     'Running confirmed': 'Marche confirmée', 'Stopped': 'À l’arrêt',
     'Expansion running feedback': 'Retour de marche de l’extension',
-    'Independent expansion feedback: left I8, right I9.': 'Retour auxiliaire I7 commun',
     'Independent expansion feedback: left I8, right I9.': 'Retours indépendants de l’extension : gauche I8, droit I9.',
     'Simulation · no physical chain inputs': 'Simulation · aucune entrée physique de chaîne',
     'Waiting for live telemetry': 'En attente des données en direct',

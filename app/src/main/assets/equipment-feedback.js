@@ -16,6 +16,7 @@
     'V7/V8 share expansion I7; their individual states cannot be distinguished.': 'V7/V8 partagent I7 de l’extension ; leurs états individuels ne peuvent pas être distingués.',
     'Independent expansion feedback: left I8, right I9.': 'Retours indépendants de l’extension : gauche I8, droit I9.',
     'Simulation · no physical chain inputs': 'Simulation · aucune entrée physique de chaîne',
+    'Feed chains: simulation only': 'Chaînes d’aliment : simulation uniquement',
     'Simulated running': 'Marche simulée', 'Simulated stopped': 'Arrêt simulé',
     'Stopped': 'À l’arrêt', 'Running confirmed': 'Marche confirmée',
   });

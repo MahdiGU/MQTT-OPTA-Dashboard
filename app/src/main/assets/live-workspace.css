@@ -103,3 +103,5 @@ html[data-brand=elmajd] .wl-overview-card .flow-building-open{position:relative;
 html[data-brand=elmajd] .wl-overview-card .flow-explore{position:static;transform:none;margin:0 18px 18px;align-self:center;min-height:44px;white-space:normal;text-align:center}
 #wlOverviewBuilding[data-wl-active=false] .wl-rotor,#wlOverviewBuilding[data-wl-active=false] .wl-chain-links,#wlOverviewBuilding[data-wl-active=false] .wl-air{animation-play-state:paused}
 @media(max-width:600px){.wl-overview-header{padding:14px 14px 0;gap:8px}html[data-brand=elmajd] .wl-overview-header .flow-building-title{font-size:.8125rem}html[data-brand=elmajd] .wl-overview-header .flow-temperature{padding:8px 10px}html[data-brand=elmajd] .wl-overview-header .flow-temperature .overview-temp strong{font-size:1.8rem}html[data-brand=elmajd] .wl-overview-header .flow-temperature .overview-climate{max-width:150px}}
+
+.wl-simulation-note{margin:8px 16px 12px;color:#926318;font-size:.72rem;font-weight:700}
