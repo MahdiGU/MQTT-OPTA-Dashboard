@@ -8,6 +8,7 @@ export function telemetry(row) {
     captured_at: row.captured_at, firmware: row.firmware_version, replay: row.replay,
     seq: row.seq, up_s: row.up_s, rssi: row.rssi,
     fan_feedback: raw.fan_feedback ?? row.fan_feedback ?? null,
+    power_sources: raw.power_sources ?? row.power_sources ?? null,
     cooling_pads: raw.cooling_pads ?? row.cooling_pads ?? null,
     feed_chains_mode: raw.feed_chains_mode ?? row.feed_chains_mode ?? null,
     feed_chains: raw.feed_chains ?? row.feed_chains ?? null,

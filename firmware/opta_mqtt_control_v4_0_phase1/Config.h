@@ -4,12 +4,13 @@
 
 namespace Config {
 
-constexpr char FIRMWARE_VERSION[] = "4.2.0-fans-pads";
+constexpr char FIRMWARE_VERSION[] = "4.3.0-power-sources";
 constexpr uint16_t TELEMETRY_SCHEMA = 2;
 constexpr uint8_t FEEDBACK_EXPANSION_SLOT = 0;
 // Zero-based terminals. V7 and V8 deliberately share I7.
 constexpr uint8_t FAN_INPUTS[8] = {0, 1, 2, 3, 4, 5, 6, 6};
 constexpr uint8_t PAD_INPUTS[2] = {7, 8}; // left I8, right I9
+constexpr uint8_t POWER_INPUTS[2] = {9, 10}; // STEG I10, generator I11
 // Feed chains have no physical input assignment in this pilot wiring.
 constexpr uint16_t FEED_CHAIN_SIMULATION_MASK = 0xB6D;
 

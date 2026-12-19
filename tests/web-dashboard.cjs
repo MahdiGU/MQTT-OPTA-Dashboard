@@ -4,8 +4,11 @@ const root=path.resolve(__dirname,'../web/dist');
 const dataModule={exports:{}};vm.runInNewContext(esbuild.transformSync(fs.readFileSync(path.resolve(__dirname,'../web/data.js'),'utf8'),{format:'cjs'}).code,{module:dataModule,exports:dataModule.exports});
 const {bit,telemetry,operation}=dataModule.exports;
 assert.equal(bit(null),null);assert.equal(bit(false),0);assert.equal(bit(1),1);
-assert.equal(telemetry({raw_payload:{feed_chains:2081,feed_chains_mode:'simulation',fan_feedback:18,cooling_pads:3},i5:true}).feed_chains,2081);
+assert.equal(telemetry({raw_payload:{feed_chains:2081,feed_chains_mode:'simulation',fan_feedback:18,cooling_pads:3,power_sources:1},i5:true}).feed_chains,2081);
 assert.equal(telemetry({}).inputs.I5,null,'unknown input never turns into an OFF measurement');
+assert.equal(telemetry({raw_payload:{power_sources:2}}).power_sources,2,'Realtime row carries generator supply');
+assert.equal(telemetry({power_sources:1}).power_sources,1,'projected polling row carries STEG supply');
+assert.equal(telemetry({}).power_sources,null,'old firmware stays unknown');
 assert.throws(()=>operation('create',{stock:-1,sortie:0,mortality:0},'farm'));
 assert.equal(operation('receipt_delete',{id:'entry'},'farm')[1].receipt_id,'entry');
 
@@ -41,7 +44,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   const token=encode({alg:'HS256',typ:'JWT'})+'.'+encode({sub:uid,exp:Math.floor(Date.now()/1000)+3600,aud:'authenticated',role:'authenticated'})+'.test';
   const session={access_token:token,refresh_token:'test-refresh-token',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,token_type:'bearer',user};
   const today=new Date(Date.now()+3600000).toISOString().slice(0,10);
-  let row={device_id:'test-device',farm_id:farm,received_at:new Date().toISOString(),captured_at:new Date().toISOString(),mqtt_status:'online',temp_c:28.5,volts:5,sensor_fault:false,rssi:-45,seq:12,up_s:345,d0:false,d1:true,d2:false,d3:false,l0:true,l1:false,l2:false,l3:false,i2:true,i3:false,i4:true,i5:true,i6:false,i7:true,i8:false,raw_payload:{feed_chains:2081,feed_chains_mode:'simulation',fan_feedback:18,cooling_pads:3}};
+  let row={device_id:'test-device',farm_id:farm,received_at:new Date().toISOString(),captured_at:new Date().toISOString(),mqtt_status:'online',temp_c:28.5,volts:5,sensor_fault:false,rssi:-45,seq:12,up_s:345,d0:false,d1:true,d2:false,d3:false,l0:true,l1:false,l2:false,l3:false,i2:true,i3:false,i4:true,i5:true,i6:false,i7:true,i8:false,raw_payload:{feed_chains:2081,feed_chains_mode:'simulation',fan_feedback:18,cooling_pads:3,power_sources:1}};
   let production=[{id:1,production_date:today,stock:3500,sortie:800,eggs:900,mortality:2,production_rate:90,chicken_count:1000,cartons_used:33}];
   const tableRows={farms:[{id:farm,name:'ElMAJD Poultry',slug:'elmajd-poultry'}],farm_members:[{role:'owner'}],poultry_houses:[{id:house,slug:'house'}],flock_settings:[{chicken_count:1000}],flock_adjustments:[],alarm_settings:[{house_id:house,warning_c:30,critical_c:33}],carton_balance:[{received:200,consumed:33,balance:167,reference_date:today,shortfall:0}],carton_receipts:[],alarm_events:[],telemetry_five_minute:[{bucket_start:new Date(Date.now()-300000).toISOString(),temp_last:28.1,i2_last:true,i3_last:false,i4_last:true,i5_last:true,i6_last:false,i7_last:true}]};
   await page.route('https://zlmaombpfdznambrgqiv.supabase.co/**',async route=>{
@@ -95,6 +98,10 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.waitForFunction(()=>/Subscribed|Abonn/.test(document.getElementById('realtimeDetail').textContent));
   assert.match(await page.locator('#overviewTemperature').textContent(),/28\.5/);
   assert.equal(await page.locator('#overviewCartonCount').textContent(),'167');
+  await page.waitForFunction(()=>document.getElementById('powerSourceCard').dataset.powerState==='steg');
+  assert.match(await page.locator('#powerSourceState').textContent(),/STEG/);
+  const supplyBox=await page.locator('#powerSourceCard').boundingBox(),buildingBox=await page.locator('.flow-building-card').boundingBox();
+  assert.ok(supplyBox.y+supplyBox.height<=buildingBox.y+1,'supply card appears above the building on desktop');
   assert.equal(await page.locator('.app>.nav [data-nav]').count(),5);
   assert.equal(await page.locator('#password').inputValue(),'');
   assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes('BrowserTestPassword12!')),false,'raw password is never persisted');

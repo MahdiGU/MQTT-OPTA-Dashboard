@@ -1,7 +1,7 @@
 name: Verify FLOW web dashboard
 on:
   push:
-    branches: [Web_FLOW_Dashboard, Web_Orange_Logo_Design, Web_3D_Live_Workspace, Opta_Fans_Pads_Feedback, Fix_Fan_History_Refresh]
+    branches: [Web_FLOW_Dashboard, Web_Orange_Logo_Design, Web_3D_Live_Workspace, Opta_Fans_Pads_Feedback, Fix_Fan_History_Refresh, Power_Source_Status]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,8 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm exec playwright install --with-deps chromium
       - name: Build and verify browser dashboard
+        env:
+          WEB_SCREENSHOTS: output/power-source-qa
         run: |
           pnpm build:web
           pnpm test:web
@@ -28,3 +30,9 @@ jobs:
           path: web/dist/
           if-no-files-found: error
           retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElMAJD-Power-Source-Visual-QA
+          path: output/power-source-qa/
+          if-no-files-found: error
+          retention-days: 14

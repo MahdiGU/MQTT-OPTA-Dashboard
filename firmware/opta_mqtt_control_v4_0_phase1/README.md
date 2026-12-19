@@ -1,4 +1,6 @@
-# ElMAJD Opta Firmware 4.2.0 — fan and pad feedback
+# ElMAJD Opta Firmware 4.3.0 — fan, pad and power-source feedback
+
+**Power supply feedback:** expansion I10 = STEG, I11 = generator; high confirms that the source supplies the farm. MQTT adds `power_sources` (bit 0 STEG, bit 1 generator), or `null` when expansion reading fails. See [power status, truth table and field checks](../../docs/phase-5/11-power-source-status.md).
 
 **Current wiring supersedes the historical 4.1 mapping below.** AFX00005 slot 0: I1–I6 = V1–V6, I7 = shared V7/V8, I8 = left pad, I9 = right pad. Feeding chains have no physical inputs and use the explicitly labelled simulation mask in `Config.h`. Main I7 is no longer the source of cooling-pad status. See [wiring, payload and acceptance checks](../../docs/phase-5/09-expansion-fans-pads.md).
 

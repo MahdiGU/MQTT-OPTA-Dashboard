@@ -60,7 +60,7 @@ for (const [input, expected] of [[0, 0], [2081, 2081], [4095, 4095], [null, null
   assert.equal(requests.at(-1).normalized.raw_payload.feed_chains, expected);
   assert.equal(requests.at(-1).normalized.raw_payload.feed_chains_received_at, requests.at(-1).normalized.received_at);
 }
-for (const [key,max] of [['fan_feedback',255],['cooling_pads',3]]) {
+for (const [key,max] of [['fan_feedback',255],['cooling_pads',3],['power_sources',3]]) {
   for (const value of [0,max,null,-1,max+1,1.5,'1',true]) {
     await post('opta-control-01','opta/outputs',{seq:11,[key]:value,feed_chains_mode:'simulation'});
     const raw=requests.at(-1).normalized.raw_payload;

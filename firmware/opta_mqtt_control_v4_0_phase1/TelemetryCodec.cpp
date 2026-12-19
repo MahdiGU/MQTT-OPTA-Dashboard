@@ -30,12 +30,15 @@ bool TelemetryCodec::encode(const TelemetryFrame& frame,
   char feedChainText[6];
   char fansText[6];
   char padsText[6];
+  char powerText[6];
   if (frame.expansionAvailable) {
     snprintf(fansText, sizeof(fansText), "%u", static_cast<unsigned int>(frame.fanFeedbackMask));
     snprintf(padsText, sizeof(padsText), "%u", static_cast<unsigned int>(frame.coolingPadMask));
+    snprintf(powerText, sizeof(powerText), "%u", static_cast<unsigned int>(frame.powerSourceMask));
   } else {
     snprintf(fansText, sizeof(fansText), "null");
     snprintf(padsText, sizeof(padsText), "null");
+    snprintf(powerText, sizeof(powerText), "null");
   }
   if (frame.feedChainsAvailable) {
     snprintf(feedChainText, sizeof(feedChainText), "%u", static_cast<unsigned int>(frame.feedChainMask));
@@ -62,7 +65,7 @@ bool TelemetryCodec::encode(const TelemetryFrame& frame,
       "\"i1\":{\"volts\":%s,\"temp_c\":%s,\"fault\":%d},"
       "\"inputs\":{\"I2\":%d,\"I3\":%d,\"I4\":%d,\"I5\":%d,\"I6\":%d,\"I7\":%d,\"I8\":%d},"
       "\"feed_chains\":%s,\"feed_chains_mode\":\"simulation\","
-      "\"io_profile\":\"expansion-fans-pads-v1\",\"fan_feedback\":%s,\"cooling_pads\":%s}",
+      "\"io_profile\":\"expansion-fans-pads-power-v1\",\"fan_feedback\":%s,\"cooling_pads\":%s,\"power_sources\":%s}",
       Config::TELEMETRY_SCHEMA, Config::FIRMWARE_VERSION, Config::FARM_ID,
       Config::HOUSE_ID, Config::DEVICE_ID, bootId,
       static_cast<unsigned long>(frame.sequence), epochText,
@@ -72,6 +75,6 @@ bool TelemetryCodec::encode(const TelemetryFrame& frame,
       frame.leds[0], frame.leds[1], frame.leds[2], frame.leds[3],
       voltsText, tempText, frame.temperature.fault ? 1 : 0,
       frame.inputs[0], frame.inputs[1], frame.inputs[2], frame.inputs[3],
-      frame.inputs[4], frame.inputs[5], frame.inputs[6], feedChainText, fansText, padsText);
+      frame.inputs[4], frame.inputs[5], frame.inputs[6], feedChainText, fansText, padsText, powerText);
   return written > 0 && static_cast<size_t>(written) < outputSize;
 }

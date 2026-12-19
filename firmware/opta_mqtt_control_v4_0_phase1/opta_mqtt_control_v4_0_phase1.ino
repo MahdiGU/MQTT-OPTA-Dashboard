@@ -1,5 +1,5 @@
 /*
-  ElMAJD Automation - Arduino Opta firmware 4.2.0-fans-pads
+  ElMAJD Automation - Arduino Opta firmware 4.3.0-power-sources
 
   Phase 1 changes from v3.3:
   - sensor, I/O, time, encoding and buffering are separate modules;
@@ -11,6 +11,7 @@
   - I1 uses the approved 0-10 V = -50..100 C baseline;
   - I2-I6 are binary full/empty sensors; main I7/I8 are reserved legacy telemetry;
   - expansion I1-I6: V1-V6, I7: shared V7/V8, I8: left pad, I9: right pad;
+  - expansion I10 confirms STEG supply and I11 confirms generator supply;
   - feeding chains are explicitly simulated and have no physical input mapping;
   - relay/LED values remain command/control status, not proof of equipment motion.
 

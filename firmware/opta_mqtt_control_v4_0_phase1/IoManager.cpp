@@ -47,6 +47,7 @@ void IoManager::captureExpansionFeedback(TelemetryFrame& frame) const {
   frame.expansionAvailable = false;
   frame.fanFeedbackMask = 0;
   frame.coolingPadMask = 0;
+  frame.powerSourceMask = 0;
   const uint8_t slot = Config::FEEDBACK_EXPANSION_SLOT;
   if (slot >= OptaController.getExpansionNum() ||
       OptaController.getExpansionType(slot) != EXPANSION_OPTA_DIGITAL_MEC) {
@@ -67,6 +68,11 @@ void IoManager::captureExpansionFeedback(TelemetryFrame& frame) const {
   for (uint8_t pad = 0; pad < 2; ++pad) {
     if (expansion->digitalRead(Config::PAD_INPUTS[pad], false) == HIGH) {
       frame.coolingPadMask |= 1u << pad;
+    }
+  }
+  for (uint8_t source = 0; source < 2; ++source) {
+    if (expansion->digitalRead(Config::POWER_INPUTS[source], false) == HIGH) {
+      frame.powerSourceMask |= 1u << source;
     }
   }
   frame.expansionAvailable = true;

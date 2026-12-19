@@ -96,7 +96,7 @@ final class SupabaseClient {
     String readLatest() throws Exception {
         ensureSession();
         String path = "/rest/v1/device_latest?select=device_id,mqtt_status,received_at,captured_at,firmware_version,replay,buffer_pending,seq,up_s,rssi,volts,temp_c,sensor_fault,d0,d1,d2,d3,l0,l1,l2,l3,i2,i3,i4,i5,i6,i7,i8"
-            + ",fan_feedback:raw_payload-%3Efan_feedback,cooling_pads:raw_payload-%3Ecooling_pads,feed_chains_mode:raw_payload-%3E%3Efeed_chains_mode"
+            + ",power_sources:raw_payload-%3Epower_sources,fan_feedback:raw_payload-%3Efan_feedback,cooling_pads:raw_payload-%3Ecooling_pads,feed_chains_mode:raw_payload-%3E%3Efeed_chains_mode"
             + ",feed_chains:raw_payload-%3Efeed_chains,feed_chains_received_at:raw_payload-%3E%3Efeed_chains_received_at"
             + "&farm_id=eq." + farmId + "&order=received_at.desc&limit=1";
         JSONArray rows = new JSONArray(request("GET", path, null, null, accessToken));
@@ -119,6 +119,7 @@ final class SupabaseClient {
             .put("captured_at", row.opt("captured_at"))
             .put("firmware", row.opt("firmware_version"))
             .put("fan_feedback", feedSource.opt("fan_feedback"))
+            .put("power_sources", feedSource.opt("power_sources"))
             .put("cooling_pads", feedSource.opt("cooling_pads"))
             .put("feed_chains_mode", feedSource.opt("feed_chains_mode"))
             .put("feed_chains", feedSource.opt("feed_chains"))

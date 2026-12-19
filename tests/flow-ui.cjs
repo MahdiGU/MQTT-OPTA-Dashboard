@@ -25,6 +25,17 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   assert.equal(await page.locator('[data-nav]').count(),7);
   assert.equal(await page.locator('script[src="live3d-scene.bundle.js"]').count(),0);
   const send=reading=>page.evaluate(reading=>elMajdNativeEvent('telemetry',JSON.stringify({...sample,captured_at:new Date().toISOString(),mqtt_status:'online',feed_chains:2081,...reading})),reading);
+  for(const [mask,expected] of [[1,'steg'],[2,'generator'],[0,'none'],[3,'conflict'],[null,'unavailable']]){
+   await send({power_sources:mask,firmware:'4.3.0-power-sources'});
+   assert.equal(await page.locator('#powerSourceCard').getAttribute('data-power-state'),expected);
+  }
+  await send({firmware:'4.2.0-fans-pads'});
+  assert.match(await page.locator('#powerSourceNote').textContent(),/4.3.0/);
+  await send({power_sources:1,firmware:'4.3.0-power-sources'});
+  assert.equal(await page.locator('#powerSteg').getAttribute('data-active'),'true');
+  assert.equal(await page.locator('#powerGenerator').getAttribute('data-active'),'false');
+  await page.clock.runFor(21000);
+  assert.equal(await page.locator('#powerSourceCard').getAttribute('data-power-state'),'unavailable','supply feedback expires without another measurement');
   const record=(date,rate,eggs,mortality,stock)=>({id:date,production_date:date,production_rate:rate,eggs,mortality,stock,sortie:500,chicken_count:1000});
   const rows=[record('2026-11-11',90,900,3,3500),record('2026-11-09',80,800,2,3000),record('2026-11-08',60,600,1,2500)];
   await page.evaluate(rows=>{elMajdNativeEvent('configuration','{"chicken_count":1000}');elMajdNativeEvent('production_history',JSON.stringify(rows));},rows);
