@@ -1,6 +1,8 @@
 # STEG / generator supply status
 
-19 December 2026. Branch `Power_Source_Status`, based on `Fix_Fan_History_Refresh`, no merge. Android 1.20.0 / version code 38. Opta firmware 4.3.0-power-sources.
+19 December 2026. Branch `Power_Source_Status`, based on `Fix_Fan_History_Refresh`, no merge. Android 1.20.0 / version code 38. Opta firmware 4.3.1-digital-inputs.
+
+Only main I1/A0 is analog. Main I2–I8 and all sixteen expansion terminals are read digitally, including spare I12–I16. MQTT `expansion_inputs` publishes all sixteen states as a 0–65535 mask (bit 0 I1, bit 15 I16), or null on communication failure. The D1608E API exposes digital input reads without a per-terminal pinMode call. No expansion analog-read method is used.
 
 The owner confirmed two independent feedback contacts: AFX00005 slot 0 I10 is STEG and I11 is the groupe électrogène. A high signal confirms that this source is supplying the farm, rather than merely being available. The firmware reads both channels from the same successful cached expansion input-bank transaction as fan and pad feedback. Existing I1–I9 mappings are retained.
 
@@ -20,6 +22,6 @@ Supabase ingestion validates the optional mask and stores it in the existing raw
 
 ## Installation and acceptance
 
-Install the named 1.20.0 APK over the pilot app and flash the complete 4.3.0 sketch folder, copying private site connection settings into its new Config.h. Verify the firmware string in MQTT. Exercise I10 and I11 individually, then both inactive and both active. Check the source card, timestamp, expiry, disconnected expansion and app resume. Both-high is a feedback conflict indication; it does not prove that the electrical sources are physically paralleled. Neither-high is absence of supply confirmation and does not by itself distinguish changeover, disconnected feedback or loss of power.
+Install the named 1.20.0 APK over the pilot app and flash the complete 4.3.1 sketch folder, copying private site connection settings into its new Config.h. Verify the firmware string in MQTT. Exercise I10 and I11 individually, then both inactive and both active. Check the source card, timestamp, expiry, disconnected expansion and app resume. Both-high is a feedback conflict indication; it does not prove that the electrical sources are physically paralleled. Neither-high is absence of supply confirmation and does not by itself distinguish changeover, disconnected feedback or loss of power.
 
 Validation covers the truth table, zero/null distinction, invalid/future/stale samples, actual Overview states, French/English labels, phone/tablet/web layouts, polling/Realtime decoding, webhook mask validation, firmware compilation and Android build/signature checks. Physical contact validation remains an owner field test after flashing.

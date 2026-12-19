@@ -21,6 +21,7 @@ struct TelemetryFrame {
   uint8_t fanFeedbackMask;
   uint8_t coolingPadMask;
   uint8_t powerSourceMask;
+  uint16_t expansionInputsMask;
   bool expansionAvailable;
   TemperatureReading temperature;
 };

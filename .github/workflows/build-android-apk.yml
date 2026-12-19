@@ -34,6 +34,10 @@ jobs:
       - uses: arduino/setup-arduino-cli@v2
         with:
           version: '1.4.1'
+      - name: Verify all input channels with the real firmware modules
+        run: |
+          g++ -std=c++17 -Itests/firmware-io -Ifirmware/opta_mqtt_control_v4_0_phase1 tests/firmware-io/main.cpp firmware/opta_mqtt_control_v4_0_phase1/IoManager.cpp firmware/opta_mqtt_control_v4_0_phase1/TelemetryCodec.cpp -o /tmp/test-opta-inputs
+          /tmp/test-opta-inputs
       - name: Compile the Opta feedback firmware
         run: |
           arduino-cli core update-index
@@ -42,7 +46,7 @@ jobs:
           arduino-cli compile --fqbn arduino:mbed_opta:opta firmware/opta_mqtt_control_v4_0_phase1 --output-dir firmware-build
       - uses: actions/upload-artifact@v4
         with:
-          name: ElMAJD-Opta-4.3.0-compile-check
+          name: ElMAJD-Opta-4.3.1-compile-check
           path: firmware-build/
           retention-days: 30
   build-apk:

@@ -1,5 +1,5 @@
 /*
-  ElMAJD Automation - Arduino Opta firmware 4.3.0-power-sources
+  ElMAJD Automation - Arduino Opta firmware 4.3.1-digital-inputs
 
   Phase 1 changes from v3.3:
   - sensor, I/O, time, encoding and buffering are separate modules;

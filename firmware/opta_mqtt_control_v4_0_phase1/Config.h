@@ -4,9 +4,10 @@
 
 namespace Config {
 
-constexpr char FIRMWARE_VERSION[] = "4.3.0-power-sources";
+constexpr char FIRMWARE_VERSION[] = "4.3.1-digital-inputs";
 constexpr uint16_t TELEMETRY_SCHEMA = 2;
 constexpr uint8_t FEEDBACK_EXPANSION_SLOT = 0;
+constexpr uint8_t EXPANSION_DIGITAL_INPUT_COUNT = 16;
 // Zero-based terminals. V7 and V8 deliberately share I7.
 constexpr uint8_t FAN_INPUTS[8] = {0, 1, 2, 3, 4, 5, 6, 6};
 constexpr uint8_t PAD_INPUTS[2] = {7, 8}; // left I8, right I9

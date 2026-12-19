@@ -1,4 +1,6 @@
-# ElMAJD Opta Firmware 4.3.0 — fan, pad and power-source feedback
+# ElMAJD Opta Firmware 4.3.1 — I1 analog, all remaining inputs digital
+
+**Input types:** main I1/A0 is the only analog reading (PT100 transmitter). Main I2–I8 are configured as INPUT and sampled using digitalRead. Every AFX00005 input I1–I16 is read using the expansion's digital input API; no expansion analog reads are performed. Unassigned inputs remain digital. MQTT additionally publishes `expansion_inputs`, a 16-bit mask (bit 0 = I1, bit 15 = I16), or `null` if expansion communication fails.
 
 **Power supply feedback:** expansion I10 = STEG, I11 = generator; high confirms that the source supplies the farm. MQTT adds `power_sources` (bit 0 STEG, bit 1 generator), or `null` when expansion reading fails. See [power status, truth table and field checks](../../docs/phase-5/11-power-source-status.md).
 

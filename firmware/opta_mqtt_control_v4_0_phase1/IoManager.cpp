@@ -20,6 +20,7 @@ void IoManager::begin() {
   for (uint8_t pin : DIGITAL_INPUT_PINS) {
     pinMode(pin, INPUT);
   }
+  pinMode(RTD_PIN, INPUT); // Main I1/A0 is sampled only through the ADC.
   analogReadResolution(12);
   analogRead(RTD_PIN);
   OptaController.begin();
@@ -48,6 +49,7 @@ void IoManager::captureExpansionFeedback(TelemetryFrame& frame) const {
   frame.fanFeedbackMask = 0;
   frame.coolingPadMask = 0;
   frame.powerSourceMask = 0;
+  frame.expansionInputsMask = 0;
   const uint8_t slot = Config::FEEDBACK_EXPANSION_SLOT;
   if (slot >= OptaController.getExpansionNum() ||
       OptaController.getExpansionType(slot) != EXPANSION_OPTA_DIGITAL_MEC) {
@@ -60,18 +62,25 @@ void IoManager::captureExpansionFeedback(TelemetryFrame& frame) const {
     return;
   }
 
+  // Every expansion terminal I1..I16 is read digitally, including spare inputs.
+  // The D1608E library exposes input reads rather than a pinMode API.
+  for (uint8_t pin = 0; pin < Config::EXPANSION_DIGITAL_INPUT_COUNT; ++pin) {
+    if (expansion->digitalRead(pin, false) == HIGH) {
+      frame.expansionInputsMask |= 1u << pin;
+    }
+  }
   for (uint8_t fan = 0; fan < 8; ++fan) {
-    if (expansion->digitalRead(Config::FAN_INPUTS[fan], false) == HIGH) {
+    if (frame.expansionInputsMask & (1u << Config::FAN_INPUTS[fan])) {
       frame.fanFeedbackMask |= 1u << fan;
     }
   }
   for (uint8_t pad = 0; pad < 2; ++pad) {
-    if (expansion->digitalRead(Config::PAD_INPUTS[pad], false) == HIGH) {
+    if (frame.expansionInputsMask & (1u << Config::PAD_INPUTS[pad])) {
       frame.coolingPadMask |= 1u << pad;
     }
   }
   for (uint8_t source = 0; source < 2; ++source) {
-    if (expansion->digitalRead(Config::POWER_INPUTS[source], false) == HIGH) {
+    if (frame.expansionInputsMask & (1u << Config::POWER_INPUTS[source])) {
       frame.powerSourceMask |= 1u << source;
     }
   }
