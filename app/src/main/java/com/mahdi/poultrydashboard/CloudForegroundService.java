@@ -482,7 +482,7 @@ public final class CloudForegroundService extends Service {
         if (!signedIn) return;
         cloudExecutor.execute(() -> {
             try {
-                broadcast("history", supabaseClient.readHistory(System.currentTimeMillis() - 86_400_000L));
+                broadcast("history", supabaseClient.readHistory(System.currentTimeMillis() - 43_200_000L));
             } catch (Exception error) {
                 broadcast("history_error", friendlyError(error));
             }

@@ -11,4 +11,8 @@ assert.equal(f.fan({outputs:{D0:1},leds:{L0:1}},0),null,'commands are never phys
 assert.equal(f.pad({inputs:{I7:1}},0),null,'main I7 never substitutes for either pad');
 assert.equal(f.simulated({feed_chains_mode:'simulation'}),true);
 assert.equal(f.simulated({feed_chains:4095}),false,'legacy bitmask cannot be presented as live feedback');
+assert.equal(f.needsFirmwareUpdate({firmware:'4.1.0-feed-chains'}),true);
+assert.equal(f.needsFirmwareUpdate({firmware:'4.2.0-fans-pads',fan_feedback:null}),false,'bus failure on current firmware is not a version mismatch');
+assert.equal(f.needsFirmwareUpdate({firmware:'5.0.0'}),false);
+assert.equal(f.needsFirmwareUpdate({}),false);
 console.log('PASS: seven fan inputs, shared V7/V8, independent pads, invalid/missing feedback and explicit simulation');

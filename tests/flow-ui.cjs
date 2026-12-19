@@ -79,12 +79,23 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await send({fan_feedback:null,cooling_pads:null,outputs:{D0:1,D1:1,D2:1,D3:1},leds:{L0:1,L1:1,L2:1,L3:1}});
   assert.equal(await page.locator('.fan-card[data-flow-state="unavailable"]').count(),8,'relay commands never replace missing feedback');
   assert.equal(await page.locator('#coolingPad').getAttribute('data-state'),'unavailable');
-  await send({fan_feedback:18,cooling_pads:3});
+  await send({firmware:'4.1.0-feed-chains',fan_feedback:null,cooling_pads:null});
+  assert.match(await page.locator('#fanFirmwareNotice').textContent(),/4.2.0.*4.1.0/);
+  assert.equal(await page.locator('#fanFirmwareNotice').isVisible(),true);
+  await send({firmware:'4.2.0-fans-pads',fan_feedback:18,cooling_pads:3});
+  assert.equal(await page.locator('#fanFirmwareNotice').isVisible(),false);
 
   await page.click('[data-nav="live3d"]');
   assert.equal(await page.locator('#wlBuilding').isVisible(),true);
   assert.equal(await page.locator('script[src="live3d-scene.bundle.js"]').count(),0,'architectural mode avoids starting WebGL');
   assert.equal(await page.locator('#wlBuilding [data-wl-select]').count(),28);
+  await page.waitForFunction(()=>testCalls.some(([action])=>action==='history'));
+  await page.evaluate(()=>{const now=Date.now();elMajdNativeEvent('history',JSON.stringify([
+    {t:now-13*3600000,V1:1},{t:now-3600000,V1:1},{t:now-300000,V1:0}
+  ]));});
+  await page.locator('#wlBuilding [data-wl-select="fan-0"]').click();
+  await page.waitForFunction(()=>document.querySelectorAll('#wlChart .wl-history-dot').length===2);
+  assert.equal(await page.locator('#wlChartStatus').textContent(),'','fan history appears in the embedded 12-hour chart');
   const beforeSelection=await page.evaluate(()=>testCalls.length);
   const chain=page.locator('#wlBuilding [data-wl-select="feed-5"]');
   await chain.focus();await page.keyboard.press('Enter');

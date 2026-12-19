@@ -6,6 +6,10 @@
     fan: (p, index) => maskBit(p?.fan_feedback, Math.min(index, 6), 255),
     pad: (p, index) => maskBit(p?.cooling_pads, index, 3),
     simulated: p => p?.feed_chains_mode === 'simulation',
+    needsFirmwareUpdate: p => {
+      const version=String(p?.firmware||'').match(/^(\d+)\.(\d+)\./);
+      return !!version&&(Number(version[1])<4||(Number(version[1])===4&&Number(version[2])<2));
+    },
   };
   window.OptaFeedback = api;
   I18n.add({
