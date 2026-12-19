@@ -1,6 +1,7 @@
 #include "TelemetryCodec.h"
 
 #include <math.h>
+#include <stdio.h>
 #include "Config.h"
 
 namespace {
