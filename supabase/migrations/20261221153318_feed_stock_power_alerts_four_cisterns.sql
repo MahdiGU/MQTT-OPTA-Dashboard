@@ -275,4 +275,3 @@ begin
   update private.alarm_condition_state s set breach_since=null,recovery_since=null,breach_samples=0,recovery_samples=0
     from public.devices d where d.house_id=target_house and s.farm_id=d.farm_id and s.device_id=d.mqtt_client_id;
 end $function$;
-
