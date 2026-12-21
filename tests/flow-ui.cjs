@@ -50,7 +50,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   const pad=await page.locator('#wlOverviewBuilding .wl-pad-surface').first().evaluate(node=>({width:node.getBBox().width,height:node.getBBox().height}));
   assert.ok(pad.width>50&&pad.width<80&&pad.height>240&&pad.height<300,'approved medium-size pads are packaged');
   assert.equal(await page.locator('#siloGrid').evaluate(node=>node.closest('.panel').querySelector('h3').textContent),'Silos d’aliment');
-  assert.equal(await page.locator('#asset-I5 .equipment-name').textContent(),'Silo d’aliment 1');
+  assert.equal(await page.locator('#asset-I5 .equipment-name').textContent(),'S1');
   assert.match(await page.locator('#webFlockAge').textContent(),/Semaine d’âge 32.*Jour 5/,'age follows today, independently of the latest production date');
   assert.match(await page.locator('#flowPerformance').innerText(),/76,67/);
   assert.equal(await page.locator('#flowPerformance .flow-chart-point').count(),3,'missing days have no plotted point');

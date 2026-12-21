@@ -30,12 +30,12 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     assert.equal(await feedPanel.locator('.feed-chain-row').count(),4);
     assert.equal(await feedPanel.locator('.feed-chain-tile').count(),16);
     assert.equal(await feedPanel.locator('.feed-chain-symbol').count(),16);
-    assert.match(await feedTile(1).innerText(),/Indisponible/);
+    assert.match(await feedTile(1).getAttribute('aria-label'),/Indisponible/);
     const sendFeed=(mask,age=0)=>page.evaluate(({mask,age})=>elMajdNativeEvent('telemetry',
       JSON.stringify({...sample,feed_chains:mask,captured_at:new Date(Date.now()-age).toISOString(),mqtt_status:'online'})),{mask,age});
     await sendFeed(2081); // I1, I6, I12
-    for (const input of [1,7,15]) assert.match(await feedTile(input).innerText(),/Marche simulée/);
-    assert.match(await feedTile(2).innerText(),/Arrêt simulé/);
+    for (const input of [1,7,15]) assert.match(await feedTile(input).getAttribute('aria-label'),/Marche simulée/);
+    assert.match(await feedTile(2).getAttribute('aria-label'),/Arrêt simulé/);
     const trackAnimation=input=>feedTile(input).locator('.feed-chain-track').evaluate(el=>getComputedStyle(el).animationName);
     assert.equal(await trackAnimation(1),'feed-chain-travel');
     assert.equal(await trackAnimation(2),'none');
@@ -48,7 +48,7 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     assert.equal(await feedPanel.locator('[data-state="unavailable"]').count(),16);
     assert.equal(await trackAnimation(1),'none');
     await sendFeed(null);
-    assert.match(await feedTile(12).innerText(),/Indisponible/);
+    assert.match(await feedTile(12).getAttribute('aria-label'),/Indisponible/);
     await sendFeed(2081);
     await page.evaluate(()=>elMajdNativeEvent('device_status','offline'));
     assert.equal(await feedPanel.locator('[data-state="unavailable"]').count(),16);

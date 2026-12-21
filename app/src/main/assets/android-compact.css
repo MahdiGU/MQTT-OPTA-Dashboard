@@ -1,0 +1,179 @@
+/* Approved compact Android layout. Shared web presentation is intentionally untouched. */
+html[data-android-ui=compact]{--compact-card:#fff;--compact-muted:#687480;background:#f6f7fa}
+html[data-android-ui=compact] body{background:linear-gradient(#fafbfd,#f3f5f8);font-size:15px}
+html[data-android-ui=compact] .app{padding:0 12px calc(94px + env(safe-area-inset-bottom));max-width:760px}
+html[data-android-ui=compact] .appbar{min-height:70px;padding:12px 0;gap:8px;position:sticky;top:0;background:#f8f9fcf5;backdrop-filter:blur(12px);z-index:30}
+html[data-android-ui=compact] .identity img{width:140px;border-radius:7px}
+html[data-android-ui=compact] .flow-header-actions{gap:5px;align-items:center;position:static}
+html[data-android-ui=compact] .flow-header-button{width:38px;min-height:44px;padding:8px;background:transparent;border-color:transparent}
+html[data-android-ui=compact] .flow-header-button .nav-icon{width:21px;height:21px}
+html[data-android-ui=compact] [data-nav=connection]:after{content:'';position:absolute;right:6px;bottom:8px;width:6px;height:6px;border-radius:50%;background:#8d9ba6;border:2px solid #f8f9fc}
+html[data-android-ui=compact] [data-nav=connection][data-online=true]:after{background:#20915c}
+.compact-power{display:flex;align-items:center;gap:5px;min-height:44px;max-width:145px;padding:5px 9px;font-size:12px;font-weight:750;line-height:1.15;border:1px solid #d8dfe5;border-radius:11px;background:#f0f3f6;color:#626e7b}
+.compact-power svg{width:18px;height:18px;flex-shrink:0}.compact-power[data-state=steg]{color:#327224;border-color:#b8dcae;background:#eef7e9}.compact-power[data-state=generator]{color:#9a5a00;background:#fff2dd;border-color:#e4ca9e}.compact-power:is([data-state=conflict],[data-state=none]){color:#a0343d;background:#fff1ef}
+html[data-android-ui=compact] .flow-subbar{display:none}
+html[data-android-ui=compact] :is([data-screen=overview],[data-screen=status])>.hero{display:none}
+html[data-android-ui=compact] .screen>.hero{margin:15px 0}.screen>.hero .eyebrow{display:none}
+html[data-android-ui=compact] .hero h2{font-size:1.45rem}
+html[data-android-ui=compact] .hero p{display:none}
+html[data-android-ui=compact] .app>.nav{position:fixed;inset:auto 0 0;transform:none;max-width:760px;width:auto;margin:0 auto;display:flex;align-items:stretch;gap:5px;border-radius:20px 20px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:40}
+html[data-android-ui=compact] .app>.nav button{display:flex;flex:1;min-width:0;min-height:57px;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:5px 2px;font-size:0;overflow:hidden}
+html[data-android-ui=compact] .app>.nav button.active{font-size:11px;border-color:transparent;background:#fff0db;box-shadow:none}
+html[data-android-ui=compact] .app>.nav .nav-icon{width:24px;height:24px}
+html[data-android-ui=compact] .panel{padding:13px;margin:12px 0;border-radius:16px;box-shadow:0 2px 8px #18253704}
+html[data-android-ui=compact] .panel-head{margin-bottom:10px}
+html[data-android-ui=compact] .panel-head h3{font-size:1.05rem;display:flex;align-items:center;gap:7px;margin:0}
+html[data-android-ui=compact] .panel-head h3 svg{width:22px;height:22px;color:#ee8400}
+html[data-android-ui=compact] [data-screen=status] .panel-head :is(.hint,.eyebrow){display:none}
+/* Home: one house image, four primary metrics, cartons kept as a compact utility. */
+html[data-android-ui=compact] .wl-overview-card{border:0;box-shadow:none;background:transparent;border-radius:0;margin:8px -4px 12px;padding:0;overflow:visible}
+html[data-android-ui=compact] .wl-overview-header{min-height:44px;padding:0 4px;display:flex;justify-content:space-between}
+html[data-android-ui=compact] .flow-building-title{display:none}
+html[data-android-ui=compact] .flow-temperature{position:static;display:flex;align-items:center;gap:6px;border:1px solid #d9dfe8;border-radius:13px;background:#fff;box-shadow:none;max-width:100%;width:auto;min-height:44px;padding:7px 12px;margin:0}
+html[data-android-ui=compact] .flow-temperature .overview-top{display:flex;align-items:center;gap:6px;margin:0}
+html[data-android-ui=compact] .flow-temperature :is(.eyebrow,.thermo,.overview-meta){display:none}
+html[data-android-ui=compact] .flow-temperature .overview-temp{display:flex;align-items:center;gap:3px;line-height:1.2}
+html[data-android-ui=compact] .flow-temperature .overview-temp strong{font-size:1.2rem;letter-spacing:-.03em}
+html[data-android-ui=compact] .flow-temperature .overview-temp>span{font-size:.875rem}
+html[data-android-ui=compact] .flow-temperature .overview-climate{font-size:10px;line-height:1.25;max-width:100px;margin:0;color:#606c78}
+html[data-android-ui=compact] .flow-building-open{margin:5px 0 0;border-radius:10px;overflow:hidden}
+html[data-android-ui=compact] #wlOverviewBuilding{min-height:0;padding:0;aspect-ratio:1.25}
+html[data-android-ui=compact] #wlOverviewBuilding>.wl-architecture{width:100%;height:100%;min-height:0;max-height:390px}
+html[data-android-ui=compact] .flow-explore{position:absolute;right:6px;top:0;bottom:auto;transform:none;border-radius:12px;padding:10px;min-width:44px;min-height:44px;background:#fff;box-shadow:none}
+html[data-android-ui=compact] .flow-explore span{display:none}
+html[data-android-ui=compact] .wl-overview-card .flow-explore{position:absolute;inset:0 4px auto auto;margin:0;transform:none;align-self:auto;width:44px;padding:10px}
+html[data-android-ui=compact] .wl-overview-header .flow-temperature{max-width:calc(100% - 52px);padding:7px 10px}
+html[data-android-ui=compact] .wl-overview-header .flow-temperature .overview-temp strong{font-size:1.35rem}
+html[data-android-ui=compact] .wl-overview-header .flow-temperature .overview-climate{font-size:10px;max-width:110px}
+html[data-android-ui=compact] .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+html[data-android-ui=compact] .kpis>:is(.kpi,.compact-feed-kpi){display:grid;grid-template-columns:33px minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;align-items:center;gap:0 8px;min-height:92px;padding:12px 10px;border-radius:14px;background:#fff;border:1px solid #dfe4eb;color:#202a33;box-shadow:0 2px 5px #17223004;position:relative;margin:0;text-align:left}
+html[data-android-ui=compact] .kpis .kpi-icon{grid-column:1;grid-row:1/4;width:32px;height:38px;margin:0;padding:0;border:0;background:none;color:#f08300}
+html[data-android-ui=compact] .kpis .kpi-icon svg{width:32px;height:32px}
+html[data-android-ui=compact] .kpis .flow-metric-production{grid-column:auto;grid-row:auto}
+html[data-android-ui=compact] .kpis .flow-metric-production .kpi-icon{position:static;transform:none}
+html[data-android-ui=compact] .kpis .flow-metric-rate .kpi-icon{width:34px;height:34px;border-radius:50%;background:conic-gradient(#ff8b00 var(--compact-rate,0%),#e5eaf0 0);position:relative}
+html[data-android-ui=compact] .kpis .flow-metric-rate .kpi-icon:before{content:'';position:absolute;inset:5px;border-radius:50%;background:#fff}
+html[data-android-ui=compact] .kpis .flow-metric-rate .kpi-icon svg{display:none}
+html[data-android-ui=compact] .kpis .kpi>strong{grid-column:2;grid-row:1;font-size:1.4rem;line-height:1.3;letter-spacing:-.04em;color:#1c2730;margin:0;overflow-wrap:normal}
+html[data-android-ui=compact] .kpis .kpi>span{grid-column:2;grid-row:2;font-size:12px;color:#424e59;letter-spacing:0}
+html[data-android-ui=compact] .kpis .kpi>small{grid-column:2;grid-row:3;font-size:10px;line-height:1.3;color:#697583;margin:0}
+html[data-android-ui=compact] .flow-metric-flock>small{display:none}
+html[data-android-ui=compact] #webFlockAge{grid-column:2!important;grid-row:3;display:block;min-height:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;margin:0}
+html[data-android-ui=compact] #webFlockAge :is(span,b,small){display:none}
+html[data-android-ui=compact] #webFlockAge strong{font-size:10px!important;margin:2px 0 0!important;font-weight:500;color:#687480!important;line-height:1.3}
+html[data-android-ui=compact] .flow-metric-cartons{grid-column:1/-1;min-height:52px!important;grid-template-columns:30px 1fr auto!important;grid-template-rows:1fr!important;padding:8px 12px!important}
+html[data-android-ui=compact] .flow-metric-cartons .kpi-icon{grid-row:1!important;width:25px;height:25px}
+html[data-android-ui=compact] .flow-metric-cartons>span{grid-row:1!important;grid-column:2!important}
+html[data-android-ui=compact] .flow-metric-cartons>strong{grid-row:1!important;grid-column:3!important;font-size:1.1rem!important}
+html[data-android-ui=compact] .flow-metric-cartons>small{display:none}
+html[data-android-ui=compact] .compact-feed-kpi>header{display:contents}
+html[data-android-ui=compact] .compact-feed-kpi>header>svg{grid-column:1;grid-row:1/4;width:32px;height:38px;color:#f08300}
+html[data-android-ui=compact] .compact-feed-kpi>header>div{grid-column:2;grid-row:2}
+html[data-android-ui=compact] .compact-feed-kpi h3{font-size:12px;font-weight:500;color:#424e59;margin:0}
+html[data-android-ui=compact] .compact-feed-kpi :is(header p,.feed-stock-summary span,.feed-stock-summary small){display:none}
+html[data-android-ui=compact] .compact-feed-kpi .feed-stock-summary{display:contents}
+html[data-android-ui=compact] .compact-feed-kpi .feed-stock-summary>div{display:contents}
+html[data-android-ui=compact] #feedOverviewTotal{grid-column:2;grid-row:1;font-size:1.4rem;letter-spacing:-.04em;color:#202a33;margin:0}
+html[data-android-ui=compact] #feedOverviewDays{grid-column:2;grid-row:3;font-size:10px;font-weight:500;color:#697583;margin:0}
+html[data-android-ui=compact] #feedOverviewDaily{display:none}
+html[data-android-ui=compact] .weekly{margin-top:10px;padding:12px}
+html[data-android-ui=compact] .flow-performance-heading{display:none}
+html[data-android-ui=compact] :is(.web-period-note,.flow-chart-caption){display:none}
+html[data-android-ui=compact] .flow-performance-range{font-size:10px;margin:7px 0}
+html[data-android-ui=compact] .flow-performance-summary{padding:7px 0;margin:0;gap:8px}
+html[data-android-ui=compact] .flow-performance-summary span{font-size:10px}
+html[data-android-ui=compact] .flow-performance-summary strong{font-size:1.25rem}
+html[data-android-ui=compact] .flow-period button{min-height:44px;font-size:12px;padding:5px 10px}
+html[data-android-ui=compact] .web-chart-block .flow-chart-heading{min-height:44px;margin:4px 0;gap:5px;flex-wrap:nowrap}
+html[data-android-ui=compact] .flow-chart-heading h4{font-size:13px}
+html[data-android-ui=compact] .flow-metric button{font-size:11px;min-height:44px}
+/* Status: ventilation wall, four water tanks + two pads, then a compact chain matrix. */
+html[data-android-ui=compact] .compact-temperature{background:transparent;border:0;padding:0;box-shadow:none;margin:12px 0}
+html[data-android-ui=compact] .compact-temperature .temp-card{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #d9dfe8;border-radius:13px;width:100%;background:#fff;min-height:50px}
+html[data-android-ui=compact] .compact-temperature .gauge{background:none!important;flex:0 0 auto;width:auto;height:auto;min-width:80px;padding:0}
+html[data-android-ui=compact] .compact-temperature .gauge>div{background:none;position:static;inset:auto;transform:none;width:auto;height:auto;border:0;box-shadow:none}
+html[data-android-ui=compact] .compact-temperature .gauge:before,html[data-android-ui=compact] .compact-temperature .gauge:after{display:none}
+html[data-android-ui=compact] .compact-temperature .gauge span{font-size:1.2rem;color:#253039}
+html[data-android-ui=compact] .compact-temperature :is(.gauge small,.temp-copy p){display:none}
+html[data-android-ui=compact] .compact-temperature .temp-copy strong{font-size:11px;font-weight:500;color:#64717d}
+html[data-android-ui=compact] .compact-fans #fanGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,72px);gap:2px 5px;padding:18px 6px 10px;background:linear-gradient(90deg,#e6eaee,#fbfcfd 48%,#e6eaee);border-radius:28px 28px 9px 9px;border-top:6px solid #c8d1d8;align-items:center}
+html[data-android-ui=compact] .compact-fans .fan-card{border:0;background:transparent;padding:0;box-shadow:none;min-height:64px;border-radius:8px}
+html[data-android-ui=compact] #fan-0{grid-column:1;grid-row:1/3}html[data-android-ui=compact] #fan-1{grid-column:2;grid-row:1/3}html[data-android-ui=compact] #fan-2{grid-column:3;grid-row:1}html[data-android-ui=compact] #fan-3{grid-column:4;grid-row:1}html[data-android-ui=compact] #fan-4{grid-column:3;grid-row:2}html[data-android-ui=compact] #fan-5{grid-column:4;grid-row:2}html[data-android-ui=compact] #fan-6{grid-column:5;grid-row:1/3}html[data-android-ui=compact] #fan-7{grid-column:6;grid-row:1/3}
+html[data-android-ui=compact] .fan-card .fan{display:block;position:static;width:100%;max-width:58px;height:auto;aspect-ratio:1;margin:0 auto;border:0!important;border-radius:0;background:none!important;animation:none!important;opacity:1!important;color:#75cc6c}
+html[data-android-ui=compact] .fan-card .fan:before,html[data-android-ui=compact] .fan-card .fan:after{display:none}
+.fan svg{display:block;width:100%;height:100%}.compact-blades{transform-origin:36px 36px}
+.compact-shutters,.compact-unknown{display:none}.fan-card[data-flow-state=running] .compact-blades{animation:compact-rotate 2s linear infinite}.fan-card[data-flow-state=stopped] .compact-blades,.fan-card[data-flow-state=unavailable] .compact-blades{display:none}.fan-card[data-flow-state=stopped] .compact-shutters,.fan-card[data-flow-state=unavailable] .compact-unknown{display:block}
+html[data-android-ui=compact] .fan-card small{display:none}html[data-android-ui=compact] .fan-card strong{font-size:11px;margin-top:2px;display:block}
+.compact-state-key{font-size:10px;color:#687480;margin:7px 0 0;text-align:center;white-space:pre-wrap}
+html[data-android-ui=compact] #cisternGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:end}
+html[data-android-ui=compact] #cisternGrid>:is(.equipment,.cooling-card){min-width:0;padding:5px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;border:0;background:transparent;border-radius:8px;box-shadow:none;min-height:103px}
+html[data-android-ui=compact] #cisternGrid .tank{transform:none;width:100%;max-width:48px;height:62px;margin:0 auto 3px}
+html[data-android-ui=compact] #cisternGrid .tank-shell{width:100%;left:0;height:58px;border-width:2px;border-radius:5px}
+html[data-android-ui=compact] #cisternGrid .tank:after{bottom:0}
+html[data-android-ui=compact] #cisternGrid .water{height:0;background:#30bce9}
+html[data-android-ui=compact] #cisternGrid .equipment.full .water{height:75%}
+html[data-android-ui=compact] #cisternGrid :is(.equipment-name,.cooling-copy strong){font-size:11px;font-weight:750;color:#34424d;margin:0}
+html[data-android-ui=compact] #cisternGrid .equipment-state{font-size:9px;line-height:1.2;min-height:22px}
+html[data-android-ui=compact] #cisternGrid .cooling-pad{grid-row:auto;width:100%;max-width:45px;height:61px;border-radius:4px;margin:0 0 3px;background-color:#c5d2dc}
+html[data-android-ui=compact] #cisternGrid .cooling-copy span{display:none}
+html[data-android-ui=compact] #cisternGrid .cooling-state{grid-column:auto;font-size:9px;line-height:1.2;min-height:22px;padding:0;justify-self:auto;white-space:normal;background:none;border:0}
+.compact-chain-body{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center}
+.compact-chain-matrix{min-width:0}.compact-levels,.compact-chain-matrix .feed-chain-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;margin:5px 0;align-items:center}
+.compact-levels{grid-template-columns:22px repeat(4,minmax(0,1fr));font-size:10px;text-align:center}
+html[data-android-ui=compact] .feed-chain-row h4{font-size:10px;margin:0}
+html[data-android-ui=compact] .feed-chain-levels{gap:3px}
+html[data-android-ui=compact] .feed-chain-tile{position:relative;padding:4px 1px;border-radius:6px;min-height:36px;display:flex;align-items:center;justify-content:center}
+html[data-android-ui=compact] .feed-chain-tile :is(strong,small,.feed-chain-state){display:none}
+html[data-android-ui=compact] .feed-chain-symbol{width:30px;height:20px;margin:0}
+html[data-android-ui=compact] .feed-chain-tile[data-state=unavailable]:after{content:'?';position:absolute;inset:4px;background:#f0f3f6;color:#61717f;text-align:center;font-weight:700;font-size:15px;border-radius:3px}
+html[data-android-ui=compact] #feedChainSummary{font-size:10px;margin:3px 0 8px;line-height:1.4}
+html[data-android-ui=compact] .compact-silos{margin:0;padding:0;border:0;background:none;box-shadow:none}
+html[data-android-ui=compact] #siloGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+html[data-android-ui=compact] #siloGrid .equipment{padding:4px 0;border:0;background:transparent}
+html[data-android-ui=compact] #siloGrid .silo{width:36px;height:82px;margin:0 auto 5px}
+html[data-android-ui=compact] #siloGrid .silo-cap{width:32px;left:2px;height:12px}
+html[data-android-ui=compact] #siloGrid .silo-body{top:12px;left:2px;width:32px;height:49px}
+html[data-android-ui=compact] #siloGrid .funnel{top:61px;left:2px;width:32px;height:20px}
+html[data-android-ui=compact] #siloGrid .equipment-name{font-size:11px;font-weight:750}
+html[data-android-ui=compact] #siloGrid .equipment-state{font-size:9px;line-height:1.2}
+html[data-android-ui=compact] #siloGrid [data-stock-known=true] .feed{height:var(--compact-silo-fill)!important;background:#e6af3d}
+/* Feed subpage. The original detailed controls remain available under disclosure. */
+.compact-feed-back{display:none;align-items:center;gap:9px;min-height:48px;background:transparent;border:0;color:#25313b;font-weight:750;font-size:20px;padding:7px 0}.compact-feed-back svg{width:25px;height:25px}
+[data-screen=configuration][data-compact-feed=true]>:not(#feedInventoryPanel):not(#compactFeedBack){display:none!important}
+[data-screen=configuration][data-compact-feed=true]>.compact-feed-back{display:flex}
+html[data-android-ui=compact] #feedInventoryPanel{padding:14px}
+html[data-android-ui=compact] #feedInventoryPanel>header{display:none}
+.compact-stock-visual{display:grid;grid-template-columns:1fr 1fr;gap:15px;max-width:300px;margin:0 auto 12px;text-align:center}
+.compact-stock-visual>div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.compact-silo-illustration{width:100%;max-width:110px;height:190px}
+.compact-stock-visual b{font-size:12px;color:#495864;background:#eef1f5;border:1px solid #d4dce4;padding:1px 15px;border-radius:6px}
+.compact-stock-visual strong{font-size:1.3rem;color:#23303c}
+html[data-android-ui=compact] #feedInventoryPanel>.feed-stock-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid #e0e5ed;background:#f7f9fc;border-radius:12px;margin:10px 0 16px}
+html[data-android-ui=compact] #feedInventoryPanel>.feed-stock-summary>div:first-child{grid-column:1/-1}
+html[data-android-ui=compact] #feedInventoryPanel>.feed-stock-summary strong{font-size:1.4rem;color:#1d2a34;margin:2px 0}
+html[data-android-ui=compact] #feedInventoryPanel>.feed-stock-summary>div:first-child strong{font-size:2.1rem;letter-spacing:-.05em}
+html[data-android-ui=compact] #feedInventoryPanel>.feed-stock-summary small{display:none}
+html[data-android-ui=compact] #feedInventoryPanel>.feed-stock-summary span{font-size:11px}
+.compact-delivery{border-top:1px solid #e0e5ed;padding-top:12px;margin:10px 0 14px}
+.compact-delivery-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.compact-delivery h3{display:flex;align-items:center;gap:6px;font-size:16px;margin:0}.compact-delivery h3 svg{width:24px;height:24px;color:#f08300}
+.compact-delivery details{position:relative}.compact-delivery summary{list-style:none;border:1px solid #dce2e8;border-radius:9px;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer;font-weight:800}
+#compactStockActions{position:absolute;right:0;top:48px;z-index:5;padding:10px;background:#fff;border:1px solid #dce2e8;border-radius:10px;box-shadow:0 6px 20px #12233220;min-width:190px;display:grid;gap:8px}
+#compactStockActions:empty{display:none}
+html[data-android-ui=compact] #compactStockActions button{min-height:44px;background:#fff6ef;border:1px solid #e5cfc0;border-radius:8px;color:#8d432a}
+.compact-delivery fieldset{border:0;display:flex;gap:10px;padding:0;margin:10px 0 12px}
+.compact-delivery fieldset label{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;flex:1;border:1px solid #d8e0e8;border-radius:11px;background:#f8fafc;min-height:44px;font-weight:750}
+.compact-delivery fieldset label:has(input:checked){border-color:#ff8b00;background:#fff0dc;color:#9f4e00}
+.compact-delivery fieldset input{width:18px;height:18px;margin:0;accent-color:#b66000}
+.compact-delivery-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.75fr);gap:12px}
+.compact-delivery-entry label{display:flex;align-items:center;min-width:0;border:1px solid #d5dde7;border-radius:10px;background:#fff;overflow:hidden}
+.compact-delivery-entry input{min-width:0;width:100%;border:0;padding:10px 12px;font-size:20px;font-weight:700;background:transparent;min-height:48px}
+.compact-delivery-entry label>span:last-child{padding:11px 12px;background:#f0f3f8;color:#65727d;border-left:1px solid #d5dde7}
+.compact-delivery-entry button{min-height:48px}
+.compact-stock-details{border-top:1px solid #e1e6ec;padding-top:12px;margin-top:12px}
+html[data-android-ui=compact] #feedStockMessage:empty{display:none}
+.compact-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-android-ui=compact] [hidden]{display:none!important}
+@keyframes compact-rotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fan-card[data-flow-state=running] .compact-blades{animation:none}}
+@media(max-width:360px){html[data-android-ui=compact] .app{padding-left:9px;padding-right:9px}html[data-android-ui=compact] .identity img{width:110px}.compact-power{font-size:10px;padding:5px;max-width:100px}html[data-android-ui=compact] .flow-header-button{width:33px;padding:6px}.compact-chain-body{grid-template-columns:minmax(0,1fr) 74px;gap:6px}html[data-android-ui=compact] .kpis .kpi>strong,html[data-android-ui=compact] #feedOverviewTotal{font-size:1.2rem}html[data-android-ui=compact] .kpis>:is(.kpi,.compact-feed-kpi){grid-template-columns:28px minmax(0,1fr);gap:0 5px;padding:10px 8px}}

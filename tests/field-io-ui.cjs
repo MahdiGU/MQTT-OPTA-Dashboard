@@ -42,6 +42,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.evaluate(({settings,stock})=>elMajdNativeEvent('phase5_data',JSON.stringify({...settings,feed_inventory:stock})),{settings,stock});
   assert.match(await page.locator('#feedTotal').textContent(),/18,8/);
   assert.match(await page.locator('#feedDaily').textContent(),/120/);
+  await page.click('.compact-stock-details > summary');
   await page.fill('#feedDelivery2','2.5');await page.click('[data-feed-delivery="2"]');
   assert.equal(await page.evaluate(()=>calls.some(([a,p])=>a==='feed_delivery'&&p.silo===2&&p.delivered_kg===2500&&p.request_id)),true);
   await page.evaluate(()=>elMajdNativeEvent('phase5_saved','feed_delivery'));
