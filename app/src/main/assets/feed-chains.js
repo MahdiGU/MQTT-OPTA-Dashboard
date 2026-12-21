@@ -4,7 +4,7 @@
     'Running feedback': 'Retours de marche',
     'Simulation · no physical chain inputs': 'Simulation · aucune entrée physique de chaîne',
     'Row 1': 'Rangée 1', 'Row 2': 'Rangée 2', 'Row 3': 'Rangée 3', 'Row 4': 'Rangée 4',
-    'Level 1': 'Étage 1', 'Level 2': 'Étage 2', 'Level 3': 'Étage 3',
+    'Level 1': 'Étage 1', 'Level 2': 'Étage 2', 'Level 3': 'Étage 3', 'Level 4': 'Étage 4',
     'Chain running': 'En marche', 'Chain stopped': 'À l’arrêt', 'Chain status unavailable': 'Indisponible',
     'No recent expansion reading': 'Aucune lecture récente de l’extension',
   });
@@ -12,7 +12,7 @@
   document.head.insertAdjacentHTML('beforeend', `<style>
     .feed-chain-row{margin:12px 0 0}
     .feed-chain-row h4{margin:0 0 6px;font-size:.78rem}
-    .feed-chain-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .feed-chain-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
     .feed-chain-tile{padding:8px 5px;border:1px solid var(--line);border-radius:10px;text-align:center;background:#f5f7f6}
     .feed-chain-tile strong,.feed-chain-tile small{display:block}
     .feed-chain-tile strong{font-size:.72rem}
@@ -50,11 +50,11 @@
   </svg>`;
 
   const rows = Array.from({ length: 4 }, (_, row) => {
-    const levels = Array.from({ length: 3 }, (_, level) => {
-      const input = row * 3 + level + 1;
+    const levels = Array.from({ length: 4 }, (_, level) => {
+      const input = row * 4 + level + 1;
       return `<div class="feed-chain-tile" data-input="${input}">
         ${symbol}
-        <strong>Level ${level + 1}</strong><small>Simulation</small>
+        <strong>Level ${level + 1}</strong><small>OPTA I${level + 4} · 4 rangées</small>
         <span class="feed-chain-state">Chain status unavailable</span>
       </div>`;
     }).join('');
@@ -64,8 +64,8 @@
 
   document.querySelector('#siloGrid').closest('.panel').insertAdjacentHTML('afterend', `
     <section class="panel" id="feedChainPanel" aria-labelledby="feedChainTitle">
-      <div class="panel-head"><div><div class="eyebrow">Simulation</div>
-      <h3 id="feedChainTitle">Feed chains</h3></div><span class="hint">Simulation · no physical chain inputs</span></div>
+      <div class="panel-head"><div><div class="eyebrow">Retours partagés</div>
+      <h3 id="feedChainTitle">Feed chains</h3></div><span class="hint">OPTA I4–I7 · 4 étages × 4 rangées</span></div>
       <p id="feedChainSummary" class="feed-chain-summary">Simulation · no physical chain inputs</p>
       ${rows}
     </section>`);
@@ -79,17 +79,19 @@
   function update() {
     clearTimeout(expiryTimer);
     const mask = latest?.feed_chains;
-    const valid = OptaFeedback.simulated(latest) && Number.isInteger(mask) && mask >= 0 && mask <= 0xfff;
+    const valid = OptaFeedback.feedAvailable(latest) && Number.isInteger(mask) && mask >= 0 && mask <= (latest?.feed_chains_mode === 'shared_levels' ? 65535 : 4095);
     const timestamp = Date.parse(latest?.captured_at ?? latest?.feed_chains_received_at);
     const remaining = maxAgeMs - Math.max(0, Date.now() - timestamp);
     const available = valid && state.cloud && latest.mqtt_status !== 'offline' && remaining > 0;
-    summary.textContent = available ? 'Simulation · no physical chain inputs' :
-      valid ? 'No recent expansion reading' : 'Simulation · no physical chain inputs';
+    summary.textContent = available ? (OptaFeedback.simulated(latest) ? 'Simulation · no physical chain inputs' : 'Chaque étage partage un signal entre les 4 rangées.') : 'Chain status unavailable';
     tiles.forEach((tile, bit) => {
-      const status = available ? ((mask & (1 << bit)) ? 'running' : 'stopped') : 'unavailable';
+      const oldBit = Math.floor(bit / 4) * 3 + bit % 4;
+      const readBit = latest?.feed_chains_mode === 'shared_levels' ? bit : oldBit;
+      const known = available && (latest?.feed_chains_mode === 'shared_levels' || bit % 4 < 3);
+      const status = known ? ((mask & (1 << readBit)) ? 'running' : 'stopped') : 'unavailable';
       tile.dataset.state = status;
       tile.querySelector('.feed-chain-state').textContent = {
-        running: 'Simulated running', stopped: 'Simulated stopped', unavailable: 'Chain status unavailable',
+        running: OptaFeedback.simulated(latest) ? 'Simulated running' : 'Chain running', stopped: OptaFeedback.simulated(latest) ? 'Simulated stopped' : 'Chain stopped', unavailable: 'Chain status unavailable',
       }[status];
     });
     if (available) expiryTimer = setTimeout(update, remaining + 1);

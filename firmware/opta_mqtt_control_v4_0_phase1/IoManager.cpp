@@ -8,7 +8,6 @@ namespace {
 constexpr uint8_t RELAY_PINS[4] = {D0, D1, D2, D3};
 constexpr uint8_t LED_PINS[4] = {LED_D0, LED_D1, LED_D2, LED_D3};
 constexpr uint8_t DIGITAL_INPUT_PINS[7] = {A1, A2, A3, A4, A5, A6, A7};
-constexpr uint8_t RTD_PIN = A0;
 }
 
 void IoManager::begin() {
@@ -20,9 +19,7 @@ void IoManager::begin() {
   for (uint8_t pin : DIGITAL_INPUT_PINS) {
     pinMode(pin, INPUT);
   }
-  pinMode(RTD_PIN, INPUT); // Main I1/A0 is sampled only through the ADC.
-  analogReadResolution(12);
-  analogRead(RTD_PIN);
+  pinMode(A0, INPUT); // Spare I1; no analog temperature is sampled.
   OptaController.begin();
 }
 
@@ -38,17 +35,23 @@ void IoManager::capture(TelemetryFrame& frame) const {
   for (uint8_t i = 0; i < 7; ++i) {
     frame.inputs[i] = digitalRead(DIGITAL_INPUT_PINS[i]) == HIGH;
   }
-  frame.temperature = readTemperature();
+  frame.temperature = {NAN, NAN, true}; // Fan-based estimate is computed in Supabase.
+  frame.powerSourceMask = (frame.inputs[0] ? 1 : 0) | (frame.inputs[1] ? 2 : 0);
+  frame.feedChainsAvailable = true;
+  frame.feedChainMask = 0;
+  for (uint8_t row = 0; row < 4; ++row) {
+    for (uint8_t level = 0; level < 4; ++level) {
+      if (frame.inputs[level + 2]) frame.feedChainMask |= 1u << (row * 4 + level);
+    }
+  }
   captureExpansionFeedback(frame);
 }
 
 void IoManager::captureExpansionFeedback(TelemetryFrame& frame) const {
-  frame.feedChainsAvailable = true;
-  frame.feedChainMask = Config::FEED_CHAIN_SIMULATION_MASK & 0xFFF;
   frame.expansionAvailable = false;
   frame.fanFeedbackMask = 0;
   frame.coolingPadMask = 0;
-  frame.powerSourceMask = 0;
+  frame.cisternFeedbackMask = 0;
   frame.expansionInputsMask = 0;
   const uint8_t slot = Config::FEEDBACK_EXPANSION_SLOT;
   if (slot >= OptaController.getExpansionNum() ||
@@ -79,9 +82,9 @@ void IoManager::captureExpansionFeedback(TelemetryFrame& frame) const {
       frame.coolingPadMask |= 1u << pad;
     }
   }
-  for (uint8_t source = 0; source < 2; ++source) {
-    if (frame.expansionInputsMask & (1u << Config::POWER_INPUTS[source])) {
-      frame.powerSourceMask |= 1u << source;
+  for (uint8_t cistern = 0; cistern < 3; ++cistern) {
+    if (frame.expansionInputsMask & (1u << Config::CISTERN_INPUTS[cistern])) {
+      frame.cisternFeedbackMask |= 1u << cistern;
     }
   }
   frame.expansionAvailable = true;
@@ -123,29 +126,4 @@ void IoManager::restoreLeds() const {
   for (uint8_t i = 0; i < 4; ++i) {
     digitalWrite(LED_PINS[i], leds_[i] ? HIGH : LOW);
   }
-}
-
-float IoManager::readRtdVolts() const {
-  uint32_t sum = 0;
-  for (uint8_t i = 0; i < Config::RTD_SAMPLES; ++i) {
-    sum += analogRead(RTD_PIN);
-  }
-  const float raw = static_cast<float>(sum) / Config::RTD_SAMPLES;
-  return raw * (Config::RTD_ADC_VREF / Config::RTD_ADC_RESOLUTION) /
-         Config::RTD_INPUT_DIVIDER;
-}
-
-TemperatureReading IoManager::readTemperature() const {
-  TemperatureReading result{};
-  result.volts = readRtdVolts();
-  result.fault = result.volts < Config::SIGNAL_V_MIN - Config::FAULT_MARGIN_V ||
-                 result.volts > Config::SIGNAL_V_MAX + Config::FAULT_MARGIN_V;
-  result.tempC = NAN;
-  if (!result.fault) {
-    result.tempC = Config::TEMP_MIN_C +
-        (result.volts - Config::SIGNAL_V_MIN) *
-        (Config::TEMP_MAX_C - Config::TEMP_MIN_C) /
-        (Config::SIGNAL_V_MAX - Config::SIGNAL_V_MIN);
-  }
-  return result;
 }

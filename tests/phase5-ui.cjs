@@ -6,7 +6,7 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
   try{
-    const page=await browser.newPage({viewport:{width:Number(process.env.UI_WIDTH)||390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    const page=await browser.newPage({viewport:{width:Number(process.env.UI_WIDTH)||390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.stack));
     await page.addInitScript(()=>{window.testCalls=[];window.ElMajdNative={hasSavedLogin:()=>false,recoverAccount:(a,p)=>testCalls.push([a,JSON.parse(p)]),phase5Action:(a,p)=>{const input=JSON.parse(p);testCalls.push([a,input]);if(a==='production_preview'&&window.autoPreview!==false)queueMicrotask(()=>elMajdNativeEvent('production_preview',JSON.stringify({...input,valid:true,eggs:400,remaining_flock:995,production_rate:40.2,cartons_used:15,previous_date:'2026-01-01'})));},requestCloudHistory:()=>{},publishProduction:p=>testCalls.push(['create',JSON.parse(p)])};});
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     assert.equal(await page.locator('html').getAttribute('lang'),'fr');
@@ -28,13 +28,13 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     const feedPanel=page.locator('#feedChainPanel'), feedTile=input=>feedPanel.locator(`[data-input="${input}"]`);
     assert.match(await feedPanel.innerText(),/Chaînes d’aliment/);
     assert.equal(await feedPanel.locator('.feed-chain-row').count(),4);
-    assert.equal(await feedPanel.locator('.feed-chain-tile').count(),12);
-    assert.equal(await feedPanel.locator('.feed-chain-symbol').count(),12);
+    assert.equal(await feedPanel.locator('.feed-chain-tile').count(),16);
+    assert.equal(await feedPanel.locator('.feed-chain-symbol').count(),16);
     assert.match(await feedTile(1).innerText(),/Indisponible/);
     const sendFeed=(mask,age=0)=>page.evaluate(({mask,age})=>elMajdNativeEvent('telemetry',
       JSON.stringify({...sample,feed_chains:mask,captured_at:new Date(Date.now()-age).toISOString(),mqtt_status:'online'})),{mask,age});
     await sendFeed(2081); // I1, I6, I12
-    for (const input of [1,6,12]) assert.match(await feedTile(input).innerText(),/Marche simulée/);
+    for (const input of [1,7,15]) assert.match(await feedTile(input).innerText(),/Marche simulée/);
     assert.match(await feedTile(2).innerText(),/Arrêt simulé/);
     const trackAnimation=input=>feedTile(input).locator('.feed-chain-track').evaluate(el=>getComputedStyle(el).animationName);
     assert.equal(await trackAnimation(1),'feed-chain-travel');
@@ -45,13 +45,13 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     await sendFeed(0);
     assert.equal(await feedPanel.locator('[data-state="stopped"]').count(),12);
     await sendFeed(2081,21_000);
-    assert.equal(await feedPanel.locator('[data-state="unavailable"]').count(),12);
+    assert.equal(await feedPanel.locator('[data-state="unavailable"]').count(),16);
     assert.equal(await trackAnimation(1),'none');
     await sendFeed(null);
     assert.match(await feedTile(12).innerText(),/Indisponible/);
     await sendFeed(2081);
     await page.evaluate(()=>elMajdNativeEvent('device_status','offline'));
-    assert.equal(await feedPanel.locator('[data-state="unavailable"]').count(),12);
+    assert.equal(await feedPanel.locator('[data-state="unavailable"]').count(),16);
     await page.click('[data-nav="connection"]');await page.click('#retryPush');await page.click('#testPush');
     assert.equal(await page.evaluate(()=>testCalls.some(([a])=>a==='push_sync')&&testCalls.some(([a])=>a==='push_test')),true);
     await page.evaluate(()=>{elMajdNativeEvent('push_status','Registered — notifications enabled');elMajdNativeEvent('open_alarms','');});
@@ -64,6 +64,9 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     assert.equal(await page.locator('#overviewCartonCount').textContent(),'80');
     if(process.env.UI_SCREENSHOT)await page.screenshot({path:process.env.UI_SCREENSHOT,fullPage:true});
     await page.click('#overviewCartons');assert.equal(await page.locator('[data-screen="configuration"]').isVisible(),true);
+    await page.fill('#fanFirstThreshold','21');await page.selectOption('#manualSilo1','1');await page.selectOption('#manualSilo2','0');await page.click('#monitoringSave');
+    assert.equal(await page.evaluate(()=>testCalls.some(([a,p])=>a==='monitoring'&&p.first_threshold===21&&p.silo1===true&&p.silo2===false&&p.house_id==='test-house')),true);
+    await page.evaluate(()=>elMajdNativeEvent('phase5_saved','monitoring'));
     assert.equal(await page.locator('[data-user-content]').first().textContent(),'Opening reference');
     await page.fill('#currentPassword','OldPassword12!');await page.fill('#newPassword','NewPassword12!');await page.fill('#confirmPassword','NewPassword12!');await page.click('#changePassword');
     assert.equal(await page.evaluate(()=>testCalls.some(([a,p])=>a==='password_change'&&p.current==='OldPassword12!')),true);

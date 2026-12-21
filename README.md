@@ -6,6 +6,8 @@ Current system specification: [v0.6 PDF](docs/specification/ElMAJD_Automation_Sy
 
 ## Branch guide
 
+`Field_IO_Temperature_Estimate` builds **Android 1.21.0 (39)** and **Opta 4.4.0-field-io** for the revised field wiring, shared V2/V3 and cistern feedback, four feeding levels across four rows, main-board power feedback, manual cloud silo states and configurable fan-based temperature estimation. See the [wiring/specification addendum and deployment checks](docs/phase-5/12-field-io-estimated-temperature.md). Supabase keeps the wiring and temperature source with new sensor history. No merge performed.
+
 `Android_Flock_Age_Pads` builds **Android 1.18.0 (35)** with the approved medium-size cooling pads, feed-silo labels, current flock age and synchronized daily/weekly charts grouped by chicken age. It retains native services and the existing pilot signing identity. See [delivery and validation notes](docs/phase-5/08-age-pads-android.md). No merge performed.
 
 `Android_Orange_Live_Design` builds **Android 1.17.0 (34)** with the owner's orange/charcoal identity, matching live building views in Overview and 3D, inline sensor history, chain matrix, improved Production and native CSV export. Existing native cloud/background/notification services and pilot signing identity are retained. See [Android delivery and acceptance notes](docs/phase-5/07-orange-live-android.md). No merge performed.

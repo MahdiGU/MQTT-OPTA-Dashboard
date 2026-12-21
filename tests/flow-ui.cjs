@@ -43,7 +43,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.waitForFunction(()=>document.querySelector('#wlOverviewBuilding .wl-silo[data-state="running"]'));
   assert.equal((await page.locator('#overviewFlock').textContent()).replace(/\s/g,''),'1000');
   assert.equal(await page.locator('#wlOverviewBuilding .wl-fan').count(),8);
-  assert.equal(await page.locator('#wlOverviewBuilding .wl-feed').count(),12);
+  assert.equal(await page.locator('#wlOverviewBuilding .wl-feed').count(),16);
   assert.equal(await page.locator('#wlOverviewBuilding .wl-fan-closed:visible').count(),6);
   assert.equal(await page.locator('#wlOverviewBuilding .wl-silo[data-state="running"]').count(),1);
   assert.equal(await page.locator('#wlOverviewBuilding .wl-pad[data-state="running"]').count(),2);
@@ -99,7 +99,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.click('[data-nav="live3d"]');
   assert.equal(await page.locator('#wlBuilding').isVisible(),true);
   assert.equal(await page.locator('script[src="live3d-scene.bundle.js"]').count(),0,'architectural mode avoids starting WebGL');
-  assert.equal(await page.locator('#wlBuilding [data-wl-select]').count(),28);
+  assert.equal(await page.locator('#wlBuilding [data-wl-select]').count(),32);
   await page.waitForFunction(()=>testCalls.some(([action])=>action==='history'));
   await page.evaluate(()=>{const now=Date.now();elMajdNativeEvent('history',JSON.stringify([
     {t:now-13*3600000,V1:1},{t:now-3600000,V1:1},{t:now-300000,V1:0}
@@ -108,7 +108,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.waitForFunction(()=>document.querySelectorAll('#wlChart .wl-history-dot').length===2);
   assert.equal(await page.locator('#wlChartStatus').textContent(),'','fan history appears in the embedded 12-hour chart');
   const beforeSelection=await page.evaluate(()=>testCalls.length);
-  const chain=page.locator('#wlBuilding [data-wl-select="feed-5"]');
+  const chain=page.locator('#wlBuilding [data-wl-select="feed-6"]');
   await chain.focus();await page.keyboard.press('Enter');
   assert.match(await page.locator('#live3dSelectedName').textContent(),/Rangée 2.*Étage 3/);
   assert.equal(await page.evaluate(()=>testCalls.length),beforeSelection,'view selection sends no device command');
@@ -130,13 +130,13 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   const padFill=await page.locator('#wlBuilding .wl-pad-surface').first().evaluate(n=>getComputedStyle(n).fill);
   assert.equal(padFill,'rgb(211, 220, 226)');
   await page.clock.runFor(21000);
-  await page.waitForFunction(()=>document.querySelectorAll('#wlBuilding [data-state="unavailable"]').length===27);
+  await page.waitForFunction(()=>document.querySelectorAll('#wlBuilding [data-state="unavailable"]').length===31);
   assert.equal(await page.locator('#wlBuilding .wl-fan-closed:visible').count(),0,'unknown is not represented as a confirmed OFF command');
   assert.equal((await page.locator('#live3dEggStock').textContent()).replace(/\s/g,''),'3500','shared saved inventory survives stale telemetry');
   await send({i1:{volts:5,temp_c:99,fault:1}});
   await page.waitForFunction(()=>e.temp.textContent==='—');
   await page.evaluate(()=>elMajdNativeEvent('cloud_connection','offline'));
-  await page.waitForFunction(()=>document.querySelectorAll('#wlBuilding [data-state="unavailable"]').length===27);
+  await page.waitForFunction(()=>document.querySelectorAll('#wlBuilding [data-state="unavailable"]').length===31);
   for(const width of [320,390,768]){
    await page.setViewportSize({width,height:844});
    for(const route of ['overview','status','live3d','production','alarms','configuration','connection']){

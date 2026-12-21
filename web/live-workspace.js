@@ -23,7 +23,7 @@
   screen.querySelector('.live3d-heading p').textContent=t('House · equipment view');
   const summary=screen.querySelector('.live3d-summary');
   const temp=document.createElement('button');temp.type='button';temp.className='wl-temperature';temp.dataset.wlSelect='temperature';
-  temp.innerHTML='<span>'+t('Live temperature')+'</span><strong id="wlTemperature">—</strong><small>I1 · PT100</small>';summary.prepend(temp);
+  temp.innerHTML='<span>'+t('Live temperature')+'</span><strong id="wlTemperature">—</strong><small>Température estimée</small>';summary.prepend(temp);
   const modes=screen.querySelector('.flow-view-modes');modes.hidden=true;
   const oldArt=document.getElementById('flowLiveArt'),model=screen.querySelector('.live3d-model'),detail=document.getElementById('live3dDetail');
   const workspace=document.createElement('div');workspace.className='wl-workspace';
@@ -47,7 +47,7 @@
   detail.querySelector('.live3d-detail-actions').before(description,readings,history);
   const legend=document.createElement('div');legend.className='wl-legend';legend.innerHTML=`<span data-color="running">${t('Running confirmed')} / ${t('Full')}</span><span data-color="stopped">${t('Stopped')} / ${t('Empty')}</span><span data-color="cooling">${t('Cooling active')}</span><span data-color="unavailable">${t('No recent data')}</span>`;detail.append(legend);
   const matrix=scene.querySelector('.wl-matrix-grid');
-  matrix.innerHTML='<span></span>'+[1,2,3].map((n)=>'<span class="wl-level">E'+n+' · '+t(['Lower','Middle','Upper'][n-1])+'</span>').join('')+Array.from({length:4},(_,r)=>'<strong>'+t('Row '+(r+1))+'</strong>'+[0,1,2].map(l=>`<button type="button" data-wl-select="feed-${r*3+l}" data-state="unavailable" aria-pressed="false"><i></i><span>—</span></button>`).join('')).join('');
+  matrix.innerHTML='<span></span>'+[1,2,3,4].map((n)=>'<span class="wl-level">E'+n+' · '+t('Level '+n)+'</span>').join('')+Array.from({length:4},(_,r)=>'<strong>'+t('Row '+(r+1))+'</strong>'+[0,1,2,3].map(l=>`<button type="button" data-wl-select="feed-${r*4+l}" data-state="unavailable" aria-pressed="false"><i></i><span>—</span></button>`).join('')).join('');
   let view='front',labels=true,selected='silo-0',lastApiSelection=null,scheduled=false,lastChartKey='',historyError=false;
   const building=scene.querySelector('#wlBuilding');
   const equipment=api.snapshot().equipment;
@@ -67,13 +67,13 @@
   }
   function cageRow(r){
     const xb=277+r*121,xf=199+r*177.3;let cells='',rails='';
-    for(let level=0;level<3;level++){
+    for(let level=0;level<4;level++){
       const by=409-level*39,fy=756-level*60;
       for(let s=0;s<7;s++){
         const a=s/7,b=(s+1)/7,x1=xb+(xf-xb)*a,x2=xb+(xf-xb)*b,y1=by+(fy-by)*a,y2=by+(fy-by)*b,w1=29+a*20,w2=29+b*20;
         cells+=`<path d="M${x1-w1} ${y1} ${x1+w1} ${y1} ${x2+w2} ${y2} ${x2-w2} ${y2}Z" fill="url(#wlCage)" stroke="#9aa7ad" stroke-width="1"/><use href="#wlHen" transform="translate(${(x1+x2)/2} ${(y1+y2)/2-13}) scale(${.55+a*.4})"/><path d="M${x1-w1} ${y1-18} ${x2-w2} ${y2-25} ${x2+w2} ${y2-25} ${x1+w1} ${y1-18}Z" fill="url(#wlWire)" stroke="#9aa7ad" stroke-width="1"/>`;
       }
-      const end=fy-25,start=by-18,id='feed-'+(r*3+level);
+      const end=fy-25,start=by-18,id='feed-'+(r*4+level);
       rails+=group(id,`<path class="wl-chain-hit" d="M${xb-30} ${start} ${xf-50} ${end}"/><path class="wl-chain-rail" d="M${xb-30} ${start} ${xf-50} ${end}"/><path class="wl-chain-track" d="M${xb-30} ${start} ${xf-50} ${end}"/><path class="wl-chain-links" d="M${xb-30} ${start} ${xf-50} ${end}"/><circle class="wl-chain-drive wl-signal" cx="${xf-50}" cy="${end}" r="6"/>`);
     }
     return `<g><g class="wl-cage-cells">${cells}<path d="M${xf-48} 755v25m96-25v25" stroke="#7f929d" stroke-width="4"/></g>${rails}${label(xf,753,t('Row '+(r+1)),115)}</g>`;
@@ -103,7 +103,7 @@
     ${Array.from({length:4},(_,r)=>cageRow(r)).join('')}${[330,465,600].map(tank).join('')}${depot()}${silo(982,630,0)}${silo(1110,630,1)}</svg>`;}
   function topScene(){return `<svg class="wl-plan" viewBox="0 0 1200 960" role="group" aria-label="${esc(t('Top view'))}"><rect x="120" y="80" width="700" height="780" rx="10" fill="#e9edf0" stroke="#bbc7cf" stroke-width="10"/>${[[200,85],[275,85],[400,85],[475,85],[400,160],[475,160],[625,85],[700,85]].map((p,n)=>fan(...p,n)).join('')}
     ${[0,1].map(n=>group('pad-'+n,`<rect class="wl-pad-surface" x="${n?792:128}" y="634" width="20" height="149" rx="4"/>`)).join('')}
-    ${[0,1,2,3].map(r=>`<g><rect x="${195+r*142}" y="275" width="85" height="400" rx="5" fill="url(#wlWire)" stroke="#8295a1"/>${[0,1,2].map(l=>group('feed-'+(r*3+l),`<path class="wl-chain-hit" d="M${209+r*142+l*25} 285v380"/><path class="wl-chain-rail" d="M${209+r*142+l*25} 285v380"/><path class="wl-chain-track" d="M${209+r*142+l*25} 285v380"/><path class="wl-chain-links" d="M${209+r*142+l*25} 285v380"/>`)).join('')}${label(237+r*142,710,t('Row '+(r+1)),125)}</g>`).join('')}
+    ${[0,1,2,3].map(r=>`<g><rect x="${195+r*142}" y="275" width="85" height="400" rx="5" fill="url(#wlWire)" stroke="#8295a1"/>${[0,1,2,3].map(l=>group('feed-'+(r*4+l),`<path class="wl-chain-hit" d="M${209+r*142+l*19} 285v380"/><path class="wl-chain-rail" d="M${209+r*142+l*19} 285v380"/><path class="wl-chain-track" d="M${209+r*142+l*19} 285v380"/><path class="wl-chain-links" d="M${209+r*142+l*19} 285v380"/>`)).join('')}${label(237+r*142,710,t('Row '+(r+1)),125)}</g>`).join('')}
     ${[250,435,620].map((x,n)=>group('cistern-'+n,`<rect x="${x}" y="750" width="100" height="80" rx="8" fill="url(#wlTank)" stroke="#8498a2" stroke-width="3"/><rect class="wl-water" x="${x+6}" y="756" width="88" height="68" rx="4"/>${label(x+50,798,'C'+(n+1),50)}<rect class="wl-selection" x="${x-5}" y="745" width="110" height="90" rx="8"/>`)).join('')}${depot()}${silo(950,635,0)}${silo(1090,635,1)}</svg>`;}
   // Reuse front-view definitions in the plan without loading another renderer.
   let frontMarkup=frontScene();
@@ -133,13 +133,14 @@
   screen.addEventListener('click',pick);building.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)&&event.target.matches('[data-wl-select]')){event.preventDefault();pick(event);}});
   const number=value=>value===null||value===undefined?'—':Number(value).toLocaleString(I18n.locale());
   const time=value=>Number.isFinite(Date.parse(value))?new Date(value).toLocaleTimeString(I18n.locale(),{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
-  const labelState=(item,status)=>item.kind==='depot'?document.getElementById('live3dStockState').textContent:status==='unavailable'?t('No recent data'):item.kind==='silo'||item.kind==='cistern'?t(status==='running'?'Full':'Empty'):item.kind==='fan'?t(status==='running'?'Running confirmed':'Stopped'):item.kind==='pad'?t(status==='running'?'Cooling active':'Stopped'):t(status==='running'?'Simulated running':'Simulated stopped');
+  const labelState=(item,status)=>item.kind==='depot'?document.getElementById('live3dStockState').textContent:status==='unavailable'?t('No recent data'):item.kind==='silo'||item.kind==='cistern'?t(status==='running'?'Full':'Empty'):item.kind==='fan'?t(status==='running'?'Running confirmed':'Stopped'):item.kind==='pad'?t(status==='running'?'Cooling active':'Stopped'):t(status==='running'?'Chain running':'Chain stopped');
   function update(){
     scheduled=false;const snap=api.snapshot();if(snap.selected!==lastApiSelection){lastApiSelection=snap.selected;if(snap.selected)selected=snap.selected;}
     screen.dataset.wlActive=String(!document.hidden&&screen.classList.contains('active'));
     overviewArt.dataset.wlActive=String(!document.hidden&&overviewCard.closest('.screen').classList.contains('active'));
     const reading=snap.telemetry?.i1,tempValue=reading?.fault===0&&typeof reading.temp_c==='number'&&Number.isFinite(reading.temp_c)?reading.temp_c:null;
-    document.getElementById('wlTemperature').textContent=tempValue===null?'—':number(tempValue)+' °C';
+    const estimate=snap.telemetry?.temperature_estimate;
+    document.getElementById('wlTemperature').textContent=estimate?.below_threshold?'< '+number(estimate.first_threshold_c)+' °C':tempValue===null?'—':(estimate?.saturated?'≥ ':estimate?'≈ ':'')+number(tempValue)+' °C';
     screen.querySelectorAll('[data-wl-select]').forEach(node=>{const id=node.dataset.wlSelect,item=equipment.find(i=>i.id===id),status=snap.statuses[id]||'unavailable';node.setAttribute('aria-pressed',String(id===selected));if(!item)return;node.dataset.state=status;node.setAttribute('aria-label',name(item)+' · '+labelState(item,status));const badge=node.querySelector('.wl-silo-state');if(badge)badge.textContent=status==='unavailable'?'—':labelState(item,status);const matrixText=node.matches('button')&&node.querySelector('span');if(matrixText)matrixText.textContent=status==='unavailable'?'—':status==='running'?t('Running'):t('Stopped');});
     overviewArt.querySelectorAll('[data-wl-preview]').forEach(node=>{
       const id=node.dataset.wlPreview,item=equipment.find(i=>i.id===id),status=snap.statuses[id]||'unavailable';node.dataset.state=status;
@@ -156,9 +157,9 @@
     const status=item.kind==='temperature'?(tempValue===null?'unavailable':'running'):snap.statuses[item.id];
     detail.dataset.kind=item.kind;detail.dataset.state=status;document.getElementById('live3dSelectedName').textContent=name(item);
     document.getElementById('live3dSelectedState').textContent=item.kind==='temperature'?(tempValue===null?t('No recent data'):number(tempValue)+' °C'):item.kind==='depot'?document.getElementById('live3dStockState').textContent:labelState(item,status);
-    const sourceNotes={temperature:'I1 · PT100 · 0–10 V',cistern:t('Full / empty sensor only; no measured percentage.'),silo:t('Full / empty sensor only; no measured percentage.'),pad:t('Independent expansion feedback: left I8, right I9.'),feed:t('Simulation · no physical chain inputs'),fan:t('V7/V8 share expansion I7; their individual states cannot be distinguished.'),depot:t('Actual flock × 7 eggs · 30 eggs per tray')};
-    document.getElementById('live3dSelectedSource').textContent=(item.kind==='feed'?'EXT · ':'')+(item.kind==='temperature'?'I1':item.source)+' · '+(item.kind==='depot'?t('Saved records'):t('Equipment status'));
-    description.textContent=sourceNotes[item.kind];
+    const sourceNotes={temperature:'Estimation · 7 étages de ventilation',cistern:t('Full / empty sensor only; no measured percentage.'),silo:t('Manual level saved in Configuration'),pad:t('Independent expansion feedback: left I9, right I8.'),feed:t('OPTA I4–I7 · four shared levels'),fan:t('V2/V3 share expansion I7; they form one temperature stage.'),depot:t('Actual flock × 7 eggs · 30 eggs per tray')};
+    document.getElementById('live3dSelectedSource').textContent=(item.kind==='temperature'?'Estimation':item.kind==='silo'?'Manuel':item.physicalSource||item.source)+' · '+(item.kind==='depot'?t('Saved records'):t('Equipment status'));
+    description.textContent=item.kind==='temperature'&&estimate?'Estimation par ventilation · seuil '+number(estimate.first_threshold_c)+' °C · pas 0,8 °C · '+number(estimate.active_stages)+' / 7 étages. '+(estimate.saturated?'Tous les étages sont actifs : la température peut être supérieure.':'Aucune mesure analogique.'):sourceNotes[item.kind];
     document.getElementById('wlSignal').textContent=item.kind==='temperature'?number(tempValue):item.kind==='depot'?number(inventory?.stock)+' / '+number(inventory?.capacity):status==='unavailable'?'—':status==='running'?'1':'0';
     document.getElementById('wlMeasuredAt').textContent=item.kind==='depot'?document.getElementById('live3dStockDate').textContent:time(snap.telemetry?.captured_at);
     document.getElementById('wlReceivedAt').textContent=item.kind==='depot'?'—':time(snap.telemetry?.received_at);
@@ -204,7 +205,7 @@
     const texts=[['.live3d-heading h2','Live 3D'],['.live3d-heading p','House · equipment view'],['.wl-temperature>span','Live temperature'],['[data-wl-view=front]','Front view'],['[data-wl-view=top]','Top view'],['[data-wl-view=free]','Free 3D view'],['[data-wl-reset]','Reset view'],['[data-wl-labels]',labels?'Hide labels':'Show labels'],['.wl-matrix h3','Feeding-chain feedback'],['.wl-scene-note','Architectural illustration · indicative positions'],['.wl-equipment-lists>summary','Equipment lists'],['#wlHistoryTitle','12-hour history'],['.wl-history-caption','Latest sample every 5 minutes']];
     texts.forEach(([selector,key])=>screen.querySelector(selector).textContent=t(key));
     readings.querySelectorAll('dt').forEach((node,n)=>node.textContent=t(['Last signal','Measurement time','Received'][n]));
-    matrix.querySelectorAll('.wl-level').forEach((node,n)=>node.textContent='E'+(n+1)+' · '+t(['Lower','Middle','Upper'][n]));
+    matrix.querySelectorAll('.wl-level').forEach((node,n)=>node.textContent='E'+(n+1)+' · '+t('Level '+(n+1)));
     matrix.querySelectorAll('strong').forEach((node,n)=>node.textContent=t('Row '+(n+1)));
     legend.children[0].textContent=t('Running confirmed')+' / '+t('Full');legend.children[1].textContent=t('Stopped')+' / '+t('Empty');legend.children[2].textContent=t('Cooling active');legend.children[3].textContent=t('No recent data');
   }

@@ -15,4 +15,10 @@ assert.equal(f.needsFirmwareUpdate({firmware:'4.1.0-feed-chains'}),true);
 assert.equal(f.needsFirmwareUpdate({firmware:'4.2.0-fans-pads',fan_feedback:null}),false,'bus failure on current firmware is not a version mismatch');
 assert.equal(f.needsFirmwareUpdate({firmware:'5.0.0'}),false);
 assert.equal(f.needsFirmwareUpdate({}),false);
+for(let fan=0;fan<8;fan++)for(let active=0;active<8;active++)
+ assert.equal(f.fan({io_profile:'field-io-v2',fan_feedback:1<<active},fan),fan===active?1:0);
+assert.equal(f.fan({io_profile:'field-io-v2',fan_feedback:6},1),1);
+assert.equal(f.fan({io_profile:'field-io-v2',fan_feedback:6},2),1);
+assert.equal(f.fan({io_profile:'field-io-v2',fan_feedback:64},7),0,'V8 no longer mirrors V7');
+assert.equal(f.feedAvailable({feed_chains_mode:'shared_levels'}),true);
 console.log('PASS: seven fan inputs, shared V7/V8, independent pads, invalid/missing feedback and explicit simulation');

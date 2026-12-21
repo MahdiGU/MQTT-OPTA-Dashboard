@@ -9,11 +9,11 @@
     'Generator':'Groupe électrogène','Supplying':'Alimente','Inactive':'Inactif',
     'Feedback unknown':'Retour indéterminé',
     'Supply confirmed by the input contact.':'Alimentation confirmée par le contact d’entrée.',
-    'Neither I10 nor I11 confirms supply.':'Ni I10 ni I11 ne confirme l’alimentation.',
-    'I10 and I11 are both active. Check the feedback contacts.':'I10 et I11 sont actifs. Vérifiez les contacts de retour.',
+    'Neither I2 nor I3 confirms supply.':'Ni I2 ni I3 ne confirme l’alimentation.',
+    'I2 and I3 are both active. Check the feedback contacts.':'I2 et I3 sont actifs. Vérifiez les contacts de retour.',
     'Power feedback needs OPTA firmware 4.3.0 or later.':'Le retour d’alimentation nécessite le firmware OPTA 4.3.0 ou une version ultérieure.',
     'Waiting for fresh supply feedback.':'En attente de retours d’alimentation récents.',
-    'Expansion supply feedback is unavailable.':'Les retours d’alimentation de l’extension sont indisponibles.',
+    'OPTA WiFi supply feedback is unavailable.':'Les retours d’alimentation de l’extension sont indisponibles.',
     'Supply measurement':'Mesure de l’alimentation',
   });
   const t=key=>I18n.text(key),svg=paths=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -40,7 +40,7 @@
     if(card.querySelector('.power-main-icon').innerHTML!==chosen)card.querySelector('.power-main-icon').innerHTML=chosen;
     [value.steg,value.generator].forEach((bit,index)=>{const chip=document.getElementById(index?'powerGenerator':'powerSteg');chip.dataset.active=bit===null?'unknown':String(!!bit);text(chip.querySelector('small'),t(bit===null?'Feedback unknown':bit?'Supplying':'Inactive'));});
     text(document.querySelector('#powerGenerator strong'),t('Generator'));
-    const note=value.state==='none'?'Neither I10 nor I11 confirms supply.':value.state==='conflict'?'I10 and I11 are both active. Check the feedback contacts.':value.state!=='unavailable'?'Supply confirmed by the input contact.':value.reason==='firmware'?'Power feedback needs OPTA firmware 4.3.0 or later.':value.reason==='missing'?'Expansion supply feedback is unavailable.':'Waiting for fresh supply feedback.';
+    const note=value.state==='none'?'Neither I2 nor I3 confirms supply.':value.state==='conflict'?'I2 and I3 are both active. Check the feedback contacts.':value.state!=='unavailable'?'Supply confirmed by the input contact.':value.reason==='firmware'?'Power feedback needs OPTA firmware 4.3.0 or later.':value.reason==='missing'?'OPTA WiFi supply feedback is unavailable.':'Waiting for fresh supply feedback.';
     text(document.getElementById('powerSourceNote'),t(note));
     const time=document.getElementById('powerSourceTime');
     text(time,Number.isFinite(value.measuredAt)?t('Supply measurement')+' · '+new Date(value.measuredAt).toLocaleTimeString(I18n.locale(),{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'');

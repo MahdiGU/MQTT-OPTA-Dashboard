@@ -3,8 +3,9 @@
   const maskBit = (mask, bit, max) => Number.isInteger(mask) && mask >= 0 && mask <= max
     ? (mask >> bit) & 1 : null;
   const api = {
-    fan: (p, index) => maskBit(p?.fan_feedback, Math.min(index, 6), 255),
+    fan: (p, index) => maskBit(p?.fan_feedback, p?.io_profile === 'field-io-v2' ? index : Math.min(index, 6), 255),
     pad: (p, index) => maskBit(p?.cooling_pads, index, 3),
+    feedAvailable: p => ['simulation','shared_levels'].includes(p?.feed_chains_mode),
     simulated: p => p?.feed_chains_mode === 'simulation',
     needsFirmwareUpdate: p => {
       const version=String(p?.firmware||'').match(/^(\d+)\.(\d+)\./);

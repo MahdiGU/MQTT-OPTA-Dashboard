@@ -42,8 +42,8 @@ const server = http.createServer((request, response) => {
     await page.click('[data-nav="live3d"]');
     await page.click('[data-wl-view="free"]');
     await page.waitForFunction(() => document.getElementById('live3dViewport').dataset.renderer === 'ready', { timeout: 30000 });
-    assert.equal(await page.locator('[data-live3d-item]').count(), 28);
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 28);
+    assert.equal(await page.locator('[data-live3d-item]').count(), 32);
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 32);
     await page.locator('.wl-equipment-lists').evaluate(node => node.open = true);
     const inventory = page.locator('[data-live3d-item="egg-depot"]');
     const records = rows => page.evaluate(rows => elMajdNativeEvent('production_history', JSON.stringify(rows)), rows);
@@ -59,9 +59,9 @@ const server = http.createServer((request, response) => {
     })), { reading, age });
     await send({ feed_chains: 2081 });
     assert.equal(await page.locator('#live3dFanCount').textContent(), '2 / 8');
-    assert.equal(await page.locator('#live3dFeedCount').textContent(), '3 / 12');
+    assert.equal(await page.locator('#live3dFeedCount').textContent(), '3 / 16');
     assert.equal(await page.locator('#live3dPadCount').textContent(), '2 / 2');
-    for (const id of ['fan-1', 'fan-4', 'feed-0', 'feed-5', 'feed-11', 'pad-0', 'pad-1']) {
+    for (const id of ['fan-1', 'fan-4', 'feed-0', 'feed-6', 'feed-14', 'pad-0', 'pad-1']) {
       assert.equal(await page.locator(`[data-live3d-item="${id}"]`).getAttribute('data-state'), 'running');
     }
     assert.equal(await page.locator('[data-live3d-item="feed-1"]').getAttribute('data-state'), 'stopped');
@@ -73,12 +73,12 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator(`[data-live3d-item="${id}"]`).getAttribute('data-state'), 'stopped');
     }
     await page.click('[data-live3d-item="cistern-2"]');
-    assert.match(await page.locator('#live3dSelectedSource').textContent(), /I4/);
+    assert.match(await page.locator('#live3dSelectedSource').textContent(), /I11/);
     await page.click('#live3dLevelHistory');
     assert.equal(await page.locator('#historyDialog').getAttribute('data-sensor'), 'I4');
     await page.click('#closeChart');
     await page.click('[data-live3d-item="silo-1"]');
-    assert.match(await page.locator('#live3dSelectedSource').textContent(), /I6/);
+    assert.match(await page.locator('#live3dSelectedSource').textContent(), /Manuel/);
     await inventory.click();
     assert.match(await page.locator('#live3dSelectedName').textContent(), /Dépôt/);
     assert.equal(await page.locator('[data-live3d-view="depot"]').getAttribute('aria-pressed'), 'true');
@@ -113,9 +113,9 @@ const server = http.createServer((request, response) => {
     await records([]);
     assert.equal(await inventory.getAttribute('data-state'), 'unavailable');
     await records([record(350)]);
-    await page.click('[data-live3d-item="feed-5"]');
+    await page.click('[data-live3d-item="feed-6"]');
     assert.match(await page.locator('#live3dSelectedName').textContent(), /Rangée 2.*Étage 3/);
-    assert.match(await page.locator('#live3dSelectedSource').textContent(), /Simulation/);
+    assert.match(await page.locator('#live3dSelectedSource').textContent(), /OPTA I4/);
     await page.click('[data-live3d-view="fans"]');
     assert.equal(await page.locator('[data-live3d-view="fans"]').getAttribute('aria-pressed'), 'true');
     await page.locator('#live3dCanvas').scrollIntoViewIfNeeded();
@@ -130,7 +130,7 @@ const server = http.createServer((request, response) => {
       await page.mouse.click(canvasBounds.x + canvasBounds.width * x, canvasBounds.y + canvasBounds.height * y);
       assert.equal(await page.locator('#live3dSelectedName').textContent(), `Ventilateur ${fan}`);
     }
-    await page.click('[data-live3d-item="feed-5"]');
+    await page.click('[data-live3d-item="feed-6"]');
     await page.click('#live3dZoomIn');
     await page.click('#live3dZoomOut');
     await page.locator('#live3dCanvas').focus();
@@ -148,24 +148,24 @@ const server = http.createServer((request, response) => {
     await send({ feed_chains: 0, fan_feedback: 0, cooling_pads: 0, outputs: { D0: 0, D1: 0, D2: 0, D3: 0 }, leds: { L0: 0, L1: 0, L2: 0, L3: 0 }, inputs: { ...await page.evaluate(() => sample.inputs), I7: 0 } });
     assert.equal(await page.locator('[data-live3d-item][data-state="stopped"]').count(), 27);
     await send({ feed_chains: 4096 });
-    assert.equal(await page.locator('[data-live3d-item^="feed-"][data-state="unavailable"]').count(), 12);
+    assert.equal(await page.locator('[data-live3d-item^="feed-"][data-state="unavailable"]').count(), 16);
     await send({ feed_chains: null });
-    assert.equal(await page.locator('#live3dFeedCount').textContent(), '— / 12');
+    assert.equal(await page.locator('#live3dFeedCount').textContent(), '— / 16');
     await send({ feed_chains: 2081 }, 21000);
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 27);
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 31);
     await send({ feed_chains: 2081 });
     await page.click('[data-nav="overview"]');
     await page.waitForFunction(() => document.getElementById('live3dViewport').dataset.active === 'false');
     await page.clock.fastForward(21000);
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 27, 'running feedback expires without another message');
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 31, 'running feedback expires without another message');
     await send({ feed_chains: 2081 });
     await page.evaluate(() => elMajdNativeEvent('cloud_error', 'Offline'));
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 27);
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 31);
     assert.equal(await page.locator('#live3dEggStock').textContent(), '350', 'saved inventory remains visible with offline context');
     await page.evaluate(() => elMajdNativeEvent('cloud_connection', 'online'));
     await send({ feed_chains: 2081 });
     await page.evaluate(() => elMajdNativeEvent('device_status', 'offline'));
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 27);
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 31);
     await page.evaluate(() => { window.productionPageRows = [{ stock: 9999, production_date: '2025-12-01' }]; });
     await page.evaluate(() => I18n.set('en'));
     assert.equal(await page.locator('#live3dEggStock').textContent(), '350', 'history browsing cannot replace latest stock');
@@ -204,7 +204,7 @@ const server = http.createServer((request, response) => {
     await fallback.click('[data-nav="live3d"]');
     await fallback.click('[data-wl-view="free"]');
     await fallback.waitForSelector('#live3dFallback:not(.hidden)');
-    assert.equal(await fallback.locator('[data-live3d-item]').count(), 28, 'equipment remains accessible without WebGL');
+    assert.equal(await fallback.locator('[data-live3d-item]').count(), 32, 'equipment remains accessible without WebGL');
     await fallback.close();
     console.log('PASS: 28 interactive objects, exact I/O, cistern/silo history, depot stock/flock/edits/deletion/overflow/logout, fan picking, expiry, offline loading and WebGL fallback');
   } finally {

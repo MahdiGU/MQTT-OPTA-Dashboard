@@ -18,11 +18,11 @@
     'Equipment details': 'Détails de l’équipement', 'Tap the model or choose an item below.': 'Touchez le modèle ou choisissez un élément ci-dessous.',
     'Front view · 2 + (2 × 2) + 2': 'Vue de face · 2 + (2 × 2) + 2',
     'Control active': 'Commande active', 'Control inactive': 'Commande inactive',
-    'V7/V8 share expansion I7; their individual states cannot be distinguished.': 'V7/V8 partagent I7 de l’extension ; leurs états individuels ne peuvent pas être distingués.',
+    'V2/V3 share expansion I7; they form one temperature stage.': 'V2/V3 partagent I7 de l’extension et comptent comme un étage de température.',
     'Running confirmed': 'Marche confirmée', 'Stopped': 'À l’arrêt',
     'Expansion running feedback': 'Retour de marche de l’extension',
-    'Independent expansion feedback: left I8, right I9.': 'Retours indépendants de l’extension : gauche I8, droit I9.',
-    'Simulation · no physical chain inputs': 'Simulation · aucune entrée physique de chaîne',
+    'Independent expansion feedback: left I9, right I8.': 'Retours indépendants de l’extension : gauche I8, droit I9.',
+    'OPTA I4–I7 · four shared levels': 'OPTA I4–I7 · quatre étages partagés',
     'Waiting for live telemetry': 'En attente des données en direct',
     'Live telemetry': 'Données en direct', 'Telemetry delayed': 'Données retardées',
     'Illustrative preview': 'Aperçu simulé', 'Preview data — not connected to the farm': 'Données simulées — aperçu du bâtiment',
@@ -33,7 +33,7 @@
     'Control status': 'État de commande', 'Equipment status': 'État des équipements', 'Camera view': 'Vue du bâtiment',
     'Interactive poultry house. Arrow keys rotate. Plus and minus zoom. Home resets the view.': 'Bâtiment avicole interactif. Les flèches tournent la vue. Plus et moins ajustent le zoom. La touche Début recentre la vue.',
     'Row 1': 'Rangée 1', 'Row 2': 'Rangée 2', 'Row 3': 'Rangée 3', 'Row 4': 'Rangée 4',
-    'Level 1': 'Étage 1', 'Level 2': 'Étage 2', 'Level 3': 'Étage 3',
+    'Level 1': 'Étage 1', 'Level 2': 'Étage 2', 'Level 3': 'Étage 3', 'Level 4': 'Étage 4',
     'Pad 1': 'Pad 1', 'Pad 2': 'Pad 2',
     'Water cisterns': 'Citernes d’eau', 'Exterior silos': 'Silos extérieurs', 'Egg depot': 'Dépôt d’œufs',
     'Water': 'Eau', 'Silos': 'Silos', 'Depot': 'Dépôt',
@@ -57,17 +57,17 @@
   const equipment = [
     ...FANS.map(([section, key], index) => ({
       id: `fan-${index}`, kind: 'fan', title: `Fan ${index + 1}`, short: `V${index + 1}`,
-      source: `EXT I${Math.min(index, 6) + 1}`, section, key, historyKey: `V${index + 1}`,
+      source: `EXT I${[2,7,7,5,4,1,6,3][index]}`, section, key, historyKey: `V${index + 1}`,
     })),
-    ...Array.from({ length: 12 }, (_, index) => ({
-      id: `feed-${index}`, kind: 'feed', row: Math.floor(index / 3) + 1, level: index % 3 + 1,
-      short: `R${Math.floor(index / 3) + 1} · E${index % 3 + 1}`, source: 'Simulation', bit: index,
+    ...Array.from({ length: 16 }, (_, index) => ({
+      id: `feed-${index}`, kind: 'feed', row: Math.floor(index / 4) + 1, level: index % 4 + 1,
+      short: `R${Math.floor(index / 4) + 1} · E${index % 4 + 1}`, source: `OPTA I${index % 4 + 4}`, bit: index,
     })),
     ...Array.from({ length: 2 }, (_, index) => ({
-      id: `pad-${index}`, kind: 'pad', title: index === 0 ? 'Left cooling pad' : 'Right cooling pad', short: `P${index + 1}`, source: `EXT I${index + 8}`, historyKey: `P${index + 1}`, bit: index,
+      id: `pad-${index}`, kind: 'pad', title: index === 0 ? 'Left cooling pad' : 'Right cooling pad', short: `P${index + 1}`, source: `EXT I${index === 0 ? 9 : 8}`, historyKey: `P${index + 1}`, bit: index,
     })),
     ...Array.from({ length: 3 }, (_, index) => ({
-      id: `cistern-${index}`, kind: 'cistern', title: `Cistern ${index + 1}`, short: `C${index + 1}`, source: `I${index + 2}`,
+      id: `cistern-${index}`, kind: 'cistern', title: `Cistern ${index + 1}`, short: `C${index + 1}`, source: `I${index + 2}`, physicalSource: `EXT I${index < 2 ? 10 : 11}`,
     })),
     ...Array.from({ length: 2 }, (_, index) => ({
       id: `silo-${index}`, kind: 'silo', title: `Silo ${index + 1}`, short: `S${index + 1}`, source: `I${index + 5}`,
@@ -100,8 +100,8 @@
       <div class="live3d-data"><span id="live3dDataState" data-state="unavailable">Waiting for live telemetry</span><time id="live3dTime"></time></div>
       <div class="live3d-summary" aria-label="Equipment status">
         <div>${svg('fan')}<span>Fans</span><strong id="live3dFanCount">— / 8</strong><small>Fan running feedback</small></div>
-        <div>${svg('feed')}<span>Chains</span><strong id="live3dFeedCount">— / 12</strong><small>Simulation · no physical chain inputs</small></div>
-        <div data-kind="pad" id="live3dPadSummary">${svg('pad')}<span>Pads</span><strong id="live3dPadCount">— / 2</strong><small>Independent expansion feedback: left I8, right I9.</small></div>
+        <div>${svg('feed')}<span>Chains</span><strong id="live3dFeedCount">— / 16</strong><small>OPTA I4–I7 · four shared levels</small></div>
+        <div data-kind="pad" id="live3dPadSummary">${svg('pad')}<span>Pads</span><strong id="live3dPadCount">— / 2</strong><small>Independent expansion feedback: left I9, right I8.</small></div>
       </div>
       <section class="live3d-model" aria-label="3D house">
         <div class="live3d-viewbar" role="group" aria-label="Camera view">
@@ -128,9 +128,9 @@
         <strong id="live3dSelectedState"></strong><p id="live3dSelectedSource">Tap the model or choose an item below.</p>
         <div class="live3d-detail-actions"><button type="button" id="live3dLevelHistory" class="hidden">View level history</button><button type="button" id="live3dOpenProduction" class="hidden">Open production</button></div>
       </section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Water cisterns</h3><span class="hint">I2–I4</span></div>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Water cisterns</h3><span class="hint">EXT I10 (C1/C2) · I11 (C3)</span></div>
         <div class="live3d-cisterns">${tiles('cistern')}</div><p class="live3d-note">Inside the poultry house</p></section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Exterior silos</h3><span class="hint">I5–I6</span></div>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Exterior silos</h3><span class="hint">Configuration · manuel</span></div>
         <div class="live3d-pads">${tiles('silo')}</div><p class="live3d-note">Outside the poultry house</p></section>
       <section class="panel live3d-depot-panel"><div class="panel-head"><h3>Egg depot</h3><span class="hint" id="live3dStockConnection">Saved records</span></div>
         <button type="button" class="live3d-inventory" data-live3d-item="egg-depot" data-state="unavailable" aria-pressed="false">
@@ -140,12 +140,12 @@
           <small><span>Latest stock date</span> · <span id="live3dStockDate">—</span></small>
         </button><p class="live3d-note">Actual flock × 7 eggs · 30 eggs per tray</p><p class="live3d-note">Tray stacks are a scaled illustration of saved egg stock.</p>
       </section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Fans</h3><span class="hint">Expansion I1–I7 · V7/V8 shared</span></div>
-        <div class="live3d-fans">${tiles('fan')}</div><p class="live3d-note">V7/V8 share expansion I7; their individual states cannot be distinguished.</p></section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Feed chains</h3><span class="hint">Simulation · no physical chain inputs</span></div>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Fans</h3><span class="hint">Expansion I1–I7 · V2/V3 shared</span></div>
+        <div class="live3d-fans">${tiles('fan')}</div><p class="live3d-note">V2/V3 share expansion I7; they form one temperature stage.</p></section>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Feed chains</h3><span class="hint">OPTA I4–I7 · four shared levels</span></div>
         <div class="live3d-chains">${tiles('feed')}</div></section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Cooling pads</h3><span class="hint">Expansion I8 left · I9 right</span></div>
-        <div class="live3d-pads">${tiles('pad')}</div><p class="live3d-note">Independent expansion feedback: left I8, right I9.</p></section>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Cooling pads</h3><span class="hint">Expansion I9 left · I8 right</span></div>
+        <div class="live3d-pads">${tiles('pad')}</div><p class="live3d-note">Independent expansion feedback: left I9, right I8.</p></section>
       <p class="live3d-note">Based on your pictures. Building dimensions and equipment positions are indicative.</p>
     </section>`);
   document.querySelector('[data-nav="status"]').insertAdjacentHTML('afterend', `
@@ -156,6 +156,7 @@
   const stage = $('live3dViewport');
   const tileNodes = new Map([...screen.querySelectorAll('[data-live3d-item]')].map(node => [node.dataset.live3dItem, node]));
   const preview = !native && new URLSearchParams(location.search).has('preview');
+  let manualSettings=null;
   let latest = null;
   let staleTimer;
   let engine;
@@ -231,7 +232,7 @@
     if (status === 'unavailable') return I18n.text('No recent data');
     if (item.kind === 'cistern' || item.kind === 'silo') return I18n.text(status === 'running' ? 'Full' : 'Empty');
     if (item.kind === 'fan') return I18n.text(status === 'running' ? 'Running confirmed' : 'Stopped');
-    if (item.kind === 'feed') return I18n.text(status === 'running' ? 'Simulated running' : 'Simulated stopped');
+    if (item.kind === 'feed') return I18n.text(status === 'running' ? (OptaFeedback.simulated(latest) ? 'Simulated running' : 'Chain running') : (OptaFeedback.simulated(latest) ? 'Simulated stopped' : 'Chain stopped'));
     return I18n.text(status === 'running' ? 'Running confirmed' : 'Stopped');
   }
   function details() {
@@ -249,11 +250,11 @@
       return;
     }
     const descriptions = {
-      fan: 'V7/V8 share expansion I7; their individual states cannot be distinguished.',
-      feed: 'Simulation · no physical chain inputs', pad: 'Independent expansion feedback: left I8, right I9.',
-      cistern: 'Binary level feedback', silo: 'Binary level feedback',
+      fan: 'V2/V3 share expansion I7; they form one temperature stage.',
+      feed: 'OPTA I4–I7 · four shared levels', pad: 'Independent expansion feedback: left I9, right I8.',
+      cistern: 'Binary level feedback', silo: 'Manual level saved in Configuration',
     };
-    $('live3dSelectedSource').textContent = `${item.kind === 'feed' ? 'EXT · ' : ''}${item.source} · ${I18n.text(descriptions[item.kind])}`;
+    $('live3dSelectedSource').textContent = `${item.physicalSource || (item.kind === 'silo' ? 'Manuel' : item.source)} · ${I18n.text(descriptions[item.kind])}`;
   }
   function choose(id, focus = true) {
     if (!tileNodes.has(id)) return;
@@ -278,8 +279,8 @@
     telemetryAvailable = available;
     const feedTimestamp = Date.parse(latest?.captured_at || latest?.feed_chains_received_at);
     const feedAge = Date.now() - feedTimestamp;
-    const feedAvailable = available && OptaFeedback.simulated(latest) && Number.isInteger(latest.feed_chains)
-      && latest.feed_chains >= 0 && latest.feed_chains <= 0xfff
+    const feedAvailable = available && OptaFeedback.feedAvailable(latest) && Number.isInteger(latest.feed_chains)
+      && latest.feed_chains >= 0 && latest.feed_chains <= (latest.feed_chains_mode === 'shared_levels' ? 65535 : 4095)
       && Number.isFinite(feedAge) && feedAge >= -60_000 && feedAge < maxAge;
     for (const item of equipment) {
       if (item.kind === 'depot') continue;
@@ -288,8 +289,12 @@
         if (item.kind === 'fan') signal = OptaFeedback.fan(latest, Number(item.id.split('-')[1]));
         else if (item.kind === 'pad') signal = OptaFeedback.pad(latest, item.bit);
         else if (item.kind === 'cistern' || item.kind === 'silo') signal = latest.inputs?.[item.source];
-        else if (feedAvailable) signal = (latest.feed_chains >> item.bit) & 1;
+        else if (feedAvailable) {
+          const oldBit = (item.row - 1) * 3 + item.level - 1;
+          if (latest.feed_chains_mode === 'shared_levels' || item.level <= 3) signal = (latest.feed_chains >> (latest.feed_chains_mode === 'shared_levels' ? item.bit : oldBit)) & 1;
+        }
       }
+      if(item.kind==='silo' && state.cloud && manualSettings){const manual=manualSettings[Number(item.id.split('-')[1])];signal=manual===true?1:manual===false?0:null;}
       const status = signal === 1 ? 'running' : signal === 0 ? 'stopped' : 'unavailable';
       statuses[item.id] = status;
       const node = tileNodes.get(item.id);
@@ -298,7 +303,7 @@
       node.querySelector('.live3d-item-state').textContent = stateLabel(item, status);
       node.setAttribute('aria-label', `${title(item)} · ${item.source} · ${stateLabel(item, status)}`);
     }
-    for (const [kind, id, count] of [['fan', 'live3dFanCount', 8], ['feed', 'live3dFeedCount', 12], ['pad', 'live3dPadCount', 2]]) {
+    for (const [kind, id, count] of [['fan', 'live3dFanCount', 8], ['feed', 'live3dFeedCount', 16], ['pad', 'live3dPadCount', 2]]) {
       const group = equipment.filter(item => item.kind === kind);
       const known = group.filter(item => statuses[item.id] !== 'unavailable').length;
       const running = group.filter(item => statuses[item.id] === 'running').length;
@@ -380,6 +385,7 @@
   new MutationObserver(() => {
     if (e.app.classList.contains('hidden')) {
       latest = null;
+      manualSettings = null;
       stockRecord = null;
       flockCount = null;
       stockLoaded = false;
@@ -435,6 +441,7 @@
     if (type === 'telemetry') {
       try { latest = JSON.parse(data); } catch { latest = null; }
       update();
+    } else if(type==='phase5_data'){try{const cfg=JSON.parse(data).settings?.[0];manualSettings=cfg&&('silo1_full' in cfg||'silo2_full' in cfg)?[cfg.silo1_full,cfg.silo2_full]:null;}catch{manualSettings=null;}update();
     } else if (type === 'device_status' && ['offline', 'Delayed', 'No telemetry'].includes(data)) {
       latest = null;
       update();
@@ -464,7 +471,7 @@
     setIllustrated: value => { illustrated = !!value; syncVisibility(); },
     snapshot: () => ({ statuses: { ...statuses }, selected,
       equipment: equipment.map(item => ({ ...item })), inventory: depotReading ? { ...depotReading } : null,
-      telemetry: telemetryAvailable && latest ? { i1: { ...latest.i1 }, captured_at: latest.captured_at, received_at: latest.received_at } : null,
+      telemetry: telemetryAvailable && latest ? { i1: { ...latest.i1 }, temperature_source: latest.temperature_source, temperature_estimate: latest.temperature_estimate, captured_at: latest.captured_at, received_at: latest.received_at } : null,
     }),
   });
   if (preview) {

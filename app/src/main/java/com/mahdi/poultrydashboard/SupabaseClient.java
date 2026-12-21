@@ -96,7 +96,7 @@ final class SupabaseClient {
     String readLatest() throws Exception {
         ensureSession();
         String path = "/rest/v1/device_latest?select=device_id,mqtt_status,received_at,captured_at,firmware_version,replay,buffer_pending,seq,up_s,rssi,volts,temp_c,sensor_fault,d0,d1,d2,d3,l0,l1,l2,l3,i2,i3,i4,i5,i6,i7,i8"
-            + ",power_sources:raw_payload-%3Epower_sources,fan_feedback:raw_payload-%3Efan_feedback,cooling_pads:raw_payload-%3Ecooling_pads,feed_chains_mode:raw_payload-%3E%3Efeed_chains_mode"
+            + ",io_profile:raw_payload-%3Eio_profile,temperature_source:raw_payload-%3Etemperature_source,temperature_estimate:raw_payload-%3Etemperature_estimate,cistern_feedback:raw_payload-%3Ecistern_feedback,manual_silos:raw_payload-%3Emanual_silos,power_sources:raw_payload-%3Epower_sources,fan_feedback:raw_payload-%3Efan_feedback,cooling_pads:raw_payload-%3Ecooling_pads,feed_chains_mode:raw_payload-%3E%3Efeed_chains_mode"
             + ",feed_chains:raw_payload-%3Efeed_chains,feed_chains_received_at:raw_payload-%3E%3Efeed_chains_received_at"
             + "&farm_id=eq." + farmId + "&order=received_at.desc&limit=1";
         JSONArray rows = new JSONArray(request("GET", path, null, null, accessToken));
@@ -118,6 +118,11 @@ final class SupabaseClient {
             .put("received_at", row.optString("received_at", ""))
             .put("captured_at", row.opt("captured_at"))
             .put("firmware", row.opt("firmware_version"))
+            .put("io_profile", feedSource.opt("io_profile"))
+            .put("temperature_source", feedSource.opt("temperature_source"))
+            .put("temperature_estimate", feedSource.opt("temperature_estimate"))
+            .put("cistern_feedback", feedSource.opt("cistern_feedback"))
+            .put("manual_silos", feedSource.opt("manual_silos"))
             .put("fan_feedback", feedSource.opt("fan_feedback"))
             .put("power_sources", feedSource.opt("power_sources"))
             .put("cooling_pads", feedSource.opt("cooling_pads"))
@@ -249,7 +254,7 @@ final class SupabaseClient {
                 .put("P1", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",0,3))
                 .put("P2", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",1,3)));
             JSONObject point = result.getJSONObject(result.length()-1);
-            for(int fan=0;fan<8;fan++) point.put("V"+(fan+1),feedbackBit(row.optJSONObject("equipment_last"),"fan_feedback",Math.min(fan,6),255));
+            for(int fan=0;fan<8;fan++) point.put("V"+(fan+1),feedbackBit(row.optJSONObject("equipment_last"),"fan_feedback","field-io-v2".equals(row.optJSONObject("equipment_last")==null?"":row.optJSONObject("equipment_last").optString("io_profile"))?fan:Math.min(fan,6),255));
         }
         return result.toString();
     }
@@ -330,7 +335,7 @@ final class SupabaseClient {
                     .put("flock_adjustments",new JSONArray(request("GET","/rest/v1/flock_adjustments?select=id,effective_date,category,delta,previous_count,new_count,note&farm_id=eq."+farmId+"&order=created_at.desc&limit=50",null,null,accessToken)))
                     .put("role",membership.length()>0?membership.getJSONObject(0).getString("role"):"viewer")
                     .put("house_id",house)
-                    .put("settings",new JSONArray(request("GET","/rest/v1/alarm_settings?select=house_id,warning_c,critical_c&house_id=eq."+house,null,null,accessToken)))
+                    .put("settings",new JSONArray(request("GET","/rest/v1/alarm_settings?select=house_id,warning_c,critical_c,fan_first_threshold_c,silo1_full,silo2_full&house_id=eq."+house,null,null,accessToken)))
                     .put("cartons",new JSONArray(request("GET","/rest/v1/carton_balance?select=received,consumed,balance,reference_date,shortfall&farm_id=eq."+farmId,null,null,accessToken)))
                     .put("receipts",new JSONArray(request("GET","/rest/v1/carton_receipts?select=id,receipt_date,quantity,note&farm_id=eq."+farmId+"&order=created_at.desc&limit=100",null,null,accessToken)))
                     .put("alarms",new JSONArray(request("GET","/rest/v1/alarm_events?select=id,code,severity,activated_at,resolved_at,acknowledged_at&farm_id=eq."+farmId+"&order=resolved_at.desc.nullsfirst,activated_at.desc&limit=100",null,null,accessToken)))
@@ -358,6 +363,12 @@ final class SupabaseClient {
             case "receipt_delete":
                 rpc="delete_carton_receipt";
                 body.put("receipt_id",input.getString("id"));
+                break;
+            case "monitoring":
+                rpc="configure_monitoring";
+                body=new JSONObject().put("target_house",input.getString("house_id"))
+                    .put("first_threshold",input.getDouble("first_threshold"))
+                    .put("silo1",input.opt("silo1")).put("silo2",input.opt("silo2"));
                 break;
             case "thresholds":
                 rpc="configure_alarm_temperature";

@@ -106,11 +106,11 @@ Deno.serve(async (request) => {
       ...telemetry,
       ...(feedChains === undefined ? {} : {
         feed_chains: typeof feedChains === "number" && Number.isInteger(feedChains)
-            && feedChains >= 0 && feedChains <= 0xfff ? feedChains : null,
+            && feedChains >= 0 && feedChains <= (telemetry.io_profile === 'field-io-v2' ? 65535 : 4095) ? feedChains : null,
         feed_chains_received_at: receivedAt,
       }),
     };
-    for (const [key, max] of [["fan_feedback", 255], ["cooling_pads", 3], ["power_sources", 3], ["expansion_inputs", 65535]] as const) {
+    for (const [key, max] of [["fan_feedback", 255], ["cooling_pads", 3], ["power_sources", 3], ["expansion_inputs", 65535], ["cistern_feedback", 7]] as const) {
       if (telemetry[key] !== undefined) {
         const value = telemetry[key];
         rawPayload[key] = typeof value === "number" && Number.isInteger(value)
@@ -118,7 +118,7 @@ Deno.serve(async (request) => {
       }
     }
     if (telemetry.feed_chains_mode !== undefined) {
-      rawPayload.feed_chains_mode = telemetry.feed_chains_mode === "simulation" ? "simulation" : null;
+      rawPayload.feed_chains_mode = ["simulation", "shared_levels"].includes(String(telemetry.feed_chains_mode)) ? telemetry.feed_chains_mode : null;
     }
     const normalized = {
       received_at: receivedAt,

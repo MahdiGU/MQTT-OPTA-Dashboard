@@ -424,8 +424,8 @@ window.createElMajdScene = (canvas, onSelect, onFailure) => {
     for (const z of [-16.8, -8.4, 0, 8.4, 16.8]) {
       for (const dx of [-0.94, 0.94]) box(house, mat.metal, [0.09, 4.6, 0.12], [x + dx, 2.3, z]);
     }
-    for (let level = 0; level < 3; level++) {
-      const y = 0.95 + level * 1.32;
+    for (let level = 0; level < 4; level++) {
+      const y = 0.7 + level * 1.12;
       box(house, mat.tray, [2.08, 0.12, 33.4], [x, y - 0.25, 0]);
       box(house, mat.metal, [2.08, 0.08, 33.4], [x, y + 0.8, 0]);
       for (const side of [-1, 1]) {
@@ -442,7 +442,7 @@ window.createElMajdScene = (canvas, onSelect, onFailure) => {
       box(group, material, [0.3, 0.17, 33.4], [0, 0, 0]);
       for (const side of [-1, 1]) box(group, mat.metal, [0.04, 0.14, 33.4], [side * 0.17, 0.08, 0]);
       box(group, mat.grain, [0.18, 0.035, 32.8], [0, 0.09, 0]);
-      const item = register(`feed-${row * 3 + level}`, group, material);
+      const item = register(`feed-${row * 4 + level}`, group, material);
       for (let segment = 0; segment < 16; segment++) {
         const marker = box(group, material, [0.3, 0.09, 0.22], [0, 0.15, segment * 2.05 - 16]);
         item.moving.push(marker);

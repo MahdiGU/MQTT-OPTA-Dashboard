@@ -12,8 +12,8 @@ uint8_t mainInputs=0;
 void pinMode(uint8_t pin,uint8_t mode){modes[pin]=mode;}
 void digitalWrite(uint8_t,uint8_t){}
 int digitalRead(uint8_t pin){assert(pin>=A1&&pin<=A7);return(mainInputs&(1u<<pin))?HIGH:LOW;}
-int analogRead(uint8_t pin){assert(pin==A0);return 1800;}
-void analogReadResolution(int bits){assert(bits==12);}
+int analogRead(uint8_t){assert(false && "No analog temperature reading is permitted");return 0;}
+void analogReadResolution(int){assert(false && "No ADC setup is permitted");}
 uint32_t millis(){return 0;}
 
 int main(){
@@ -24,26 +24,34 @@ int main(){
   for(unsigned pin=A1;pin<=A7;++pin){
     mainInputs=1u<<pin;io.capture(frame);
     for(unsigned index=0;index<7;++index)assert(frame.inputs[index]==(index+1==pin));
+    assert(frame.powerSourceMask==(pin==A1?1:pin==A2?2:0));
+    assert(frame.feedChainMask==(pin>=A3&&pin<=A6?(0x1111u<<(pin-A3)):0));
   }
+  mainInputs=0;
   auto& exp=OptaController.expansion;
+  const uint8_t expectedFans[16]={32,1,128,16,8,64,6,0,0,0,0,0,0,0,0,0};
   for(unsigned pin=0;pin<16;++pin){
     exp.inputs=1u<<pin;exp.reads.clear();exp.transactions=0;io.capture(frame);
     assert(frame.expansionAvailable&&frame.expansionInputsMask==(1u<<pin));
     assert(exp.transactions==1&&exp.reads.size()==16);
     for(unsigned index=0;index<16;++index)assert(exp.reads[index]==index);
-    assert(frame.fanFeedbackMask==(pin<6?(1u<<pin):pin==6?192:0));
-    assert(frame.coolingPadMask==(pin==7?1:pin==8?2:0));
-    assert(frame.powerSourceMask==(pin==9?1:pin==10?2:0));
+    assert(frame.fanFeedbackMask==expectedFans[pin]);
+    assert(frame.coolingPadMask==(pin==7?2:pin==8?1:0));
+    assert(frame.cisternFeedbackMask==(pin==9?3:pin==10?4:0));
+    assert(frame.powerSourceMask==0);
   }
   exp.inputs=65535;io.capture(frame);
-  assert(frame.fanFeedbackMask==255&&frame.coolingPadMask==3&&frame.powerSourceMask==3);
+  assert(frame.fanFeedbackMask==255&&frame.coolingPadMask==3&&frame.cisternFeedbackMask==7);
+  mainInputs=255;io.capture(frame);assert(frame.powerSourceMask==3&&frame.feedChainMask==65535);
   frame.sequence=UINT32_MAX;frame.capturedUpMs=UINT32_MAX;frame.capturedEpoch=UINT32_MAX;frame.rssi=INT32_MIN;
   char payload[Config::MQTT_PAYLOAD_CAPACITY];
   assert(TelemetryCodec::encode(frame,"0123456789abcdef0123456789abcdef",false,120,UINT32_MAX,payload,sizeof(payload)));
   assert(std::strstr(payload,"\"expansion_inputs\":65535"));
+  assert(std::strstr(payload,"\"volts\":null,\"temp_c\":null"));
+  assert(std::strstr(payload,"\"feed_chains\":65535"));
   exp.readable=false;io.capture(frame);assert(!frame.expansionAvailable);
   assert(TelemetryCodec::encode(frame,"test",false,0,0,payload,sizeof(payload)));
-  assert(std::strstr(payload,"\"fan_feedback\":null")&&std::strstr(payload,"\"power_sources\":null")&&std::strstr(payload,"\"expansion_inputs\":null"));
+  assert(std::strstr(payload,"\"fan_feedback\":null")&&std::strstr(payload,"\"power_sources\":3")&&std::strstr(payload,"\"expansion_inputs\":null"));
   OptaController.missing=true;io.capture(frame);assert(!frame.expansionAvailable&&frame.expansionInputsMask==0);
-  std::cout<<"PASS: only main I1 analog, seven main digital inputs, all 16 expansion digital inputs, fan/pad/power mapping, failed reads and maximum telemetry payload\n";
+  std::cout<<"PASS: field I/O mapping, shared V2/V3 and C1/C2, four shared feed levels, main-board power, no ADC sampling, expansion failures and maximum payload\n";
 }

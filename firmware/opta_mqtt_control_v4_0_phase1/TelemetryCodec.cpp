@@ -33,15 +33,17 @@ bool TelemetryCodec::encode(const TelemetryFrame& frame,
   char padsText[6];
   char powerText[6];
   char expansionText[6];
+  char cisternText[6];
+  snprintf(powerText, sizeof(powerText), "%u", static_cast<unsigned int>(frame.powerSourceMask));
   if (frame.expansionAvailable) {
     snprintf(fansText, sizeof(fansText), "%u", static_cast<unsigned int>(frame.fanFeedbackMask));
     snprintf(padsText, sizeof(padsText), "%u", static_cast<unsigned int>(frame.coolingPadMask));
-    snprintf(powerText, sizeof(powerText), "%u", static_cast<unsigned int>(frame.powerSourceMask));
+    snprintf(cisternText, sizeof(cisternText), "%u", static_cast<unsigned int>(frame.cisternFeedbackMask));
     snprintf(expansionText, sizeof(expansionText), "%u", static_cast<unsigned int>(frame.expansionInputsMask));
   } else {
     snprintf(fansText, sizeof(fansText), "null");
     snprintf(padsText, sizeof(padsText), "null");
-    snprintf(powerText, sizeof(powerText), "null");
+    snprintf(cisternText, sizeof(cisternText), "null");
     snprintf(expansionText, sizeof(expansionText), "null");
   }
   if (frame.feedChainsAvailable) {
@@ -51,7 +53,8 @@ bool TelemetryCodec::encode(const TelemetryFrame& frame,
   }
   if (frame.capturedEpoch == 0) snprintf(epochText, sizeof(epochText), "null");
   else snprintf(epochText, sizeof(epochText), "%lu", static_cast<unsigned long>(frame.capturedEpoch));
-  formatFixed(voltsText, sizeof(voltsText), lroundf(frame.temperature.volts * 100.0f), 2);
+  if (isnan(frame.temperature.volts)) snprintf(voltsText, sizeof(voltsText), "null");
+  else formatFixed(voltsText, sizeof(voltsText), lroundf(frame.temperature.volts * 100.0f), 2);
   if (frame.temperature.fault || isnan(frame.temperature.tempC)) {
     snprintf(tempText, sizeof(tempText), "null");
   } else {
@@ -68,8 +71,8 @@ bool TelemetryCodec::encode(const TelemetryFrame& frame,
       "\"leds\":{\"L0\":%d,\"L1\":%d,\"L2\":%d,\"L3\":%d},"
       "\"i1\":{\"volts\":%s,\"temp_c\":%s,\"fault\":%d},"
       "\"inputs\":{\"I2\":%d,\"I3\":%d,\"I4\":%d,\"I5\":%d,\"I6\":%d,\"I7\":%d,\"I8\":%d},"
-      "\"feed_chains\":%s,\"feed_chains_mode\":\"simulation\","
-      "\"io_profile\":\"expansion-fans-pads-power-v1\",\"fan_feedback\":%s,\"cooling_pads\":%s,\"power_sources\":%s,\"expansion_inputs\":%s}",
+      "\"feed_chains\":%s,\"feed_chains_mode\":\"shared_levels\","
+      "\"io_profile\":\"field-io-v2\",\"temperature_source\":\"fan_estimate\",\"fan_feedback\":%s,\"cooling_pads\":%s,\"power_sources\":%s,\"expansion_inputs\":%s,\"cistern_feedback\":%s}",
       Config::TELEMETRY_SCHEMA, Config::FIRMWARE_VERSION, Config::FARM_ID,
       Config::HOUSE_ID, Config::DEVICE_ID, bootId,
       static_cast<unsigned long>(frame.sequence), epochText,
@@ -79,6 +82,6 @@ bool TelemetryCodec::encode(const TelemetryFrame& frame,
       frame.leds[0], frame.leds[1], frame.leds[2], frame.leds[3],
       voltsText, tempText, frame.temperature.fault ? 1 : 0,
       frame.inputs[0], frame.inputs[1], frame.inputs[2], frame.inputs[3],
-      frame.inputs[4], frame.inputs[5], frame.inputs[6], feedChainText, fansText, padsText, powerText, expansionText);
+      frame.inputs[4], frame.inputs[5], frame.inputs[6], feedChainText, fansText, padsText, powerText, expansionText, cisternText);
   return written > 0 && static_cast<size_t>(written) < outputSize;
 }

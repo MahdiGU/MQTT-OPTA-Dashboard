@@ -68,7 +68,7 @@ async function shared(){return once('shared',async()=>{
   const [channels,flock_adjustments,settings,cartons,receipts,alarms]=await Promise.all([
     rpc('notification_channels_status',{target_farm:farmId}),
     unwrap(table('flock_adjustments').order('created_at',{ascending:false}).limit(50)),
-    house?unwrap(client.from('alarm_settings').select('house_id,warning_c,critical_c').eq('house_id',house)):[],
+    house?unwrap(client.from('alarm_settings').select('house_id,warning_c,critical_c,fan_first_threshold_c,silo1_full,silo2_full').eq('house_id',house)):[],
     unwrap(table('carton_balance')),unwrap(table('carton_receipts').order('created_at',{ascending:false}).limit(100)),
     unwrap(table('alarm_events').order('resolved_at',{ascending:false,nullsFirst:true}).order('activated_at',{ascending:false}).limit(100)),
   ]);

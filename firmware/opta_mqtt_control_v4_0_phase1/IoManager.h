@@ -17,8 +17,6 @@ class IoManager {
 
  private:
   void captureExpansionFeedback(TelemetryFrame& frame) const;
-  float readRtdVolts() const;
-  TemperatureReading readTemperature() const;
 
   bool outputs_[4] = {false, false, false, false};
   bool leds_[4] = {false, false, false, false};

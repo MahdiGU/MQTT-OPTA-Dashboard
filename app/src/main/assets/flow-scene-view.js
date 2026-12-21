@@ -3,7 +3,7 @@
  const api=window.ElMajdLive3D;if(!api)return;
  I18n.add({'Architectural view':'Vue du bâtiment','Free 3D view':'Vue 3D libre','Explore the 3D house':'Explorer la vue 3D','View history':'Voir l’historique'});
  const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const flowSignals={fans:Array(8).fill(null),chains:Array(12).fill(null),silos:Array(2).fill(null),water:Array(3).fill(null),pads:Array(2).fill(null)};
+ const flowSignals={fans:Array(8).fill(null),chains:Array(16).fill(null),silos:Array(2).fill(null),water:Array(3).fill(null),pads:Array(2).fill(null)};
  const ids={fans:'fan',chains:'feed',silos:'silo',water:'cistern',pads:'pad'};
  const itemId=(kind,index)=>ids[kind]+'-'+index;
  let current=api.snapshot(),selectedItem=null,mode='architecture',pending=false;
@@ -25,8 +25,8 @@ function flowModelItem(kind,index){
 function flowSvgGroup(kind,index,phone,interactive,selected){const item=flowModelItem(kind,index);return 'class="flow-model-part model-kind-'+kind+' '+(item.on?'is-on':'is-off')+' state-'+item.status+' '+(selected?.kind===kind&&selected.index===index?'is-selected':'')+'"'+(interactive?' data-flow-select="'+kind+'" data-flow-index="'+index+'" role="button" tabindex="0" aria-label="'+escape(item.title+' · '+item.state)+'"':'');}
 function flowModelOverlay(phone,interactive=true){
  const selected=interactive?flowSelected(phone):null,prefix=`flow-${interactive?'stage':'overview'}-${phone}`;
- const chains=flowChainGeometry.map((row,r)=>[0,1,2].map(level=>{
-   const index=r*3+level,depth=2-level,start=[row.back[0],row.back[1]+depth*18],end=[row.front[0],row.front[1]+depth*67];
+ const chains=flowChainGeometry.map((row,r)=>[0,1,2,3].map(level=>{
+   const index=r*4+level,depth=3-level,start=[row.back[0],row.back[1]+depth*18],end=[row.front[0],row.front[1]+depth*67];
    const path=`M${start[0]} ${start[1]} L${end[0]} ${end[1]}`,on=!!flowSignals.chains[index];
    return `<g ${flowSvgGroup('chains',index,phone,interactive,selected)}><title>${escape(flowModelItem('chains',index).title+' · '+flowModelItem('chains',index).state)}</title><path class="flow-chain-hit" d="${path}"/><path class="flow-chain-selected" d="${path}"/><path class="flow-chain-rail" d="${path}"/><path class="flow-chain-track" d="${path}"/><path class="flow-chain-links" d="${path}"/><circle class="flow-chain-drive" cx="${end[0]}" cy="${end[1]}" r="9"/><path class="flow-drive-cross" d="M${end[0]-4} ${end[1]}h8m-4-4v8"/></g>`;
  }).join('')).join('');
@@ -59,6 +59,13 @@ function flowModelArt(phone,interactive){return `<div class="flow-model-wrap"><i
   const reading=current.telemetry?.i1,valid=reading&&reading.fault===0&&typeof reading.temp_c==='number'&&Number.isFinite(reading.temp_c);
   if(!valid){e.otemp.textContent=e.temp.textContent='—';e.otempStatus.textContent=e.tempStatus.textContent=I18n.text(reading?.fault?'Sensor fault':'No recent data');e.health.textContent=I18n.text(reading?.fault?'Sensor fault':'No recent data');e.volts.textContent=e.ovolts.textContent='—';e.gauge.style.background='#dce8ed';e.alert.classList.remove('show');}
   else {e.otemp.textContent=reading.temp_c.toFixed(1);e.temp.textContent=reading.temp_c.toFixed(1)+' °C';}
+  if(current.telemetry?.temperature_source==='fan_estimate'){
+    const meta=current.telemetry.temperature_estimate||{},below=meta.below_threshold===true,saturated=meta.saturated===true;
+    const label=below?'Sous '+meta.first_threshold_c+' °C':saturated?'Limite d’estimation atteinte':'Température estimée · '+meta.active_stages+' / 7 étages';
+    if(below){e.otemp.textContent='< '+meta.first_threshold_c;e.temp.textContent='< '+meta.first_threshold_c+' °C';}
+    else if(valid&&saturated){e.otemp.textContent='≥ '+reading.temp_c.toFixed(1);e.temp.textContent='≥ '+reading.temp_c.toFixed(1)+' °C';}
+    e.otempStatus.textContent=e.tempStatus.textContent=label;e.health.textContent='Estimation ventilation';e.volts.textContent=e.ovolts.textContent='Estimation';
+  }
   const history=document.getElementById('flowSelectedHistory');if(history){const item=current.equipment.find(item=>item.id===current.selected);history.hidden=!item||item.kind!=='pad';}
  }
  function schedule(){if(!pending){pending=true;requestAnimationFrame(refresh);}}

@@ -51,7 +51,7 @@ html[data-brand=elmajd] .wl-toolbar button[aria-pressed=true]{background:#ff8b00
 .wl-no-labels .wl-label,.wl-no-labels .wl-silo-state,.wl-no-labels .wl-depot-count{display:none}
 .wl-matrix{background:#fff;border:1px solid #e0e5ea;border-radius:12px;padding:14px;margin-top:10px}
 .wl-matrix h3{font-size:.9375rem;margin:0 0 14px;color:#374250}
-.wl-matrix-grid{display:grid;grid-template-columns:90px repeat(3,minmax(0,1fr));gap:7px;align-items:center}
+.wl-matrix-grid{display:grid;grid-template-columns:90px repeat(4,minmax(0,1fr));gap:7px;align-items:center}
 .wl-matrix-grid strong,.wl-level{font-size:.8125rem;color:#667282}.wl-matrix-grid .wl-level{text-align:center}
 .wl-matrix-grid button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:5px 7px;font:600 .8125rem Manrope,sans-serif;border:1px solid #e3e8ed;border-radius:8px;color:#657384;background:#edf1f4;cursor:pointer;min-width:0}
 .wl-matrix-grid button i{width:7px;height:7px;border-radius:50%;background:#92a0ae;flex-shrink:0}

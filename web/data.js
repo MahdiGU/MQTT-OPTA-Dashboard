@@ -7,6 +7,11 @@ export function telemetry(row) {
     device_id: row.device_id, mqtt_status: row.mqtt_status, received_at: row.received_at,
     captured_at: row.captured_at, firmware: row.firmware_version, replay: row.replay,
     seq: row.seq, up_s: row.up_s, rssi: row.rssi,
+    io_profile: raw.io_profile ?? row.io_profile ?? null,
+    temperature_source: raw.temperature_source ?? row.temperature_source ?? null,
+    temperature_estimate: raw.temperature_estimate ?? row.temperature_estimate ?? null,
+    cistern_feedback: raw.cistern_feedback ?? row.cistern_feedback ?? null,
+    manual_silos: raw.manual_silos ?? row.manual_silos ?? null,
     fan_feedback: raw.fan_feedback ?? row.fan_feedback ?? null,
     power_sources: raw.power_sources ?? row.power_sources ?? null,
     cooling_pads: raw.cooling_pads ?? row.cooling_pads ?? null,
@@ -22,7 +27,7 @@ export function telemetry(row) {
 export function history(rows) {
   return rows.map(row => ({t: Date.parse(row.bucket_start), temp: row.temp_last,
     ...Object.fromEntries([2,3,4,5,6,7].map(n => ['I'+n, bit(row['i'+n+'_last'])])),
-    ...Object.fromEntries(Array.from({length:8},(_,n)=>['V'+(n+1),feedbackBit(row.equipment_last?.fan_feedback,Math.min(n,6),255)])),
+    ...Object.fromEntries(Array.from({length:8},(_,n)=>['V'+(n+1),feedbackBit(row.equipment_last?.fan_feedback,row.equipment_last?.io_profile==='field-io-v2'?n:Math.min(n,6),255)])),
     P1: feedbackBit(row.equipment_last?.cooling_pads,0,3), P2: feedbackBit(row.equipment_last?.cooling_pads,1,3)
   })).filter(row => Number.isFinite(row.t));
 }
@@ -44,6 +49,7 @@ export function operation(action, input, farm) {
     case 'receipt_edit': return ['edit_carton_receipt', {...body, receipt_id: input.id, target_date: input.date, carton_count: quantity('quantity'), receipt_note: input.note || ''}];
     case 'receipt_delete': return ['delete_carton_receipt', {...body, receipt_id: input.id}];
     case 'ack': return ['acknowledge_alarm', {target_event: input.id}];
+    case 'monitoring': return ['configure_monitoring', {target_house: input.house_id, first_threshold: input.first_threshold, silo1: input.silo1, silo2: input.silo2}];
     case 'thresholds': return ['configure_alarm_temperature', {target_house: input.house_id, warning: input.warning, critical: input.critical}];
     default: throw Error('Unknown application operation.');
   }

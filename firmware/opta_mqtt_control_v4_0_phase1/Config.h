@@ -4,16 +4,14 @@
 
 namespace Config {
 
-constexpr char FIRMWARE_VERSION[] = "4.3.1-digital-inputs";
+constexpr char FIRMWARE_VERSION[] = "4.4.0-field-io";
 constexpr uint16_t TELEMETRY_SCHEMA = 2;
 constexpr uint8_t FEEDBACK_EXPANSION_SLOT = 0;
 constexpr uint8_t EXPANSION_DIGITAL_INPUT_COUNT = 16;
-// Zero-based terminals. V7 and V8 deliberately share I7.
-constexpr uint8_t FAN_INPUTS[8] = {0, 1, 2, 3, 4, 5, 6, 6};
-constexpr uint8_t PAD_INPUTS[2] = {7, 8}; // left I8, right I9
-constexpr uint8_t POWER_INPUTS[2] = {9, 10}; // STEG I10, generator I11
-// Feed chains have no physical input assignment in this pilot wiring.
-constexpr uint16_t FEED_CHAIN_SIMULATION_MASK = 0xB6D;
+// Zero-based expansion terminals; V2/V3 have one shared running signal.
+constexpr uint8_t FAN_INPUTS[8] = {1, 6, 6, 4, 3, 0, 5, 2};
+constexpr uint8_t PAD_INPUTS[2] = {8, 7}; // left I9, right I8
+constexpr uint8_t CISTERN_INPUTS[3] = {9, 9, 10}; // C1/C2 shared I10; C3 I11
 
 // Public/scoped device identity. Adjust only when commissioning a different controller.
 constexpr char FARM_ID[] = "elmajd-poultry";
@@ -44,17 +42,8 @@ constexpr bool NTP_DIAGNOSTICS = true;
 
 // Ten minutes at the five-second sample interval. Oldest-first drop on overflow.
 constexpr size_t TELEMETRY_BUFFER_CAPACITY = 120;
-constexpr size_t MQTT_PAYLOAD_CAPACITY = 768;
+constexpr size_t MQTT_PAYLOAD_CAPACITY = 896;
 
-// Approved PT100 transmitter baseline: 0-10 V maps linearly to -50..100 C.
-constexpr float TEMP_MIN_C = -50.0f;
-constexpr float TEMP_MAX_C = 100.0f;
-constexpr float SIGNAL_V_MIN = 0.0f;
-constexpr float SIGNAL_V_MAX = 10.0f;
-constexpr float FAULT_MARGIN_V = 0.5f;
-constexpr uint8_t RTD_SAMPLES = 16;
-constexpr float RTD_ADC_VREF = 3.3f;
-constexpr float RTD_ADC_RESOLUTION = 4095.0f;
-constexpr float RTD_INPUT_DIVIDER = 0.3034f;
+// Temperature is inferred in Supabase from seven fan stages; no ADC sampling.
 
 }  // namespace Config

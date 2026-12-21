@@ -1,4 +1,4 @@
-/* I10 is STEG, I11 is the generator. Both contacts confirm supply to the farm. */
+/* Main I2 is STEG, main I3 is the generator. Both contacts confirm supply to the farm. */
 ((root,factory)=>{const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PowerSourceData=api;})(typeof window==='object'?window:globalThis,()=>{
   const maxAge=20_000;
   function reading(payload,now=Date.now(),connected=false){

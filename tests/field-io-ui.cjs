@@ -1,0 +1,45 @@
+const http=require('http'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
+const {chromium}=require('playwright'),root=path.resolve('app/src/main/assets');
+const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html',file=path.resolve(root,name);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);return res.end();}res.setHeader('Content-Type',file.endsWith('.js')?'application/javascript':file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.ttf')?'font/ttf':'image/png');res.end(fs.readFileSync(file));});
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:process.env.BROWSER_EXECUTABLE}:{})});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.stack));await page.clock.install();
+  await page.addInitScript(()=>{window.calls=[];window.ElMajdNative={hasSavedLogin:()=>false,phase5Action:(a,p)=>calls.push([a,JSON.parse(p)]),requestCloudHistory:()=>{}};});
+  await page.goto('http://127.0.0.1:'+server.address().port+'/');
+  const settings={role:'manager',house_id:'house',settings:[{warning_c:30,critical_c:33,fan_first_threshold_c:20,silo1_full:true,silo2_full:false}]};
+  await page.evaluate(data=>{showApp();elMajdNativeEvent('cloud_connection','online');elMajdNativeEvent('phase5_data',JSON.stringify(data));},settings);
+  const send=(fan=39,stages=3,temp=21.6)=>page.evaluate(({fan,stages,temp})=>elMajdNativeEvent('telemetry',JSON.stringify({
+   ...sample,io_profile:'field-io-v2',firmware:'4.4.0-field-io',received_at:new Date().toISOString(),captured_at:new Date().toISOString(),mqtt_status:'online',
+   fan_feedback:fan,cooling_pads:1,power_sources:2,cistern_feedback:3,feed_chains:4369,feed_chains_mode:'shared_levels',
+   temperature_source:'fan_estimate',temperature_estimate:{active_stages:stages,first_threshold_c:20,step_c:.8,below_threshold:stages===0,saturated:stages===7},
+   i1:{volts:null,temp_c:temp,fault:0},inputs:{I2:1,I3:1,I4:0,I5:1,I6:0,I7:0,I8:null}
+  })),{fan,stages,temp});
+  await send();await page.click('[data-nav="live3d"]');
+  assert.equal(await page.locator('.wl-matrix-grid button').count(),16);
+  for(const i of [0,1,2,5])assert.equal(await page.locator('[data-live3d-item="fan-'+i+'"]').getAttribute('data-state'),'running');
+  for(const i of [3,4,6,7])assert.equal(await page.locator('[data-live3d-item="fan-'+i+'"]').getAttribute('data-state'),'stopped');
+  for(let row=0;row<4;row++)for(let level=0;level<4;level++)assert.equal(await page.locator('[data-live3d-item="feed-'+(row*4+level)+'"]').getAttribute('data-state'),level===0?'running':'stopped');
+  assert.equal(await page.locator('[data-live3d-item="cistern-0"]').getAttribute('data-state'),'running');
+  assert.equal(await page.locator('[data-live3d-item="cistern-1"]').getAttribute('data-state'),'running');
+  assert.equal(await page.locator('[data-live3d-item="cistern-2"]').getAttribute('data-state'),'stopped');
+  assert.equal(await page.locator('[data-live3d-item="pad-0"]').getAttribute('data-state'),'running');
+  assert.equal(await page.locator('[data-live3d-item="pad-1"]').getAttribute('data-state'),'stopped');
+  assert.equal(await page.locator('#powerSourceCard').getAttribute('data-power-state'),'generator');
+  await page.waitForFunction(()=>document.getElementById('wlTemperature').textContent.includes('21,6'));
+  await send(0,0,null);await page.waitForFunction(()=>document.getElementById('wlTemperature').textContent.includes('< 20'));
+  await send(255,7,24.8);await page.waitForFunction(()=>document.getElementById('wlTemperature').textContent.includes('≥ 24,8'));
+  await page.click('[data-nav="overview"]');assert.match(await page.evaluate(()=>e.otemp.textContent),/≥ 24.8/);
+  await page.clock.fastForward(21000);await page.waitForFunction(()=>document.querySelector('[data-live3d-item="fan-0"]').dataset.state==='unavailable');
+  assert.equal(await page.locator('[data-live3d-item="silo-0"]').getAttribute('data-state'),'running','manual silo state does not expire with sensor telemetry');
+  await page.click('[data-nav="configuration"]');await page.fill('#fanFirstThreshold','22');await page.selectOption('#manualSilo1','0');await page.selectOption('#manualSilo2','1');await page.click('#monitoringSave');
+  assert.equal(await page.evaluate(()=>calls.some(([a,p])=>a==='monitoring'&&p.first_threshold===22&&p.silo1===false&&p.silo2===true)),true);
+  await page.evaluate(()=>elMajdNativeEvent('phase5_saved','monitoring'));
+  await page.evaluate(data=>elMajdNativeEvent('phase5_data',JSON.stringify({...data,role:'viewer'})),settings);
+  assert.equal(await page.locator('#monitoringSave').isDisabled(),true);
+  await page.evaluate(()=>elMajdNativeEvent('cloud_connection','offline'));
+  assert.equal(await page.locator('[data-live3d-item="silo-0"]').getAttribute('data-state'),'unavailable');
+  assert.deepEqual(errors,[]);console.log('PASS: field I/O UI, V2/V3 stage, four shared levels, pads, cisterns, manual cloud silos, estimated lower/upper limits, expiry and role-protected settings');
+ }finally{await browser.close();server.close();}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1;});

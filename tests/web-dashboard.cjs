@@ -108,7 +108,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   assert.equal(await page.locator('.flow-chart-point').count(),1);
   await page.waitForSelector('#wlOverviewBuilding .wl-pad[data-state="running"]');
   assert.equal(await page.locator('#wlOverviewBuilding image').getAttribute('href'),'house-architecture.png');
-  for(const [kind,count] of [['fan',8],['feed',12],['cistern',3],['silo',2],['pad',2]])assert.equal(await page.locator('#wlOverviewBuilding .wl-'+kind).count(),count,'Overview uses the full shared equipment illustration');
+  for(const [kind,count] of [['fan',8],['feed',16],['cistern',3],['silo',2],['pad',2]])assert.equal(await page.locator('#wlOverviewBuilding .wl-'+kind).count(),count,'Overview uses the full shared equipment illustration');
   assert.equal(await page.locator('#flowOverviewArt').count(),0,'legacy illustration no longer owns Overview');
   assert.equal(await page.locator('#ovwlSteel').count(),1);assert.equal(await page.locator('#wlSteel').count(),1,'SVG resources have separate namespaces');
   assert.match(await page.locator('#ovwlDepotCount').textContent(),/3.?500.*7.?000/);
@@ -128,10 +128,10 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   assert.equal(await page.locator('#live3dSelectedName').textContent(),'Silo 2','Overview selection opens the matching equipment detail');
   await page.click('[data-nav="live3d"]');await page.waitForSelector('#wlBuilding .wl-silo[data-state="running"]');
   assert.equal(await page.locator('#wlBuilding .wl-fan').count(),8);
-  assert.equal(await page.locator('#wlBuilding .wl-feed').count(),12);
+  assert.equal(await page.locator('#wlBuilding .wl-feed').count(),16);
   assert.equal(await page.locator('#wlBuilding .wl-cistern').count(),3);
   assert.equal(await page.locator('#wlBuilding .wl-silo').count(),2);
-  assert.equal(await page.locator('.wl-matrix-grid button').count(),12);
+  assert.equal(await page.locator('.wl-matrix-grid button').count(),16);
   assert.equal(await page.locator('#wlBuilding [data-wl-select="fan-0"] .wl-fan-closed').isVisible(),true,'OFF fan has closed shutters');
   assert.equal(await page.locator('#wlBuilding [data-wl-select="fan-1"] .wl-fan-open').isVisible(),true);
   assert.equal(await page.locator('#wlBuilding [data-wl-select="pad-0"]').getAttribute('data-state'),'running');
@@ -159,11 +159,11 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.waitForFunction(()=>document.querySelectorAll('#wlChart circle').length===3);
   assert.equal((await page.locator('.wl-history-line').getAttribute('d')).match(/M/g).length,2,'unknown measurements break history lines');
   await page.click('[data-wl-view="top"]');assert.equal(await page.locator('.wl-plan').isVisible(),true);
-  assert.equal(await page.locator('.wl-plan .wl-feed').count(),12);
+  assert.equal(await page.locator('.wl-plan .wl-feed').count(),16);
   await page.click('[data-wl-labels]');assert.equal(await page.locator('#wlBuilding').evaluate(n=>n.classList.contains('wl-no-labels')),true);
   await page.click('[data-wl-reset]');assert.equal(await page.locator('#wlBuilding .wl-architecture').isVisible(),true);
   await page.click('[data-wl-labels]');
-  await page.locator('.wl-matrix-grid [data-wl-select="feed-11"]').click();
+  await page.locator('.wl-matrix-grid [data-wl-select="feed-15"]').click();
   await page.waitForFunction(()=>document.getElementById('live3dSelectedName').textContent.includes('Rangée 4')&&document.getElementById('wlChartStatus').textContent.includes('Aucun historique'));
   assert.match(await page.locator('#wlChartStatus').textContent(),/Aucun historique/,'no invented history for chain feedback');
   await page.evaluate(()=>I18n.set('en'));assert.equal(await page.locator('[data-wl-view="front"]').textContent(),'Front view');
