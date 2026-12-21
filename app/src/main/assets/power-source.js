@@ -13,7 +13,7 @@
     'I2 and I3 are both active. Check the feedback contacts.':'I2 et I3 sont actifs. Vérifiez les contacts de retour.',
     'Power feedback needs OPTA firmware 4.3.0 or later.':'Le retour d’alimentation nécessite le firmware OPTA 4.3.0 ou une version ultérieure.',
     'Waiting for fresh supply feedback.':'En attente de retours d’alimentation récents.',
-    'OPTA WiFi supply feedback is unavailable.':'Les retours d’alimentation de l’extension sont indisponibles.',
+    'OPTA WiFi supply feedback is unavailable.':'Les retours d’alimentation de l’OPTA WiFi sont indisponibles.',
     'Supply measurement':'Mesure de l’alimentation',
   });
   const t=key=>I18n.text(key),svg=paths=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
