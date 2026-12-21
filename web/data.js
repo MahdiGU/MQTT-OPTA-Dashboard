@@ -20,14 +20,16 @@ export function telemetry(row) {
     feed_chains_received_at: raw.feed_chains_received_at ?? row.feed_chains_received_at ?? null,
     outputs: Object.fromEntries([0,1,2,3].map(n => ['D'+n, bit(row['d'+n])])),
     leds: Object.fromEntries([0,1,2,3].map(n => ['L'+n, bit(row['l'+n])])),
-    inputs: Object.fromEntries([2,3,4,5,6,7,8].map(n => ['I'+n, bit(row['i'+n])])),
+    inputs: {...Object.fromEntries([2,3,4,5,6,7,8].map(n => ['I'+n, bit(row['i'+n])])),C4: raw.io_profile==='field-io-v3'||row.io_profile==='field-io-v3'?feedbackBit(raw.cistern_feedback??row.cistern_feedback,3,15):null},
+    cistern4: raw.io_profile==='field-io-v3'||row.io_profile==='field-io-v3'?feedbackBit(raw.cistern_feedback??row.cistern_feedback,3,15):null,
     i1: {volts: row.volts, temp_c: row.temp_c, fault: bit(row.sensor_fault)},
   };
 }
 export function history(rows) {
   return rows.map(row => ({t: Date.parse(row.bucket_start), temp: row.temp_last,
     ...Object.fromEntries([2,3,4,5,6,7].map(n => ['I'+n, bit(row['i'+n+'_last'])])),
-    ...Object.fromEntries(Array.from({length:8},(_,n)=>['V'+(n+1),feedbackBit(row.equipment_last?.fan_feedback,row.equipment_last?.io_profile==='field-io-v2'?n:Math.min(n,6),255)])),
+    ...Object.fromEntries(Array.from({length:8},(_,n)=>['V'+(n+1),feedbackBit(row.equipment_last?.fan_feedback,['field-io-v2','field-io-v3'].includes(row.equipment_last?.io_profile)?n:Math.min(n,6),255)])),
+    C4: row.equipment_last?.io_profile==='field-io-v3'?feedbackBit(row.equipment_last?.cistern_feedback,3,15):null,
     P1: feedbackBit(row.equipment_last?.cooling_pads,0,3), P2: feedbackBit(row.equipment_last?.cooling_pads,1,3)
   })).filter(row => Number.isFinite(row.t));
 }
@@ -49,6 +51,8 @@ export function operation(action, input, farm) {
     case 'receipt_edit': return ['edit_carton_receipt', {...body, receipt_id: input.id, target_date: input.date, carton_count: quantity('quantity'), receipt_note: input.note || ''}];
     case 'receipt_delete': return ['delete_carton_receipt', {...body, receipt_id: input.id}];
     case 'ack': return ['acknowledge_alarm', {target_event: input.id}];
+    case 'feed_delivery': return ['record_feed_delivery',{target_house:input.house_id,silo_number:input.silo,delivered_kg:input.delivered_kg,request_key:input.request_id}];
+    case 'feed_reference': return ['record_feed_reference',{target_house:input.house_id,silo_number:input.silo,make_full:input.full,request_key:input.request_id}];
     case 'monitoring': return ['configure_monitoring', {target_house: input.house_id, first_threshold: input.first_threshold, silo1: input.silo1, silo2: input.silo2}];
     case 'thresholds': return ['configure_alarm_temperature', {target_house: input.house_id, warning: input.warning, critical: input.critical}];
     default: throw Error('Unknown application operation.');

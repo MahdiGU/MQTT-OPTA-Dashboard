@@ -1,5 +1,7 @@
 export function alarmText(code:string,language='en'):string{
   const labels:Record<string,[string,string]>={
+    power_to_steg:['Power changed from generator to STEG','Passage du groupe électrogène à la STEG'],
+    power_to_generator:['Power changed from STEG to generator','Passage de la STEG au groupe électrogène'],
     delivery_test:['Controlled email delivery TEST — no equipment fault','TEST contrôlé de remise e-mail — aucun défaut d’équipement'],
     temperature_critical:['Critical temperature','Température critique'],temperature_warning:['Temperature warning','Avertissement de température'],
     controller_offline:['Controller offline','Automate hors ligne'],sensor_fault:['Temperature sensor fault','Défaut de la sonde de température'],

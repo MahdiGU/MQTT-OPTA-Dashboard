@@ -22,6 +22,7 @@ on:
       - Fix_Fan_History_Refresh
       - Power_Source_Status
       - Field_IO_Temperature_Estimate
+      - Field_IO_Feed_Inventory
   workflow_dispatch:
 
 permissions:
@@ -47,7 +48,7 @@ jobs:
           arduino-cli compile --fqbn arduino:mbed_opta:opta firmware/opta_mqtt_control_v4_0_phase1 --output-dir firmware-build
       - uses: actions/upload-artifact@v4
         with:
-          name: ElMAJD-Opta-4.4.0-compile-check
+          name: ElMAJD-Opta-4.5.0-compile-check
           path: firmware-build/
           retention-days: 30
   build-apk:
@@ -93,13 +94,13 @@ jobs:
           "$signer" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
 
       - name: Create named install package
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ElMajd-Automation-1.21.0.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ElMajd-Automation-1.22.0.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ElMajd-Automation-debug-apk
           path: |
-            app/build/outputs/apk/debug/ElMajd-Automation-1.21.0.apk
+            app/build/outputs/apk/debug/ElMajd-Automation-1.22.0.apk
           if-no-files-found: error
           retention-days: 30

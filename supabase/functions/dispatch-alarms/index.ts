@@ -60,7 +60,7 @@ Deno.serve(async(request)=>{
           if(Date.now()-startedAt>40000)outcome={status:'retry',error_code:'WORKER_BUDGET'};
           else if(!await rpc('push_target_authorized',{delivery:job.id,lease:job.lease_id,installation:device.installation_id,device_token:device.token}))outcome={status:'invalid',error_code:'TARGET_REVOKED'};
           else outcome=await sendPush(config.service_account.project_id,access,device.token,{
-            title:device.language==='fr'?`ElMAJD — ${job.severity==='critical'?'alarme critique':'avertissement'}`:`ElMAJD ${job.severity} alarm`,body:alarmText(job.code,device.language),event_id:job.event_id,delivery_key:job.id,recipient_id:job.recipient_id,code:job.code});
+            title:job.code.startsWith('power_to_')?(device.language==='fr'?'ElMAJD — Alimentation électrique':'ElMAJD — Power supply'):(device.language==='fr'?`ElMAJD — ${job.severity==='critical'?'alarme critique':'avertissement'}`:`ElMAJD ${job.severity} alarm`),body:alarmText(job.code,device.language),event_id:job.event_id,delivery_key:job.id,recipient_id:job.recipient_id,code:job.code});
         }
         catch{outcome={status:'retry',error_code:'NETWORK_ERROR'};}
         results.push({...outcome,installation_id:device.installation_id,token:device.token});

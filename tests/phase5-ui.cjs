@@ -64,8 +64,8 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     assert.equal(await page.locator('#overviewCartonCount').textContent(),'80');
     if(process.env.UI_SCREENSHOT)await page.screenshot({path:process.env.UI_SCREENSHOT,fullPage:true});
     await page.click('#overviewCartons');assert.equal(await page.locator('[data-screen="configuration"]').isVisible(),true);
-    await page.fill('#fanFirstThreshold','21');await page.selectOption('#manualSilo1','1');await page.selectOption('#manualSilo2','0');await page.click('#monitoringSave');
-    assert.equal(await page.evaluate(()=>testCalls.some(([a,p])=>a==='monitoring'&&p.first_threshold===21&&p.silo1===true&&p.silo2===false&&p.house_id==='test-house')),true);
+    await page.fill('#fanFirstThreshold','21');await page.click('#monitoringSave');
+    assert.equal(await page.evaluate(()=>testCalls.some(([a,p])=>a==='monitoring'&&p.first_threshold===21&&p.silo1===null&&p.silo2===null&&p.house_id==='test-house')),true);
     await page.evaluate(()=>elMajdNativeEvent('phase5_saved','monitoring'));
     assert.equal(await page.locator('[data-user-content]').first().textContent(),'Opening reference');
     await page.fill('#currentPassword','OldPassword12!');await page.fill('#newPassword','NewPassword12!');await page.fill('#confirmPassword','NewPassword12!');await page.click('#changePassword');
@@ -85,9 +85,9 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     await page.evaluate(()=>elMajdNativeEvent('phase5_saved','edit'));
     await page.click('[data-nav="configuration"]');await page.fill('#receiptQuantity','100');await page.click('#receiptSave');
     assert.equal(await page.evaluate(()=>testCalls.filter(([a])=>a==='receipt').length),1);assert.equal(await page.locator('#receiptSave').isDisabled(),true);
-    await page.evaluate(()=>elMajdNativeEvent('phase5_saved','receipt'));await page.fill('#warningThreshold','31');await page.fill('#criticalThreshold','34');await page.click('#thresholdSave');
-    assert.equal(await page.evaluate(()=>testCalls.some(([a,p])=>a==='thresholds'&&p.warning===31&&p.critical===34)),true);
-    await page.evaluate(()=>elMajdNativeEvent('phase5_saved','thresholds'));await page.click('[data-nav="alarms"]');await page.click('[data-ack="test-alarm"]');
+    await page.evaluate(()=>elMajdNativeEvent('phase5_saved','receipt'));assert.equal(await page.locator('#thresholdSave').isVisible(),false);
+    assert.equal(await page.evaluate(()=>testCalls.some(([a])=>a==='thresholds')),false);
+    await page.click('[data-nav="alarms"]');await page.click('[data-ack="test-alarm"]');
     assert.equal(await page.evaluate(()=>testCalls.some(([a,p])=>a==='ack'&&p.id==='test-alarm')),true);
     await page.evaluate(data=>elMajdNativeEvent('phase5_data',JSON.stringify({...data,role:'viewer'})),data);
     await page.click('[data-nav="configuration"]');assert.equal(await page.locator('#receiptSave').isDisabled(),true);assert.equal(await page.locator('#saveConfiguration').isDisabled(),true);

@@ -4,14 +4,14 @@
 
 namespace Config {
 
-constexpr char FIRMWARE_VERSION[] = "4.4.0-field-io";
+constexpr char FIRMWARE_VERSION[] = "4.5.0-four-cisterns";
 constexpr uint16_t TELEMETRY_SCHEMA = 2;
 constexpr uint8_t FEEDBACK_EXPANSION_SLOT = 0;
 constexpr uint8_t EXPANSION_DIGITAL_INPUT_COUNT = 16;
 // Zero-based expansion terminals; V2/V3 have one shared running signal.
-constexpr uint8_t FAN_INPUTS[8] = {1, 6, 6, 4, 3, 0, 5, 2};
+constexpr uint8_t FAN_INPUTS[8] = {1, 6, 6, 4, 0, 3, 5, 2};
 constexpr uint8_t PAD_INPUTS[2] = {8, 7}; // left I9, right I8
-constexpr uint8_t CISTERN_INPUTS[3] = {9, 9, 10}; // C1/C2 shared I10; C3 I11
+constexpr uint8_t CISTERN_INPUTS[4] = {9, 9, 9, 10}; // C1/C2/C3 shared I10; C4 I11
 
 // Public/scoped device identity. Adjust only when commissioning a different controller.
 constexpr char FARM_ID[] = "elmajd-poultry";

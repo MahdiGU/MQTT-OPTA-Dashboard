@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'..'),source=path.join(root,'app/src/main/asse
 fs.mkdirSync(out,{recursive:true});
 // Explicit asset allowlist: no firmware, keystores, Android config or backend artifacts.
 const assets=['flow.css','flow-scene.css','flow-building.png','flow-logo.svg','flow-data.js','flow-ui.js',
-  'flow-scene-view.js','flow-performance.js','i18n.js','phase5.js','account.js','history.js','feed-chains.js',
+  'feed-inventory.js','feed-inventory.css','flow-scene-view.js','flow-performance.js','i18n.js','phase5.js','account.js','history.js','feed-chains.js',
   'power-source-data.js','power-source.js','power-source.css','sensor-history-refresh.js','equipment-feedback.js','live3d.js','live3d.css','live3d-scene.bundle.js','THREE-LICENSE.txt','elmajd-icon.png'];
 for(const asset of assets)fs.copyFileSync(path.join(source,asset),path.join(out,asset));
 fs.copyFileSync(path.join(root,'web/flock-age.js'),path.join(out,'web-flock-age.js'));

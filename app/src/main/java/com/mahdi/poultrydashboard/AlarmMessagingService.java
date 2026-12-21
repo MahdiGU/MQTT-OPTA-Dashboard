@@ -17,6 +17,8 @@ public final class AlarmMessagingService extends FirebaseMessagingService {
         Map<String,String> data=message.getData();String delivery=data.get("delivery_key"),event=data.get("event_id");
         if(!PushRegistration.prefs(this).getString("bound_user","").equals(data.get("recipient_id")))return;
         if(delivery==null||event==null)return;
+        String code=data.getOrDefault("code","");
+        if(!code.equals("power_to_steg")&&!code.equals("power_to_generator")&&!code.equals("test"))return;
         SharedPreferences seen=getSharedPreferences("elmajd_push_seen",MODE_PRIVATE);
         if(seen.contains(delivery))return;
         NotificationManager manager=getSystemService(NotificationManager.class);

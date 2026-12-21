@@ -38,7 +38,7 @@
     'Row 1': 'Rangée 1', 'Row 2': 'Rangée 2', 'Row 3': 'Rangée 3', 'Row 4': 'Rangée 4',
     'Level 1': 'Étage 1', 'Level 2': 'Étage 2', 'Level 3': 'Étage 3', 'Level 4': 'Étage 4',
     'Pad 1': 'Pad 1', 'Pad 2': 'Pad 2',
-    'Water cisterns': 'Citernes d’eau', 'Exterior silos': 'Silos extérieurs', 'Egg depot': 'Dépôt d’œufs',
+    'Cistern 4':'Citerne 4', 'Water cisterns': 'Citernes d’eau', 'Exterior silos': 'Silos extérieurs', 'Egg depot': 'Dépôt d’œufs',
     'Water': 'Eau', 'Silos': 'Silos', 'Depot': 'Dépôt',
     'Full': 'Plein', 'Empty': 'Vide', 'Binary level feedback': 'Retour de niveau binaire',
     'Silo 1': 'Silo 1', 'Silo 2': 'Silo 2',
@@ -60,7 +60,7 @@
   const equipment = [
     ...FANS.map(([section, key], index) => ({
       id: `fan-${index}`, kind: 'fan', title: `Fan ${index + 1}`, short: `V${index + 1}`,
-      source: `EXT I${[2,7,7,5,4,1,6,3][index]}`, section, key, historyKey: `V${index + 1}`,
+      source: `EXT I${[2,7,7,5,1,4,6,3][index]}`, section, key, historyKey: `V${index + 1}`,
     })),
     ...Array.from({ length: 16 }, (_, index) => ({
       id: `feed-${index}`, kind: 'feed', row: Math.floor(index / 4) + 1, level: index % 4 + 1,
@@ -69,8 +69,8 @@
     ...Array.from({ length: 2 }, (_, index) => ({
       id: `pad-${index}`, kind: 'pad', title: index === 0 ? 'Left cooling pad' : 'Right cooling pad', short: `P${index + 1}`, source: `EXT I${index === 0 ? 9 : 8}`, historyKey: `P${index + 1}`, bit: index,
     })),
-    ...Array.from({ length: 3 }, (_, index) => ({
-      id: `cistern-${index}`, kind: 'cistern', title: `Cistern ${index + 1}`, short: `C${index + 1}`, source: `I${index + 2}`, physicalSource: `EXT I${index < 2 ? 10 : 11}`,
+    ...Array.from({ length: 4 }, (_, index) => ({
+      id: `cistern-${index}`, kind: 'cistern', title: `Cistern ${index + 1}`, short: `C${index + 1}`, source: index===3?'C4':`I${index + 2}`, historyKey: index===3?'C4':undefined, physicalSource: `EXT I${index < 3 ? 10 : 11}`,
     })),
     ...Array.from({ length: 2 }, (_, index) => ({
       id: `silo-${index}`, kind: 'silo', title: `Silo ${index + 1}`, short: `S${index + 1}`, source: `I${index + 5}`,
@@ -131,7 +131,7 @@
         <strong id="live3dSelectedState"></strong><p id="live3dSelectedSource">Tap the model or choose an item below.</p>
         <div class="live3d-detail-actions"><button type="button" id="live3dLevelHistory" class="hidden">View level history</button><button type="button" id="live3dOpenProduction" class="hidden">Open production</button></div>
       </section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Water cisterns</h3><span class="hint">EXT I10 (C1/C2) · I11 (C3)</span></div>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Water cisterns</h3><span class="hint">EXT I10 (C1/C2/C3) · I11 (C4)</span></div>
         <div class="live3d-cisterns">${tiles('cistern')}</div><p class="live3d-note">Inside the poultry house</p></section>
       <section class="panel live3d-picker"><div class="panel-head"><h3>Exterior silos</h3><span class="hint">Configuration · manuel</span></div>
         <div class="live3d-pads">${tiles('silo')}</div><p class="live3d-note">Outside the poultry house</p></section>
@@ -159,7 +159,7 @@
   const stage = $('live3dViewport');
   const tileNodes = new Map([...screen.querySelectorAll('[data-live3d-item]')].map(node => [node.dataset.live3dItem, node]));
   const preview = !native && new URLSearchParams(location.search).has('preview');
-  let manualSettings=null;
+  let manualSettings=null,feedInventory=null;
   let latest = null;
   let staleTimer;
   let engine;
@@ -233,6 +233,7 @@
   function stateLabel(item, status) {
     if (item.kind === 'depot') return depotLabel();
     if (status === 'unavailable') return I18n.text('No recent data');
+    if(item.kind==='silo' && feedInventory && state.cloud){const kg=feedInventory.silos_kg?.[Number(item.id.split('-')[1])];if(kg!==null&&kg!==undefined&&Number.isFinite(Number(kg)))return '≈ '+(Number(kg)/1000).toLocaleString(I18n.locale(),{maximumFractionDigits:2})+' t · estimé';}
     if (item.kind === 'cistern' || item.kind === 'silo') return I18n.text(status === 'running' ? 'Full' : 'Empty');
     if (item.kind === 'fan') return I18n.text(status === 'running' ? 'Running confirmed' : 'Stopped');
     if (item.kind === 'feed') return I18n.text(status === 'running' ? (OptaFeedback.simulated(latest) ? 'Simulated running' : 'Chain running') : (OptaFeedback.simulated(latest) ? 'Simulated stopped' : 'Chain stopped'));
@@ -291,13 +292,14 @@
       if (available) {
         if (item.kind === 'fan') signal = OptaFeedback.fan(latest, Number(item.id.split('-')[1]));
         else if (item.kind === 'pad') signal = OptaFeedback.pad(latest, item.bit);
-        else if (item.kind === 'cistern' || item.kind === 'silo') signal = latest.inputs?.[item.source];
+        else if (item.kind === 'cistern' || item.kind === 'silo') signal = item.source==='C4'?latest.cistern4:latest.inputs?.[item.source];
         else if (feedAvailable) {
           const oldBit = (item.row - 1) * 3 + item.level - 1;
           if (latest.feed_chains_mode === 'shared_levels' || item.level <= 3) signal = (latest.feed_chains >> (latest.feed_chains_mode === 'shared_levels' ? item.bit : oldBit)) & 1;
         }
       }
-      if(item.kind==='silo' && state.cloud && manualSettings){const manual=manualSettings[Number(item.id.split('-')[1])];signal=manual===true?1:manual===false?0:null;}
+      if(item.kind==='silo' && state.cloud && feedInventory){const kg=feedInventory.silos_kg?.[Number(item.id.split('-')[1])];signal=kg===null||kg===undefined?null:Number(kg)>0?1:0;}
+      else if(item.kind==='silo' && state.cloud && manualSettings){const manual=manualSettings[Number(item.id.split('-')[1])];signal=manual===true?1:manual===false?0:null;}
       const status = signal === 1 ? 'running' : signal === 0 ? 'stopped' : 'unavailable';
       statuses[item.id] = status;
       const node = tileNodes.get(item.id);
@@ -318,6 +320,7 @@
     $('live3dTime').textContent = Number.isFinite(timestamp)
       ? new Date(timestamp).toLocaleTimeString(I18n.locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
     engine?.update(statuses);
+    engine?.updateFeedStock(feedInventory);
     details();
     changed();
     if (available) {
@@ -340,6 +343,7 @@
       $('live3dLoading').classList.add('hidden');
       $('live3dFallback').classList.add('hidden');
       engine.update(statuses);
+      engine.updateFeedStock(feedInventory);
       engine.updateInventory(depotReading);
       if (selected) engine.select(selected);
       syncVisibility();
@@ -389,6 +393,7 @@
     if (e.app.classList.contains('hidden')) {
       latest = null;
       manualSettings = null;
+      feedInventory = null;
       stockRecord = null;
       flockCount = null;
       stockLoaded = false;
@@ -444,7 +449,7 @@
     if (type === 'telemetry') {
       try { latest = JSON.parse(data); } catch { latest = null; }
       update();
-    } else if(type==='phase5_data'){try{const cfg=JSON.parse(data).settings?.[0];manualSettings=cfg&&('silo1_full' in cfg||'silo2_full' in cfg)?[cfg.silo1_full,cfg.silo2_full]:null;}catch{manualSettings=null;}update();
+    } else if(type==='phase5_data'){try{const shared=JSON.parse(data);feedInventory=Array.isArray(shared.feed_inventory?.silos_kg)?shared.feed_inventory:null;const cfg=shared.settings?.[0];manualSettings=cfg&&('silo1_full' in cfg||'silo2_full' in cfg)?[cfg.silo1_full,cfg.silo2_full]:null;}catch{manualSettings=null;feedInventory=null;}update();
     } else if (type === 'device_status' && ['offline', 'Delayed', 'No telemetry'].includes(data)) {
       latest = null;
       update();
@@ -473,6 +478,7 @@
     select: id => choose(id, false),
     setIllustrated: value => { illustrated = !!value; syncVisibility(); },
     snapshot: () => ({ statuses: { ...statuses }, selected,
+      feedInventory: state.cloud&&!e.app.classList.contains('hidden')&&feedInventory?{...feedInventory}:null,
       equipment: equipment.map(item => ({ ...item })), inventory: depotReading ? { ...depotReading } : null,
       telemetry: telemetryAvailable && latest ? { i1: { ...latest.i1 }, temperature_source: latest.temperature_source, temperature_estimate: latest.temperature_estimate, captured_at: latest.captured_at, received_at: latest.received_at } : null,
     }),

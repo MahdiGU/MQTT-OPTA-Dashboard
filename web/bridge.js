@@ -65,14 +65,15 @@ async function shared(){return once('shared',async()=>{
     unwrap(table('poultry_houses').order('slug').limit(1)),
   ]);
   const house=houses[0]?.id;
-  const [channels,flock_adjustments,settings,cartons,receipts,alarms]=await Promise.all([
+  const [channels,flock_adjustments,settings,cartons,receipts,alarms,feed_inventory]=await Promise.all([
     rpc('notification_channels_status',{target_farm:farmId}),
     unwrap(table('flock_adjustments').order('created_at',{ascending:false}).limit(50)),
-    house?unwrap(client.from('alarm_settings').select('house_id,warning_c,critical_c,fan_first_threshold_c,silo1_full,silo2_full').eq('house_id',house)):[],
+    house?unwrap(client.from('alarm_settings').select('house_id,warning_c,critical_c,fan_first_threshold_c,silo1_full,silo2_full,enabled_alerts,silo_capacity_kg,feed_g_per_bird,feed_draw_policy').eq('house_id',house)):[],
     unwrap(table('carton_balance')),unwrap(table('carton_receipts').order('created_at',{ascending:false}).limit(100)),
     unwrap(table('alarm_events').order('resolved_at',{ascending:false,nullsFirst:true}).order('activated_at',{ascending:false}).limit(100)),
+    house?rpc('read_feed_inventory',{target_house:house}):null,
   ]);
-  announce('phase5_data',{role:membership[0]?.role||'viewer',house_id:house||'',channels,flock_adjustments,settings,cartons,receipts,alarms},generation);
+  announce('phase5_data',{role:membership[0]?.role||'viewer',house_id:house||'',channels,flock_adjustments,settings,cartons,receipts,alarms,feed_inventory},generation);
   if(generation===epoch)document.dispatchEvent(new CustomEvent('elmajd-web-account',{detail:{email:user.email,farm:farm.name,role:membership[0]?.role||'viewer'}}));
 });}
 async function business(){await Promise.allSettled([

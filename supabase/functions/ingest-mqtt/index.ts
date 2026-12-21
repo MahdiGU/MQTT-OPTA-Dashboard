@@ -110,7 +110,7 @@ Deno.serve(async (request) => {
         feed_chains_received_at: receivedAt,
       }),
     };
-    for (const [key, max] of [["fan_feedback", 255], ["cooling_pads", 3], ["power_sources", 3], ["expansion_inputs", 65535], ["cistern_feedback", 7]] as const) {
+    for (const [key, max] of [["fan_feedback", 255], ["cooling_pads", 3], ["power_sources", 3], ["expansion_inputs", 65535], ["cistern_feedback", 15]] as const) {
       if (telemetry[key] !== undefined) {
         const value = telemetry[key];
         rawPayload[key] = typeof value === "number" && Number.isInteger(value)

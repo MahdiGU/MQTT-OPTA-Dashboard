@@ -42,8 +42,8 @@ const server = http.createServer((request, response) => {
     await page.click('[data-nav="live3d"]');
     await page.click('[data-wl-view="free"]');
     await page.waitForFunction(() => document.getElementById('live3dViewport').dataset.renderer === 'ready', { timeout: 30000 });
-    assert.equal(await page.locator('[data-live3d-item]').count(), 32);
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 32);
+    assert.equal(await page.locator('[data-live3d-item]').count(), 33);
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 33);
     await page.locator('.wl-equipment-lists').evaluate(node => node.open = true);
     const inventory = page.locator('[data-live3d-item="egg-depot"]');
     const records = rows => page.evaluate(rows => elMajdNativeEvent('production_history', JSON.stringify(rows)), rows);
@@ -73,7 +73,7 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator(`[data-live3d-item="${id}"]`).getAttribute('data-state'), 'stopped');
     }
     await page.click('[data-live3d-item="cistern-2"]');
-    assert.match(await page.locator('#live3dSelectedSource').textContent(), /I11/);
+    assert.match(await page.locator('#live3dSelectedSource').textContent(), /I10/);
     await page.click('#live3dLevelHistory');
     assert.equal(await page.locator('#historyDialog').getAttribute('data-sensor'), 'I4');
     await page.click('#closeChart');
@@ -152,20 +152,20 @@ const server = http.createServer((request, response) => {
     await send({ feed_chains: null });
     assert.equal(await page.locator('#live3dFeedCount').textContent(), '— / 16');
     await send({ feed_chains: 2081 }, 21000);
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 31);
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 32);
     await send({ feed_chains: 2081 });
     await page.click('[data-nav="overview"]');
     await page.waitForFunction(() => document.getElementById('live3dViewport').dataset.active === 'false');
     await page.clock.fastForward(21000);
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 31, 'running feedback expires without another message');
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 32, 'running feedback expires without another message');
     await send({ feed_chains: 2081 });
     await page.evaluate(() => elMajdNativeEvent('cloud_error', 'Offline'));
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 31);
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 32);
     assert.equal(await page.locator('#live3dEggStock').textContent(), '350', 'saved inventory remains visible with offline context');
     await page.evaluate(() => elMajdNativeEvent('cloud_connection', 'online'));
     await send({ feed_chains: 2081 });
     await page.evaluate(() => elMajdNativeEvent('device_status', 'offline'));
-    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 31);
+    assert.equal(await page.locator('[data-live3d-item][data-state="unavailable"]').count(), 32);
     await page.evaluate(() => { window.productionPageRows = [{ stock: 9999, production_date: '2025-12-01' }]; });
     await page.evaluate(() => I18n.set('en'));
     assert.equal(await page.locator('#live3dEggStock').textContent(), '350', 'history browsing cannot replace latest stock');
@@ -204,7 +204,7 @@ const server = http.createServer((request, response) => {
     await fallback.click('[data-nav="live3d"]');
     await fallback.click('[data-wl-view="free"]');
     await fallback.waitForSelector('#live3dFallback:not(.hidden)');
-    assert.equal(await fallback.locator('[data-live3d-item]').count(), 32, 'equipment remains accessible without WebGL');
+    assert.equal(await fallback.locator('[data-live3d-item]').count(), 33, 'equipment remains accessible without WebGL');
     await fallback.close();
     console.log('PASS: 28 interactive objects, exact I/O, cistern/silo history, depot stock/flock/edits/deletion/overflow/logout, fan picking, expiry, offline loading and WebGL fallback');
   } finally {

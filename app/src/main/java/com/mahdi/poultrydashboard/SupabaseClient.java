@@ -122,6 +122,7 @@ final class SupabaseClient {
             .put("temperature_source", feedSource.opt("temperature_source"))
             .put("temperature_estimate", feedSource.opt("temperature_estimate"))
             .put("cistern_feedback", feedSource.opt("cistern_feedback"))
+            .put("cistern4", "field-io-v3".equals(feedSource.optString("io_profile"))?feedbackBit(feedSource,"cistern_feedback",3,15):JSONObject.NULL)
             .put("manual_silos", feedSource.opt("manual_silos"))
             .put("fan_feedback", feedSource.opt("fan_feedback"))
             .put("power_sources", feedSource.opt("power_sources"))
@@ -154,7 +155,8 @@ final class SupabaseClient {
                 .put("I5", bit(row, "i5"))
                 .put("I6", bit(row, "i6"))
                 .put("I7", bit(row, "i7"))
-                .put("I8", bit(row, "i8")))
+                .put("I8", bit(row, "i8"))
+                .put("C4", "field-io-v3".equals(feedSource.optString("io_profile"))?feedbackBit(feedSource,"cistern_feedback",3,15):JSONObject.NULL))
             .toString();
     }
 
@@ -251,10 +253,11 @@ final class SupabaseClient {
                 .put("I5", historyBit(row,"i5_last"))
                 .put("I6", historyBit(row,"i6_last"))
                 .put("I7", historyBit(row,"i7_last"))
+                .put("C4", row.optJSONObject("equipment_last")!=null&&"field-io-v3".equals(row.optJSONObject("equipment_last").optString("io_profile"))?feedbackBit(row.optJSONObject("equipment_last"),"cistern_feedback",3,15):JSONObject.NULL)
                 .put("P1", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",0,3))
                 .put("P2", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",1,3)));
             JSONObject point = result.getJSONObject(result.length()-1);
-            for(int fan=0;fan<8;fan++) point.put("V"+(fan+1),feedbackBit(row.optJSONObject("equipment_last"),"fan_feedback","field-io-v2".equals(row.optJSONObject("equipment_last")==null?"":row.optJSONObject("equipment_last").optString("io_profile"))?fan:Math.min(fan,6),255));
+            for(int fan=0;fan<8;fan++) point.put("V"+(fan+1),feedbackBit(row.optJSONObject("equipment_last"),"fan_feedback",(row.optJSONObject("equipment_last")!=null&&row.optJSONObject("equipment_last").optString("io_profile").startsWith("field-io-v"))?fan:Math.min(fan,6),255));
         }
         return result.toString();
     }
@@ -335,7 +338,8 @@ final class SupabaseClient {
                     .put("flock_adjustments",new JSONArray(request("GET","/rest/v1/flock_adjustments?select=id,effective_date,category,delta,previous_count,new_count,note&farm_id=eq."+farmId+"&order=created_at.desc&limit=50",null,null,accessToken)))
                     .put("role",membership.length()>0?membership.getJSONObject(0).getString("role"):"viewer")
                     .put("house_id",house)
-                    .put("settings",new JSONArray(request("GET","/rest/v1/alarm_settings?select=house_id,warning_c,critical_c,fan_first_threshold_c,silo1_full,silo2_full&house_id=eq."+house,null,null,accessToken)))
+                    .put("settings",new JSONArray(request("GET","/rest/v1/alarm_settings?select=house_id,warning_c,critical_c,fan_first_threshold_c,silo1_full,silo2_full,enabled_alerts,silo_capacity_kg,feed_g_per_bird,feed_draw_policy&house_id=eq."+house,null,null,accessToken)))
+                    .put("feed_inventory",new JSONObject(request("POST","/rest/v1/rpc/read_feed_inventory",new JSONObject().put("target_house",house).toString(),null,accessToken)))
                     .put("cartons",new JSONArray(request("GET","/rest/v1/carton_balance?select=received,consumed,balance,reference_date,shortfall&farm_id=eq."+farmId,null,null,accessToken)))
                     .put("receipts",new JSONArray(request("GET","/rest/v1/carton_receipts?select=id,receipt_date,quantity,note&farm_id=eq."+farmId+"&order=created_at.desc&limit=100",null,null,accessToken)))
                     .put("alarms",new JSONArray(request("GET","/rest/v1/alarm_events?select=id,code,severity,activated_at,resolved_at,acknowledged_at&farm_id=eq."+farmId+"&order=resolved_at.desc.nullsfirst,activated_at.desc&limit=100",null,null,accessToken)))
@@ -363,6 +367,16 @@ final class SupabaseClient {
             case "receipt_delete":
                 rpc="delete_carton_receipt";
                 body.put("receipt_id",input.getString("id"));
+                break;
+            case "feed_delivery":
+                rpc="record_feed_delivery";
+                body=new JSONObject().put("target_house",input.getString("house_id")).put("silo_number",input.getInt("silo"))
+                    .put("delivered_kg",input.getDouble("delivered_kg")).put("request_key",input.getString("request_id"));
+                break;
+            case "feed_reference":
+                rpc="record_feed_reference";
+                body=new JSONObject().put("target_house",input.getString("house_id")).put("silo_number",input.getInt("silo"))
+                    .put("make_full",input.getBoolean("full")).put("request_key",input.getString("request_id"));
                 break;
             case "monitoring":
                 rpc="configure_monitoring";

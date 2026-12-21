@@ -391,7 +391,8 @@ public final class CloudForegroundService extends Service {
             latestSignature = signature;
             statePreferences.edit().putString("latest_payload", latest).apply();
             broadcast("telemetry", latest);
-            handleTemperatureAlert(payload.getJSONObject("i1").optDouble("temp_c"));
+            // Power changeovers are the only enabled equipment alerts.
+            getSystemService(NotificationManager.class).cancel(TEMPERATURE_NOTIFICATION_ID);
         }
     }
 

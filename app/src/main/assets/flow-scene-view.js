@@ -3,7 +3,7 @@
  const api=window.ElMajdLive3D;if(!api)return;
  I18n.add({'Architectural view':'Vue du bâtiment','Free 3D view':'Vue 3D libre','Explore the 3D house':'Explorer la vue 3D','View history':'Voir l’historique'});
  const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const flowSignals={fans:Array(8).fill(null),chains:Array(16).fill(null),silos:Array(2).fill(null),water:Array(3).fill(null),pads:Array(2).fill(null)};
+ const flowSignals={fans:Array(8).fill(null),chains:Array(16).fill(null),silos:Array(2).fill(null),water:Array(4).fill(null),pads:Array(2).fill(null)};
  const ids={fans:'fan',chains:'feed',silos:'silo',water:'cistern',pads:'pad'};
  const itemId=(kind,index)=>ids[kind]+'-'+index;
  let current=api.snapshot(),selectedItem=null,mode='architecture',pending=false;
@@ -36,7 +36,7 @@ function flowModelOverlay(phone,interactive=true){
  }).join('');
  const siloPositions=[{x:929,y:710,w:54,h:116,badgeX:902,badgeY:868},{x:1020,y:684,w:52,h:115,badgeX:1010,badgeY:836}];
  const silos=siloPositions.map((p,n)=>{const on=!!flowSignals.silos[n];return `<g ${flowSvgGroup('silos',n,phone,interactive,selected)}><title>${escape(flowModelItem('silos',n).title+' · '+flowModelItem('silos',n).state)}</title><rect class="flow-silo-hit" x="${p.x-26}" y="${p.y-38}" width="${p.w+52}" height="${p.h+80}" rx="22"/><rect class="flow-silo-window" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12"/><rect class="flow-silo-contents" x="${p.x+5}" y="${p.y+5}" width="${p.w-10}" height="${p.h-10}" rx="7" fill="url(#${prefix}-grain)"/><path d="M${p.x+10} ${p.y+9}v${p.h-18}" stroke="#ffffff70" stroke-width="3"/><rect class="flow-silo-badge" x="${p.badgeX}" y="${p.badgeY}" width="128" height="39" rx="18"/><text class="flow-silo-label" x="${p.badgeX+64}" y="${p.badgeY+26}" text-anchor="middle">S${n+1} · ${on?'PLEIN':'VIDE'}</text></g>`;}).join('');
- const water=[302,454,607].map((x,n)=>`<g ${flowSvgGroup('water',n,phone,interactive,selected)}><rect class="flow-water-hit" x="${x-7}" y="878" width="137" height="151" rx="13"/><rect class="flow-water-fill" x="${x+18}" y="915" width="79" height="83" rx="8"/><circle class="flow-water-dot" cx="${x+54}" cy="1016" r="7"/></g>`).join('');
+ const water=[240,392,544,696].map((x,n)=>`<g ${flowSvgGroup('water',n,phone,interactive,selected)}><rect class="flow-water-hit" x="${x-7}" y="878" width="137" height="151" rx="13"/><rect class="flow-water-fill" x="${x+18}" y="915" width="79" height="83" rx="8"/><circle class="flow-water-dot" cx="${x+54}" cy="1016" r="7"/></g>`).join('');
  const pads=['112,525 235,357 235,571 112,721','946,357 1008,494 1008,668 946,546'].map((points,n)=>`<g ${flowSvgGroup('pads',n,phone,interactive,selected)}><polygon class="flow-pad-hit" points="${points}"/></g>`).join('');
  return `<svg class="flow-model-overlay" viewBox="0 0 1280 1280" ${interactive?'role="group" aria-label="Équipements et états du bâtiment"':'aria-hidden="true"'}><defs><pattern id="${prefix}-grain" patternUnits="userSpaceOnUse" width="13" height="16"><rect width="13" height="16" fill="#dab56d"/><ellipse cx="4" cy="4" rx="2.5" ry="4" fill="#f0d598" transform="rotate(28 4 4)"/><ellipse cx="10" cy="12" rx="2.5" ry="4" fill="#b48b44" transform="rotate(-25 10 12)"/></pattern></defs><g class="flow-chain-layers">${chains}</g><g class="flow-fan-layers">${fans}</g><g class="flow-water-layers">${water}</g><g class="flow-pad-layers">${pads}</g><g class="flow-silo-layers">${silos}</g></svg>`;
 }

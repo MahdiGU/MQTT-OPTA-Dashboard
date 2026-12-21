@@ -6,6 +6,8 @@ Current system specification: [v0.6 PDF](docs/specification/ElMAJD_Automation_Sy
 
 ## Branch guide
 
+`Field_IO_Feed_Inventory` builds **Android 1.22.0 (40)** and **Opta 4.5.0-four-cisterns**: four cisterns (C1–C3/I10, C4/I11), revised V5/I1 and V6/I4 feedback, cloud feed deliveries and daily consumption at 120 g per hen, proportional silo contents, and phone-only STEG/generator change notifications. See the [wiring, accounting rules, LED proposal and acceptance notes](docs/phase-5/13-feed-inventory-power-only-four-cisterns.md). No merge performed.
+
 `Field_IO_Temperature_Estimate` builds **Android 1.21.0 (39)** and **Opta 4.4.0-field-io** for the revised field wiring, shared V2/V3 and cistern feedback, four feeding levels across four rows, main-board power feedback, manual cloud silo states and configurable fan-based temperature estimation. See the [wiring/specification addendum and deployment checks](docs/phase-5/12-field-io-estimated-temperature.md). Supabase keeps the wiring and temperature source with new sensor history. No merge performed.
 
 `Android_Flock_Age_Pads` builds **Android 1.18.0 (35)** with the approved medium-size cooling pads, feed-silo labels, current flock age and synchronized daily/weekly charts grouped by chicken age. It retains native services and the existing pilot signing identity. See [delivery and validation notes](docs/phase-5/08-age-pads-android.md). No merge performed.

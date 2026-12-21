@@ -108,7 +108,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   assert.equal(await page.locator('.flow-chart-point').count(),1);
   await page.waitForSelector('#wlOverviewBuilding .wl-pad[data-state="running"]');
   assert.equal(await page.locator('#wlOverviewBuilding image').getAttribute('href'),'house-architecture.png');
-  for(const [kind,count] of [['fan',8],['feed',16],['cistern',3],['silo',2],['pad',2]])assert.equal(await page.locator('#wlOverviewBuilding .wl-'+kind).count(),count,'Overview uses the full shared equipment illustration');
+  for(const [kind,count] of [['fan',8],['feed',16],['cistern',4],['silo',2],['pad',2]])assert.equal(await page.locator('#wlOverviewBuilding .wl-'+kind).count(),count,'Overview uses the full shared equipment illustration');
   assert.equal(await page.locator('#flowOverviewArt').count(),0,'legacy illustration no longer owns Overview');
   assert.equal(await page.locator('#ovwlSteel').count(),1);assert.equal(await page.locator('#wlSteel').count(),1,'SVG resources have separate namespaces');
   assert.match(await page.locator('#ovwlDepotCount').textContent(),/3.?500.*7.?000/);
@@ -129,7 +129,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.click('[data-nav="live3d"]');await page.waitForSelector('#wlBuilding .wl-silo[data-state="running"]');
   assert.equal(await page.locator('#wlBuilding .wl-fan').count(),8);
   assert.equal(await page.locator('#wlBuilding .wl-feed').count(),16);
-  assert.equal(await page.locator('#wlBuilding .wl-cistern').count(),3);
+  assert.equal(await page.locator('#wlBuilding .wl-cistern').count(),4);
   assert.equal(await page.locator('#wlBuilding .wl-silo').count(),2);
   assert.equal(await page.locator('.wl-matrix-grid button').count(),16);
   assert.equal(await page.locator('#wlBuilding [data-wl-select="fan-0"] .wl-fan-closed').isVisible(),true,'OFF fan has closed shutters');

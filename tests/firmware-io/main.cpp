@@ -29,7 +29,7 @@ int main(){
   }
   mainInputs=0;
   auto& exp=OptaController.expansion;
-  const uint8_t expectedFans[16]={32,1,128,16,8,64,6,0,0,0,0,0,0,0,0,0};
+  const uint8_t expectedFans[16]={16,1,128,32,8,64,6,0,0,0,0,0,0,0,0,0};
   for(unsigned pin=0;pin<16;++pin){
     exp.inputs=1u<<pin;exp.reads.clear();exp.transactions=0;io.capture(frame);
     assert(frame.expansionAvailable&&frame.expansionInputsMask==(1u<<pin));
@@ -37,11 +37,11 @@ int main(){
     for(unsigned index=0;index<16;++index)assert(exp.reads[index]==index);
     assert(frame.fanFeedbackMask==expectedFans[pin]);
     assert(frame.coolingPadMask==(pin==7?2:pin==8?1:0));
-    assert(frame.cisternFeedbackMask==(pin==9?3:pin==10?4:0));
+    assert(frame.cisternFeedbackMask==(pin==9?7:pin==10?8:0));
     assert(frame.powerSourceMask==0);
   }
   exp.inputs=65535;io.capture(frame);
-  assert(frame.fanFeedbackMask==255&&frame.coolingPadMask==3&&frame.cisternFeedbackMask==7);
+  assert(frame.fanFeedbackMask==255&&frame.coolingPadMask==3&&frame.cisternFeedbackMask==15);
   mainInputs=255;io.capture(frame);assert(frame.powerSourceMask==3&&frame.feedChainMask==65535);
   frame.sequence=UINT32_MAX;frame.capturedUpMs=UINT32_MAX;frame.capturedEpoch=UINT32_MAX;frame.rssi=INT32_MIN;
   char payload[Config::MQTT_PAYLOAD_CAPACITY];

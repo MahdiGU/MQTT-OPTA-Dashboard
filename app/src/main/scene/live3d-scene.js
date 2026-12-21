@@ -232,9 +232,9 @@ window.createElMajdScene = (canvas, onSelect, onFailure) => {
       cageParts.push({ size: [0.045, 0.045, 2.1], position: [face, y, 0] });
     }
   }
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < 4; index++) {
     const group = new THREE.Group();
-    group.position.set(-5.6 + index * 2.7, 0, 19.2);
+    group.position.set(-5.8 + index * 2.65, 0, 19.2);
     house.add(group);
     const indicator = standard(0x99a7a1);
     const shell = new THREE.Mesh(tankShell, tankPlastic);
@@ -651,6 +651,14 @@ window.createElMajdScene = (canvas, onSelect, onFailure) => {
     preset,
     select,
     updateInventory,
+    updateFeedStock(reading) {
+      for(let index=0;index<2;index++){
+        const item=items.get(`silo-${index}`),kg=reading?.silos_kg?.[index],capacity=Number(reading?.capacity_per_silo_kg);if(!item?.contents)continue;
+        const fill=kg===null||kg===undefined||!Number.isFinite(Number(kg))||!(capacity>0)?null:Math.max(0,Math.min(1,Number(kg)/capacity));
+        item.contents.scale.y=fill===null?1:fill;item.contents.position.y=fill===null?0:3.87*(1-fill);
+        if(fill!==null)item.contents.visible=fill>0;
+      }dirty=true;
+    },
     zoom(factor) {
       const offset = camera.position.clone().sub(controls.target);
       offset.setLength(THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance));

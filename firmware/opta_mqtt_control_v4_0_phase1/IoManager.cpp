@@ -82,7 +82,7 @@ void IoManager::captureExpansionFeedback(TelemetryFrame& frame) const {
       frame.coolingPadMask |= 1u << pad;
     }
   }
-  for (uint8_t cistern = 0; cistern < 3; ++cistern) {
+  for (uint8_t cistern = 0; cistern < 4; ++cistern) {
     if (frame.expansionInputsMask & (1u << Config::CISTERN_INPUTS[cistern])) {
       frame.cisternFeedbackMask |= 1u << cistern;
     }

@@ -46,7 +46,7 @@
 .live3d-fans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .live3d-chains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .live3d-pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.live3d-cisterns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.live3d-cisterns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .live3d-detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .live3d-detail-actions button{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:#f4f8f5;color:var(--g);font-weight:750;font-size:.72rem}
 .live3d-inventory{display:block;width:100%;padding:16px;border:1px solid #e4d4b9;border-radius:16px;text-align:left;color:var(--ink);background:linear-gradient(140deg,#fffdf8,#fbf2e1);cursor:pointer}

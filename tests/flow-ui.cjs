@@ -99,7 +99,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.click('[data-nav="live3d"]');
   assert.equal(await page.locator('#wlBuilding').isVisible(),true);
   assert.equal(await page.locator('script[src="live3d-scene.bundle.js"]').count(),0,'architectural mode avoids starting WebGL');
-  assert.equal(await page.locator('#wlBuilding [data-wl-select]').count(),32);
+  assert.equal(await page.locator('#wlBuilding [data-wl-select]').count(),33);
   await page.waitForFunction(()=>testCalls.some(([action])=>action==='history'));
   await page.evaluate(()=>{const now=Date.now();elMajdNativeEvent('history',JSON.stringify([
     {t:now-13*3600000,V1:1},{t:now-3600000,V1:1},{t:now-300000,V1:0}
@@ -130,19 +130,21 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   const padFill=await page.locator('#wlBuilding .wl-pad-surface').first().evaluate(n=>getComputedStyle(n).fill);
   assert.equal(padFill,'rgb(211, 220, 226)');
   await page.clock.runFor(21000);
-  await page.waitForFunction(()=>document.querySelectorAll('#wlBuilding [data-state="unavailable"]').length===31);
+  await page.waitForFunction(()=>document.querySelectorAll('#wlBuilding [data-state="unavailable"]').length===32);
   assert.equal(await page.locator('#wlBuilding .wl-fan-closed:visible').count(),0,'unknown is not represented as a confirmed OFF command');
   assert.equal((await page.locator('#live3dEggStock').textContent()).replace(/\s/g,''),'3500','shared saved inventory survives stale telemetry');
   await send({i1:{volts:5,temp_c:99,fault:1}});
   await page.waitForFunction(()=>e.temp.textContent==='—');
   await page.evaluate(()=>elMajdNativeEvent('cloud_connection','offline'));
-  await page.waitForFunction(()=>document.querySelectorAll('#wlBuilding [data-state="unavailable"]').length===31);
+  await page.waitForFunction(()=>document.querySelectorAll('#wlBuilding [data-state="unavailable"]').length===32);
   for(const width of [320,390,768]){
    await page.setViewportSize({width,height:844});
    for(const route of ['overview','status','live3d','production','alarms','configuration','connection']){
     await page.click(`[data-nav="${route}"]`);
     assert.equal(await page.locator(`[data-screen="${route}"]`).isVisible(),true);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${route} fits width ${width}`);
+    const fits=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+    if(!fits)console.log(await page.evaluate(()=>Array.from(document.querySelectorAll('body *')).filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().right>innerWidth+1).slice(0,15).map(n=>({tag:n.tagName,id:n.id,class:n.getAttribute('class'),right:n.getBoundingClientRect().right,width:n.getBoundingClientRect().width,parent:n.parentElement.className,html:n.outerHTML.slice(0,200)}))));
+    assert.equal(fits,true,`${route} fits width ${width}`);
    }
   }
   await page.setViewportSize({width:390,height:844});
