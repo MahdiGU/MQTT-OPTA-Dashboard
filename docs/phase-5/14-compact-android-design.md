@@ -11,6 +11,8 @@ The native Activity previously placed the WebView directly in the window, withou
 
 Seven Robolectric native layout tests check API 35 status/navigation bars, taller cutouts without double padding, landscape side cutouts, keyboard open/close, zero-inset devices, Android 10 cutouts and Android 8 system bars. They use a plain Activity/View and never start the farm's foreground service or connect to cloud/MQTT. CI runs these tests before packaging and retains their report. Physical phone confirmation remains necessary after installation.
 
+The initial native build was blocked by HTTP 429 responses while downloading existing Gradle-plugin dependencies from Maven Central, before tests started. Builds now try the Google-hosted Maven Central mirror before the canonical Central fallback; Robolectric's SDK download uses the same mirror. Dependency versions remain pinned, and Gradle concurrency is limited to two workers.
+
 ## Correction to match the approved mockup
 
 Version 1.23.0 retained too much of the previous screen composition. Version 1.24.0 implements the mockup's visible structure: a white/orange header wordmark and gear, smaller temperature pill, wider building composition, two rows of compact metrics with an age/date/cover chip and a labelled percentage ring, and a combined orange production-rate line / grey mortality bar chart. The supply chip provides direct access to Communication. The carton shortcut is retained below the chart.
