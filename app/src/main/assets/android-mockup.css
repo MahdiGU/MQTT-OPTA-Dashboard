@@ -1,0 +1,162 @@
+/* Phone composition measured against the approved three-screen mockup. */
+html[data-mockup=matched][data-platform=android]{--mock-border:#cdd3e0;--mock-orange:#ff8700;--ink:#111318;--muted:#58616f;background:#f8f9fc}
+html[data-mockup=matched] body{font-family:Arial,Helvetica,Roboto,sans-serif;color:#111318;background:radial-gradient(ellipse at top,#fff,#f6f7fb 80%);font-size:15px;line-height:1.35}
+html[data-mockup=matched] :is(button,input,select,textarea){font-family:inherit}
+html[data-mockup=matched][data-platform=android] .app{max-width:680px;padding:0 10px calc(76px + env(safe-area-inset-bottom))}
+html[data-mockup=matched][data-platform=android] .appbar{padding:10px 5px;min-height:68px;background:#f9fafdf5;border-bottom:1px solid #d5d9e3;margin:0 -10px 12px;gap:12px}
+html[data-mockup=matched][data-platform=android] .identity{flex:1;border-right:1px solid #bac3d1;padding-right:12px;max-width:174px}
+html[data-mockup=matched][data-platform=android] .identity img{width:160px;height:42px;max-width:100%;background:transparent;border-radius:0}
+html[data-mockup=matched][data-platform=android] .flow-header-actions{flex:1;justify-content:flex-end;gap:16px}
+html[data-mockup=matched][data-platform=android] .flow-header-button{min-height:44px;width:36px;padding:5px;border:0;border-radius:8px;color:#13161a;background:none}
+html[data-mockup=matched][data-platform=android] .flow-header-button .nav-icon{width:25px;height:25px}
+html[data-mockup=matched][data-platform=android] .flow-header-button .nav-icon svg{width:25px;height:25px}
+html[data-mockup=matched] .compact-power{border-radius:8px;min-height:32px;padding:5px 9px;font-size:14px;max-width:130px;color:#172d11;gap:6px}
+html[data-mockup=matched] .compact-power svg{width:21px;height:21px;color:#278919}
+html[data-mockup=matched][data-platform=android] .app>.nav{max-width:680px;border-radius:0;padding:5px 8px calc(5px + env(safe-area-inset-bottom));gap:12px;min-height:62px;background:#fbfcfffa;backdrop-filter:blur(12px);border-top:1px solid #d3d8e2}
+html[data-mockup=matched][data-platform=android] .app>.nav button{min-height:53px;gap:2px;padding:5px 2px;border-radius:12px;font-size:0;color:#454d59}
+html[data-mockup=matched][data-platform=android] .app>.nav button.active{font-size:11px;font-weight:600;color:#ff7900;background:#fff0dd;border:0;box-shadow:none}
+html[data-mockup=matched][data-platform=android] .app>.nav .nav-icon,html[data-mockup=matched][data-platform=android] .app>.nav .nav-icon svg{width:25px;height:25px}
+/* Both temperature controls keep their native history buttons. */
+html[data-mockup=matched][data-platform=android] .flow-temperature,html[data-mockup=matched][data-platform=android] #tempCard{position:static;min-height:38px;width:max-content;max-width:calc(100% - 46px);padding:5px 11px;background:#fafbff;border:1px solid var(--mock-border);border-radius:12px;box-shadow:0 2px 5px #2a3a5906;margin:0;display:block}
+html[data-mockup=matched] .flow-temperature>:not(.mockup-temperature),html[data-mockup=matched] #tempCard>:not(.mockup-temperature){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);opacity:0}
+.mockup-temperature{display:flex;align-items:center;gap:8px;min-height:25px}
+.mockup-temperature svg{width:21px;height:24px;color:#ff8700;flex-shrink:0}
+.mockup-temperature strong{font-size:18px;font-weight:750;color:#090b0f;letter-spacing:-.6px;white-space:nowrap}
+.mockup-temperature small{font-size:11px;color:#5c6573;font-weight:400;max-width:100px}
+html[data-mockup=matched][data-platform=android] .compact-temperature{margin:0 0 12px}
+/* Home: image + 2x2 metrics + one combined chart, as in the reference. */
+html[data-mockup=matched][data-platform=android] .wl-overview-card{margin:0 -4px 5px;padding:0;background:none;overflow:visible}
+html[data-mockup=matched][data-platform=android] .wl-overview-header{padding:0 4px;min-height:38px;gap:0}
+html[data-mockup=matched][data-platform=android] .wl-overview-card .flow-building-open{aspect-ratio:1.62;margin:5px 0 0;overflow:visible}
+html[data-mockup=matched][data-platform=android] #wlOverviewBuilding{aspect-ratio:auto;overflow:visible}
+html[data-mockup=matched][data-platform=android] #wlOverviewBuilding>svg{max-height:none;overflow:visible}
+html[data-mockup=matched] #wlOverviewBuilding :is(.wl-label,.wl-signal){display:none}
+html[data-mockup=matched] #wlOverviewBuilding .wl-fan-open .wl-rotor path{fill:#c7d1d5}
+html[data-mockup=matched] #wlOverviewBuilding [data-state=running].wl-fan .wl-fan-open .wl-rotor path{fill:#a4d896}
+html[data-mockup=matched] #wlOverviewBuilding .wl-depot>g>path:nth-child(2){fill:#f4a333;stroke:#b77f29}
+html[data-mockup=matched][data-platform=android] .wl-overview-card .flow-explore{width:36px;min-width:36px;min-height:36px;padding:8px;right:4px;border-color:var(--mock-border);border-radius:10px}
+html[data-mockup=matched] .wl-simulation-note{font-size:10px;margin:0 8px 5px}
+html[data-mockup=matched][data-platform=android] .kpis{gap:7px;margin:7px 0}
+html[data-mockup=matched][data-platform=android] .kpis>:is(.kpi,.compact-feed-kpi){grid-template-columns:35px minmax(0,1fr);grid-template-rows:28px 21px;min-height:68px;max-height:none;padding:9px 10px;gap:0 8px;border-radius:12px;border-color:var(--mock-border);background:linear-gradient(130deg,#fff,#f9faff);box-shadow:0 2px 4px #30446606}
+html[data-mockup=matched][data-platform=android] .kpis .kpi-icon{grid-row:1/3;width:33px;height:37px;display:grid;place-items:center;color:#ff8700}
+html[data-mockup=matched][data-platform=android] .kpis .kpi-icon svg{width:33px;height:33px}
+html[data-mockup=matched][data-platform=android] .kpis .kpi>strong,html[data-mockup=matched][data-platform=android] #feedOverviewTotal{grid-row:1;grid-column:2;font-size:23px;font-weight:750;letter-spacing:-.7px;line-height:1.15;color:#0d1015;margin:0}
+html[data-mockup=matched][data-platform=android] .kpis .kpi>span,html[data-mockup=matched][data-platform=android] .compact-feed-kpi h3{grid-row:2;grid-column:2;font-size:12px;line-height:1.15;font-weight:400;color:#13171d;letter-spacing:0;margin:0}
+html[data-mockup=matched][data-platform=android] .kpis .kpi>:is(small,#webFlockAge),html[data-mockup=matched] #latestProduction,html[data-mockup=matched] #latestProductionRate{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);opacity:0;pointer-events:none}
+html[data-mockup=matched][data-platform=android] .kpis .kpi>.mockup-age-chip,html[data-mockup=matched][data-platform=android] .kpis .kpi>.mockup-date-chip,html[data-mockup=matched][data-platform=android] #feedOverviewDays{position:absolute;right:7px;bottom:9px;padding:3px 6px;background:#edf0f6;border:1px solid #e1e5ed;border-radius:7px;color:#323b46;font-size:10px;line-height:1;white-space:nowrap}
+html[data-mockup=matched][data-platform=android] .flow-metric-flock>span:not(.mockup-age-chip),html[data-mockup=matched][data-platform=android] .flow-metric-production>span:not(.mockup-date-chip){padding-right:40px}
+html[data-mockup=matched][data-platform=android] .kpis .flow-metric-rate{grid-template-columns:57px minmax(0,1fr)}
+html[data-mockup=matched][data-platform=android] .kpis .flow-metric-rate .kpi-icon{grid-row:1/3;grid-column:1;width:54px;height:54px;border-radius:50%;background:conic-gradient(#ff8700 var(--compact-rate,0%),#e3e6ed 0);position:relative}
+html[data-mockup=matched][data-platform=android] .kpis .flow-metric-rate .kpi-icon:before{inset:7px;background:#fff}
+.mockup-ring-value{position:relative;z-index:1;color:#11151a;font-size:15px;font-weight:750}
+html[data-mockup=matched][data-platform=android] .flow-metric-rate>span{grid-column:2;grid-row:1/3;font-size:13px}
+html[data-mockup=matched][data-platform=android] .compact-feed-kpi>header>svg{grid-row:1/3;width:33px;height:39px;color:#ff8700}
+html[data-mockup=matched][data-platform=android] #feedOverviewDays{font-weight:400;grid-row:auto;grid-column:auto;margin:0}
+html[data-mockup=matched][data-platform=android] .compact-feed-kpi h3{padding-right:38px}
+html[data-mockup=matched][data-platform=android] #overviewCartons{display:flex;align-items:center;gap:7px;padding:5px 10px!important;min-height:34px!important;width:100%;margin:8px 0;border:1px solid #d9dfe8;background:#fff;border-radius:10px;cursor:pointer}
+html[data-mockup=matched] #overviewCartons>svg{position:static;transform:none;width:25px!important;height:24px!important;float:none}
+html[data-mockup=matched][data-platform=android] #overviewCartons>:is(strong,span){position:static;clip-path:none;opacity:1;grid-row:auto!important;grid-column:auto!important;font-size:11px!important;margin:0}
+html[data-mockup=matched] #overviewCartons strong{margin-left:auto!important}
+html[data-mockup=matched] #overviewCartons small{display:none}
+.mockup-performance{background:linear-gradient(140deg,#fff,#f8f9ff);border:1px solid var(--mock-border);border-radius:12px;padding:9px 10px 6px;margin-top:8px;min-width:0;box-shadow:0 2px 4px #30446606}
+.mockup-chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:5px}
+.mockup-period{display:flex;border:1px solid #c9d0dd;border-radius:7px;overflow:hidden;background:#fff;flex-shrink:0}
+.mockup-period button{min-height:30px;padding:5px 9px;color:#3b4453;background:transparent;border:0;font-size:11px}
+.mockup-period button[aria-pressed=true]{background:#ff8700;color:#fff;font-weight:650}
+.mockup-chart-legend{display:flex;gap:9px;align-items:center;font-size:10px;color:#252c36;white-space:nowrap}
+.mockup-chart-legend span{display:flex;align-items:center;gap:4px}
+.mockup-chart-legend i{display:inline-block;width:13px;height:2px;background:#ff8700;position:relative}
+.mockup-chart-legend span:first-child i:after{content:'';position:absolute;left:4px;top:-2px;width:5px;height:5px;border-radius:50%;background:#ff8700}
+.mockup-chart-legend span:last-child i{height:10px;border-radius:1px;background:linear-gradient(#c9ced7,#dfe3e9)}
+#mockupCombinedChart svg{width:100%;height:auto;max-height:190px;display:block;overflow:visible;font-family:Arial,sans-serif}
+.mockup-chart-grid path{stroke:#d9dfe9;stroke-width:1;fill:none}.mockup-chart-grid text,.mockup-chart-axis text{font-size:10px;fill:#525d6b}
+.mockup-mortality-bar{fill:#cdd2db}.mockup-rate-line{stroke:#ff8300;stroke-width:2.5;fill:none;stroke-linejoin:round}.mockup-rate-point{stroke:#ee7800;stroke-width:2;fill:#fff}
+.mockup-rate-point,.mockup-mortality-bar{cursor:pointer}.mockup-rate-point:focus-visible,.mockup-mortality-bar:focus-visible{outline:2px solid #a74f00;outline-offset:3px}
+#mockupChartReading{display:block;font-size:10px;color:#65717e;line-height:1.5}#mockupChartReading:empty{display:none}.mockup-chart-empty{font-size:12px;color:#637080;min-height:100px;display:grid;place-items:center;text-align:center}
+#mockupDetailedAnalysis{margin:8px 2px;color:#647080;font-size:11px}#mockupDetailedAnalysis>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:5px}#mockupDetailedAnalysis>summary:before{content:'+';font-size:17px}#mockupDetailedAnalysis[open]>summary:before{content:'−'}
+/* Status illustration panels. */
+html[data-mockup=matched][data-platform=android] [data-screen=status]>.panel{margin:0 0 10px;padding:11px 10px 9px;border-radius:12px;border-color:var(--mock-border);background:linear-gradient(135deg,#fff,#f7f9ff)}
+html[data-mockup=matched][data-platform=android] [data-screen=status]>.compact-temperature{border:0;background:none;padding:0;box-shadow:none;margin-bottom:13px}
+html[data-mockup=matched][data-platform=android] [data-screen=status] .panel-head{margin-bottom:7px}
+html[data-mockup=matched][data-platform=android] [data-screen=status] .panel-head h3{font-size:18px;line-height:1.2;letter-spacing:-.3px;font-weight:700;gap:7px}
+html[data-mockup=matched][data-platform=android] [data-screen=status] .panel-head h3 svg{width:24px;height:24px;color:#ff8700}
+html[data-mockup=matched][data-platform=android] .compact-water .panel-head h3 svg{color:#079fff}
+html[data-mockup=matched][data-platform=android] .compact-fans #fanGrid{position:relative;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,71px);height:171px;gap:0 4px;padding:17px 7px 10px;background:none;border:0;border-radius:0;align-items:center}
+.mockup-fan-wall{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+html[data-mockup=matched][data-platform=android] .compact-fans .fan-card{position:relative;z-index:1;border:0;padding:0;background:none;min-height:65px}
+html[data-mockup=matched][data-platform=android] .fan-card .fan{max-width:58px;width:100%;height:auto;color:#4fbf15}
+html[data-mockup=matched][data-platform=android] .fan-card strong{font-size:11px;font-weight:700;color:#0b1117;margin:0}
+.mock-fan-running{display:none}.fan-card[data-flow-state=running] .mock-fan-running{display:inline}.fan-card[data-flow-state=unavailable] .compact-shutters{display:none}.fan-card[data-flow-state=running] .compact-blades{animation-duration:1.3s}
+html[data-mockup=matched] .compact-state-key{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+html[data-mockup=matched][data-platform=android] #cisternGrid{gap:4px;padding:0 0 2px;align-items:end}
+html[data-mockup=matched][data-platform=android] #cisternGrid>:is(.equipment,.cooling-card){min-height:90px;gap:2px;padding:0;background:none;border:0}
+html[data-mockup=matched][data-platform=android] #cisternGrid .tank{width:100%;max-width:55px;height:auto;aspect-ratio:86/116;margin:0;position:static}
+html[data-mockup=matched] .tank>svg{width:100%;height:100%;display:block}.mock-tank-water{display:none}.equipment.full .mock-tank-water{display:inline}
+html[data-mockup=matched][data-platform=android] .tank:before,html[data-mockup=matched][data-platform=android] .tank:after{display:none}
+html[data-mockup=matched][data-platform=android] #cisternGrid :is(.equipment-name,.cooling-copy strong){font-size:11px;color:#0e1118;font-weight:700;line-height:1.2}
+html[data-mockup=matched] #cisternGrid :is(.equipment-state,.cooling-state){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-mockup=matched][data-platform=android] #cisternGrid .cooling-pad{width:100%;height:auto;aspect-ratio:70/116;max-width:45px;margin:0;border:0;border-radius:0;background:none;position:static;filter:none;box-shadow:none}
+html[data-mockup=matched] .cooling-pad:before,html[data-mockup=matched] .cooling-pad:after{display:none}.cooling-pad>svg{width:100%;height:100%;display:block}.mock-pad-unknown{display:none}.cooling-card:not(.on) .mock-pad-face{fill:#9eabb5}.cooling-card:not(.on) .cooling-pad svg{filter:saturate(.15)}.cooling-card[data-state=unavailable] .mock-pad-unknown{display:inline}
+html[data-mockup=matched] #feedChainSummary{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-mockup=matched] .compact-chain-body{grid-template-columns:minmax(0,1fr) 102px;gap:9px;margin-top:9px}
+html[data-mockup=matched] .compact-levels{font-size:11px;margin:0 0 4px;font-weight:700}
+html[data-mockup=matched] .compact-levels b{background:#ecf0f5;border-radius:5px;padding:4px 0}
+html[data-mockup=matched] .compact-chain-matrix .feed-chain-row{margin:5px 0;gap:4px;grid-template-columns:22px minmax(0,1fr)}
+html[data-mockup=matched][data-platform=android] .feed-chain-row h4{background:#e9edf3;border-radius:5px;padding:4px 0;font-size:11px;text-align:center;color:#11171d}
+html[data-mockup=matched][data-platform=android] .feed-chain-tile{min-height:26px;padding:0;border:0;border-radius:5px;background:linear-gradient(#e5e9ef,#d5dae1);cursor:pointer}
+html[data-mockup=matched][data-platform=android] .feed-chain-symbol{display:none}
+html[data-mockup=matched] .feed-chain-tile:after{content:'—';position:static!important;inset:auto!important;font-size:18px;font-weight:700;line-height:1;color:#747e8a;background:none!important}
+html[data-mockup=matched] .feed-chain-tile[data-state=running]{background:linear-gradient(#79dc20,#2dab00);box-shadow:inset 0 1px 1px #ffffff8a}
+html[data-mockup=matched] .feed-chain-tile[data-state=running]:after{content:'✓';color:#fff;font-size:21px;font-weight:500}
+html[data-mockup=matched] .feed-chain-tile[data-state=unavailable]:after{content:'?';color:#7c8791;font-size:17px}
+html[data-mockup=matched][data-platform=android] .compact-silos{padding:0;margin:0;background:none;border:0;box-shadow:none}
+html[data-mockup=matched][data-platform=android] #siloGrid{gap:2px;align-items:end}
+html[data-mockup=matched][data-platform=android] #siloGrid .equipment{padding:0;background:none;border:0}
+html[data-mockup=matched][data-platform=android] #siloGrid .silo{width:100%;max-width:53px;height:auto;aspect-ratio:100/188;margin:0;position:static}
+html[data-mockup=matched] .silo>svg{display:block;width:100%;height:100%}
+html[data-mockup=matched][data-platform=android] #siloGrid .equipment-state{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+html[data-mockup=matched][data-platform=android] #siloGrid .equipment-name{font-size:11px;font-weight:700;color:#10151d}
+/* Feed page: illustrations left, large total right, a single delivery card. */
+#mockupHeaderBack{display:none;align-items:center;gap:8px;min-height:44px;background:none;border:0;padding:0;color:#14171b;font-size:19px;font-weight:700;flex-shrink:0}#mockupHeaderBack svg{width:24px;height:24px}
+html[data-mockup=matched]:has([data-screen=configuration].active[data-compact-feed=true]) #mockupHeaderBack{display:flex}
+html[data-mockup=matched]:has([data-screen=configuration].active[data-compact-feed=true]) .appbar{gap:8px;padding-left:10px;padding-right:6px}
+html[data-mockup=matched]:has([data-screen=configuration].active[data-compact-feed=true]) .identity{margin-left:auto;flex:0 1 150px;max-width:150px;padding-right:7px;order:2}
+html[data-mockup=matched]:has([data-screen=configuration].active[data-compact-feed=true]) .flow-header-actions{flex:0 0 auto;order:3}
+html[data-mockup=matched]:has([data-screen=configuration].active[data-compact-feed=true]) #compactPower,html[data-mockup=matched] #compactFeedBack{display:none!important}
+html[data-mockup=matched][data-platform=android] #feedInventoryPanel{padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none}
+.mockup-stock-card,.mockup-feed-history,html[data-mockup=matched] .compact-delivery{background:linear-gradient(135deg,#fff,#f8f9ff);border:1px solid var(--mock-border);border-radius:12px;box-shadow:0 2px 4px #30446606}
+.mockup-stock-card{padding:13px 11px 10px}
+.mockup-stock-top{display:grid;grid-template-columns:55% minmax(0,1fr);align-items:center}
+html[data-mockup=matched] .compact-stock-visual{display:grid;grid-template-columns:1fr 1fr;gap:2px;max-width:none;margin:0 9px 0 0}
+html[data-mockup=matched] .compact-stock-visual>div{gap:2px;min-width:0}
+html[data-mockup=matched] .compact-stock-visual .mock-silo-art{display:block;width:100%;height:auto;aspect-ratio:100/188;max-height:186px}
+html[data-mockup=matched] .compact-stock-visual b{font-size:12px;line-height:1;padding:3px 10px;border-radius:7px;background:#eef0f5;border:1px solid #d0d6e1;color:#14191f}
+html[data-mockup=matched] .compact-stock-visual strong{font-size:19px;line-height:1.2;font-weight:750;color:#0e1218;letter-spacing:-.4px;margin-top:2px}
+.mockup-stock-total{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #c6cfdd;text-align:center;padding-left:10px;min-width:0}
+html[data-mockup=matched] .mockup-stock-total>span{font-size:13px;color:#4b5666}html[data-mockup=matched] .mockup-stock-total>strong{font-size:clamp(36px,11vw,52px);font-weight:750;color:#06080b;letter-spacing:-1.5px;white-space:nowrap;margin:8px 0 13px}
+.mockup-stock-total>small{font-size:11px;color:#5a6472;line-height:1.5}
+.mockup-stock-total>small:first-of-type{display:none}
+html[data-mockup=matched] .mockup-stock-card>.feed-stock-summary{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:15px 0 0;border:1px solid #d2d9e5;border-radius:10px;background:linear-gradient(#fcfdff,#f1f3fa);padding:8px 0}
+html[data-mockup=matched] .mockup-stock-card>.feed-stock-summary>div{display:grid;grid-column:auto;grid-template-columns:28px minmax(0,1fr);align-items:center;justify-content:center;gap:0 7px;padding:3px 10px;background:none;border:0;border-radius:0;min-width:0}
+.mockup-stock-card>.feed-stock-summary>div+div{border-left:1px solid #b9c4d4!important}
+.mockup-stock-card>.feed-stock-summary svg{grid-column:1;grid-row:1/3;width:28px;height:30px;color:#ff8700}
+html[data-mockup=matched] .mockup-stock-card>.feed-stock-summary strong{grid-column:2;grid-row:1;font-size:21px;line-height:1.15;font-weight:750;color:#080c11;letter-spacing:-.4px;white-space:nowrap;margin:0}
+html[data-mockup=matched] .mockup-stock-card>.feed-stock-summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-mockup=matched] .mockup-stock-card>.feed-stock-summary small{display:none}
+html[data-mockup=matched] .compact-delivery{padding:10px 12px 12px;margin:10px 0}
+html[data-mockup=matched] .compact-delivery-heading{min-height:30px}.compact-delivery-heading h3{font-size:18px;gap:7px}.compact-delivery-heading h3 svg{width:27px;height:27px}
+html[data-mockup=matched] .compact-delivery summary{min-width:33px;min-height:28px;padding:0 8px;background:#f3f5fa;border-radius:9px;font-size:14px;color:#3d4654;border-color:#d5dce8}
+html[data-mockup=matched] .compact-delivery fieldset{gap:9px;margin:10px 0 12px;max-width:81%}
+html[data-mockup=matched] .compact-delivery fieldset label{min-height:34px;gap:13px;font-size:16px;background:#fafbfe;border-color:#ccd4e1;border-radius:10px}
+html[data-mockup=matched] .compact-delivery fieldset label:has(input:checked){background:#ff8700;color:#fff;border-color:#ff8700}
+html[data-mockup=matched] .compact-delivery fieldset input{accent-color:#fff;width:18px;height:18px;appearance:none;border:2px solid #9ba6b4;border-radius:50%;background:#fff}
+html[data-mockup=matched] .compact-delivery fieldset input:checked{border-color:white;background:#ff8700;box-shadow:inset 0 0 0 3px #ff8700,inset 0 0 0 6px #fff}
+html[data-mockup=matched] .compact-delivery-entry{grid-template-columns:minmax(0,1fr) minmax(100px,.8fr);gap:16px}
+html[data-mockup=matched] .compact-delivery-entry input{font-size:22px;min-height:42px;padding:7px 12px;color:#111820}
+html[data-mockup=matched] .compact-delivery-entry button{min-height:42px;border-radius:10px;font-size:18px;font-weight:650;background:#ff8700;color:#fff;box-shadow:none}
+html[data-mockup=matched] .compact-delivery-entry label>span:last-child{padding:8px 12px;font-size:18px}
+.mockup-feed-history{padding:12px;margin:10px 0}.mockup-feed-history h3{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#4f5c6a;margin:0 0 7px}.mockup-feed-history h3 svg{width:24px;height:24px}.mockup-feed-history>div{display:flex;align-items:center;justify-content:space-between;padding:9px 5px;border-top:1px solid #d9e0e9;font-size:14px;color:#283441}.mockup-feed-history strong{font-size:17px;color:#667080}.mockup-feed-history>p{font-size:12px;color:#798393;margin:7px 4px}
+html[data-mockup=matched] .compact-stock-details{font-size:11px;color:#6c7684;border:0;margin:0;padding:0}html[data-mockup=matched] .compact-stock-details>summary{min-height:32px;cursor:pointer}
+html[data-mockup=matched] #feedStockMessage:not(:empty){padding:9px 12px;background:#fff;border:1px solid #d8dee9;border-radius:9px;font-size:12px}
+@media(max-width:360px){html[data-mockup=matched][data-platform=android] .identity{max-width:145px;padding-right:8px}html[data-mockup=matched][data-platform=android] .identity img{width:137px}html[data-mockup=matched][data-platform=android] .flow-header-actions{gap:7px}.mockup-temperature strong{font-size:16px}.mockup-temperature small{font-size:10px}.mockup-chart-legend{font-size:9px;gap:5px}.mockup-period button{padding:5px 7px;font-size:10px}html[data-mockup=matched][data-platform=android] .kpis>:is(.kpi,.compact-feed-kpi){grid-template-columns:28px minmax(0,1fr);gap:0 5px;padding:8px 6px;min-height:65px}html[data-mockup=matched][data-platform=android] .kpis .kpi>strong,html[data-mockup=matched][data-platform=android] #feedOverviewTotal{font-size:20px}html[data-mockup=matched][data-platform=android] .kpis .kpi>.mockup-age-chip,html[data-mockup=matched][data-platform=android] .kpis .kpi>.mockup-date-chip,html[data-mockup=matched][data-platform=android] #feedOverviewDays{font-size:8px;padding:3px 4px;right:4px}html[data-mockup=matched][data-platform=android] .kpis .flow-metric-rate{grid-template-columns:48px 1fr}html[data-mockup=matched][data-platform=android] .kpis .flow-metric-rate .kpi-icon{width:45px;height:45px}.mockup-ring-value{font-size:13px}html[data-mockup=matched] .compact-chain-body{grid-template-columns:minmax(0,1fr) 81px;gap:6px}.mockup-stock-total>strong{font-size:32px}.mockup-stock-total>small{font-size:9px}html[data-mockup=matched] .mockup-stock-card>.feed-stock-summary strong{font-size:18px}html[data-mockup=matched]:has([data-screen=configuration].active[data-compact-feed=true]) .identity{max-width:125px}#mockupHeaderBack{font-size:17px}}
+@media(min-width:650px){html[data-mockup=matched][data-platform=android] .wl-overview-card .flow-building-open{aspect-ratio:1.8}html[data-mockup=matched][data-platform=android] .compact-fans #fanGrid{height:240px;grid-template-rows:repeat(2,100px)}html[data-mockup=matched][data-platform=android] .fan-card .fan{max-width:80px}html[data-mockup=matched][data-platform=android] #cisternGrid .tank{max-width:76px}html[data-mockup=matched][data-platform=android] #cisternGrid .cooling-pad{max-width:62px}.mockup-stock-total>strong{font-size:60px}}

@@ -39,6 +39,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   const record=(date,rate,eggs,mortality,stock)=>({id:date,production_date:date,production_rate:rate,eggs,mortality,stock,sortie:500,chicken_count:1000});
   const rows=[record('2026-11-11',90,900,3,3500),record('2026-11-09',80,800,2,3000),record('2026-11-08',60,600,1,2500)];
   await page.evaluate(rows=>{elMajdNativeEvent('configuration','{"chicken_count":1000}');elMajdNativeEvent('production_history',JSON.stringify(rows));},rows);
+  await page.click('#mockupDetailedAnalysis > summary');
   await send({outputs:{D0:0,D1:1,D2:0,D3:0},inputs:{I2:1,I3:0,I4:1,I5:1,I6:0,I7:1,I8:0}});
   await page.waitForFunction(()=>document.querySelector('#wlOverviewBuilding .wl-silo[data-state="running"]'));
   assert.equal((await page.locator('#overviewFlock').textContent()).replace(/\s/g,''),'1000');
@@ -140,7 +141,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   for(const width of [320,390,768]){
    await page.setViewportSize({width,height:844});
    for(const route of ['overview','status','live3d','production','alarms','configuration','connection']){
-    await page.click(`[data-nav="${route}"]`);
+    await page.click(route==='connection'?'#compactPower':`[data-nav="${route}"]`);
     assert.equal(await page.locator(`[data-screen="${route}"]`).isVisible(),true);
     const fits=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
     if(!fits)console.log(await page.evaluate(()=>Array.from(document.querySelectorAll('body *')).filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().right>innerWidth+1).slice(0,15).map(n=>({tag:n.tagName,id:n.id,class:n.getAttribute('class'),right:n.getBoundingClientRect().right,width:n.getBoundingClientRect().width,parent:n.parentElement.className,html:n.outerHTML.slice(0,200)}))));
@@ -148,7 +149,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
    }
   }
   await page.setViewportSize({width:390,height:844});
-  for(const route of ['production','configuration','connection','alarms']){await page.click(`[data-nav="${route}"]`);await shot(route);}
+  for(const route of ['production','configuration','connection','alarms']){await page.click(route==='connection'?'#compactPower':`[data-nav="${route}"]`);await shot(route);}
   await page.evaluate(()=>I18n.set('en'));
   assert.match(await page.locator('[data-wl-view="free"]').textContent(),/Free 3D view/);
   await page.evaluate(()=>{e.app.classList.add('hidden');e.login.classList.remove('hidden');});

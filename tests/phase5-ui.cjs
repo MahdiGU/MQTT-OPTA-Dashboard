@@ -26,7 +26,7 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     await page.evaluate(()=>elMajdNativeEvent('configuration','{"chicken_count":995}'));
     await page.click('[data-nav="status"]');
     const feedPanel=page.locator('#feedChainPanel'), feedTile=input=>feedPanel.locator(`[data-input="${input}"]`);
-    assert.match(await feedPanel.innerText(),/Chaînes d’aliment/);
+    assert.match(await feedPanel.innerText(),/Alimentation/);
     assert.equal(await feedPanel.locator('.feed-chain-row').count(),4);
     assert.equal(await feedPanel.locator('.feed-chain-tile').count(),16);
     assert.equal(await feedPanel.locator('.feed-chain-symbol').count(),16);
@@ -52,7 +52,7 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     await sendFeed(2081);
     await page.evaluate(()=>elMajdNativeEvent('device_status','offline'));
     assert.equal(await feedPanel.locator('[data-state="unavailable"]').count(),16);
-    await page.click('[data-nav="connection"]');await page.click('#retryPush');await page.click('#testPush');
+    await page.click('#compactPower');await page.click('#retryPush');await page.click('#testPush');
     assert.equal(await page.evaluate(()=>testCalls.some(([a])=>a==='push_sync')&&testCalls.some(([a])=>a==='push_test')),true);
     await page.evaluate(()=>{elMajdNativeEvent('push_status','Registered — notifications enabled');elMajdNativeEvent('open_alarms','');});
     assert.equal(await page.locator('[data-screen="alarms"]').isVisible(),true);await page.click('[data-nav="overview"]');

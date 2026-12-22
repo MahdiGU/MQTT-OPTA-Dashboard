@@ -1,7 +1,19 @@
-# Compact Android interface — 1.23.0
+# Compact Android interface — 1.24.0
 
 Branch: `Android_Compact_Visual`, based on `Field_IO_Feed_Inventory` at `a959b56`.
-Android version 1.23.0, version code 41. No merge.
+Android version 1.24.0, version code 42. No merge.
+
+## Correction to match the approved mockup
+
+Version 1.23.0 retained too much of the previous screen composition. Version 1.24.0 implements the mockup's visible structure: a white/orange header wordmark and gear, smaller temperature pill, wider building composition, two rows of compact metrics with an age/date/cover chip and a labelled percentage ring, and a combined orange production-rate line / grey mortality bar chart. The supply chip provides direct access to Communication. The carton shortcut is retained below the chart.
+
+Status uses shaded metallic fan, IBC, pad and silo illustrations rather than flat rectangles. The pitched ventilation wall retains 2 + 2×2 + 2 positions, OFF shutters, animated running rotors and distinct unknown states. The 4×4 feeding matrix shows green ticks, grey stopped dashes and unknown marks. Individual history interactions remain on the existing native buttons and shared-level feedback remains in accessible descriptions.
+
+The feed page puts two shaded silo illustrations on the left of a large estimated total. Consumption and cover share one horizontal footer. Delivery is a separate card with S1/S2 selection, tonnes and Add, followed by actual recorded consumption history. The header contains the Back action and wordmark. No delivery records are fabricated to imitate the mockup's example history.
+
+The combined chart shows the last seven calendar days ending at the latest saved production record, retaining missing-day gaps. Its weekly mode uses the existing chicken-age calendar, average recorded production rate and total weekly mortality. Mortality remains a **number of birds**, not the illustrative percentage shown in the concept image. Both series have separate axes and accessible values. The original expanded daily/weekly charts, egg-count mode and data table remain under “Analyse détaillée”. No storage or production calculation was changed.
+
+The approved header wordmark is a local SVG; the owner's previous login/launcher branding remains available. `android-mockup-art.js`, `android-mockup.js` and `android-mockup.css` are Android-only assets inside the existing exclusion block. All illustration states use the existing validated snapshot and stock values. No additional cloud requests or timers were added.
 
 ## Approved presentation
 
@@ -12,7 +24,7 @@ Implements the owner-approved three-screen mockup with the existing orange, whit
 - **Status:** fan wall laid out as two horizontal fans, a central 2×2 group, and two horizontal fans. Running blades animate, OFF shutters close, unavailable fans show a question mark. Four IBC cisterns and two individually monitored blue pads share the Water card. Four rows × four feeding levels use animated chain symbols and open the existing 3D detail/history on tap or keyboard. Shared-level feedback remains explicitly identified.
 - **Feed:** tap the feed metric for a focused subpage. Two silo illustrations show proportional estimated contents, with total stock, consumption and cover. One delivery form selects S1/S2 and accepts tonnes. The ⋯ menu contains clearly silo-labelled empty-reference actions; stock explanations and the original detailed controls remain under a disclosure. Daily consumption history is retained. This does not add a delivery-history endpoint or invent delivery records.
 
-The logo, architectural/free 3D models, production forms, role permissions, carton management, password workflows, CSV export, notifications and background cloud services are retained. Temperature remains labelled as fan-based estimation, including lower/upper bounds; this redesign does not create a temperature measurement. Unknown/offline feedback is not shown as confirmed OFF or empty.
+The architectural/free 3D interactions, production forms, role permissions, carton management, password workflows, CSV export, notifications and background cloud services are retained. Temperature remains labelled as fan-based estimation, including lower/upper bounds; this redesign does not create a temperature measurement. Unknown/offline feedback is not shown as confirmed OFF or empty.
 
 ## Implementation and data flow
 
@@ -26,4 +38,4 @@ No firmware, Supabase migration, cloud deployment or hosted-web deployment is re
 
 The UI regression suite covers localization/account flows, production/carton permissions and corrections, native history/paging, source validity and expiry, interactive 3D, and daily/weekly charts. `tests/android-compact.cjs` additionally checks the focused feed page, 2.5-tonne S2 delivery through the original handler, double-submit protection, idempotent retry, invalid quantities, viewer/offline denial, logout clearing, chain keyboard selection and navigation/overflow at 320, 390, 768 and 1100 pixels. Build CI also compiles the existing firmware, builds the debug APK, checks release compilation and verifies the APK signature.
 
-Install the named `ElMajd-Automation-1.23.0.apk` over the existing pilot app. Confirm live readings with your OPTA, history on a fan/pad/cistern, the feed subpage on both phones, and daily/weekly charts with actual farm records. Automated tests use a mocked native bridge; they do not send physical commands, create production or stock entries in the live farm, or replace device acceptance.
+Install the named `ElMajd-Automation-1.24.0.apk` over the existing pilot app. Confirm live readings with your OPTA, history on a fan/pad/cistern, the feed subpage on both phones, and daily/weekly charts with actual farm records. Automated tests use a mocked native bridge; they do not send physical commands, create production or stock entries in the live farm, or replace device acceptance. Version 1.24.0 tests additionally enforce the two-row metric layout, combined chart and all three Status panels above navigation at 390×844, the side-by-side feed composition, horizontal consumption/cover footer, combined-chart weekly totals and keyboard values. A three-screen preview is captured from the executed interface using example data.
