@@ -1,7 +1,15 @@
-# Compact Android interface — 1.24.0
+# Compact Android interface — 1.24.1
 
 Branch: `Android_Compact_Visual`, based on `Field_IO_Feed_Inventory` at `a959b56`.
-Android version 1.24.0, version code 42. No merge.
+Android version 1.24.1, version code 43. No merge.
+
+## Phone status-bar correction — 1.24.1
+
+The native Activity previously placed the WebView directly in the window, without consuming system-bar or cutout insets. Target SDK 35 makes this overlap visible on Android 15's enforced edge-to-edge layout: the logo, supply chip and settings could occupy the phone's status-bar area. The previous browser-only screenshots did not include native system bars.
+
+`SystemBarLayout` now wraps the complete WebView in a native FrameLayout. Insets reserve the greatest obstruction on each edge (status/caption/navigation bars, camera cutouts and the keyboard), with API 26–29 compatibility. Padding is replaced on every inset update, including rotation and keyboard dismissal; it never accumulates. The wrapper consumes those insets so WebView/CSS cannot apply the same safe area twice. System bars remain visible with dark icons on a light background. The approved HTML/CSS layout is unchanged.
+
+Seven Robolectric native layout tests check API 35 status/navigation bars, taller cutouts without double padding, landscape side cutouts, keyboard open/close, zero-inset devices, Android 10 cutouts and Android 8 system bars. They use a plain Activity/View and never start the farm's foreground service or connect to cloud/MQTT. CI runs these tests before packaging and retains their report. Physical phone confirmation remains necessary after installation.
 
 ## Correction to match the approved mockup
 
@@ -38,4 +46,4 @@ No firmware, Supabase migration, cloud deployment or hosted-web deployment is re
 
 The UI regression suite covers localization/account flows, production/carton permissions and corrections, native history/paging, source validity and expiry, interactive 3D, and daily/weekly charts. `tests/android-compact.cjs` additionally checks the focused feed page, 2.5-tonne S2 delivery through the original handler, double-submit protection, idempotent retry, invalid quantities, viewer/offline denial, logout clearing, chain keyboard selection and navigation/overflow at 320, 390, 768 and 1100 pixels. Build CI also compiles the existing firmware, builds the debug APK, checks release compilation and verifies the APK signature.
 
-Install the named `ElMajd-Automation-1.24.0.apk` over the existing pilot app. Confirm live readings with your OPTA, history on a fan/pad/cistern, the feed subpage on both phones, and daily/weekly charts with actual farm records. Automated tests use a mocked native bridge; they do not send physical commands, create production or stock entries in the live farm, or replace device acceptance. Version 1.24.0 tests additionally enforce the two-row metric layout, combined chart and all three Status panels above navigation at 390×844, the side-by-side feed composition, horizontal consumption/cover footer, combined-chart weekly totals and keyboard values. A three-screen preview is captured from the executed interface using example data.
+Install the named `ElMajd-Automation-1.24.1.apk` over the existing pilot app. Check that the header stays below the phone's status bar on Overview, Status and Feed, including landscape rotation, and that the bottom tabs/inputs stay clear of system navigation/the keyboard. Confirm live readings with your OPTA, history on a fan/pad/cistern, the feed subpage on both phones, and daily/weekly charts with actual farm records. Automated tests use a mocked native bridge; they do not send physical commands, create production or stock entries in the live farm, or replace device acceptance. Version 1.24.0 tests additionally enforce the two-row metric layout, combined chart and all three Status panels above navigation at 390×844, the side-by-side feed composition, horizontal consumption/cover footer, combined-chart weekly totals and keyboard values. A three-screen preview is captured from the executed interface using example data.

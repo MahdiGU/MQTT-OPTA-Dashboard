@@ -93,7 +93,7 @@ public final class MainActivity extends Activity {
         });
         dashboard.setWebChromeClient(new WebChromeClient());
         dashboard.addJavascriptInterface(new NativeBridge(), "ElMajdNative");
-        setContentView(dashboard);
+        SystemBarLayout.attach(this, dashboard, getColor(R.color.dashboard_background));
 
         if (savedInstanceState == null) {
             dashboard.loadUrl("file:///android_asset/index.html");

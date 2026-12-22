@@ -6,7 +6,7 @@ Current system specification: [v0.6 PDF](docs/specification/ElMAJD_Automation_Sy
 
 ## Branch guide
 
-`Android_Compact_Visual` builds **Android 1.24.0 (42)**, correcting the 1.23.0 composition to match the approved mockup: white/orange wordmark, compact metric/date/age cards, percentage ring, combined production/mortality chart, shaded fan/water/feed illustrations and a split silo/stock feed page. Existing cloud workflows, histories and expanded daily/weekly charts remain available. See the [design, validation and acceptance notes](docs/phase-5/14-compact-android-design.md). Firmware and hosted web are unchanged. No merge performed.
+`Android_Compact_Visual` builds **Android 1.24.1 (43)** with the approved mockup composition and a native safe-area fix that keeps the header below phone status bars/camera cutouts and the bottom tabs above system navigation. It retains the white/orange wordmark, compact metrics, combined production/mortality chart, shaded equipment and split silo/stock feed page. Existing cloud workflows, histories and expanded daily/weekly charts remain available. See the [design, validation and acceptance notes](docs/phase-5/14-compact-android-design.md). Firmware and hosted web are unchanged. No merge performed.
 
 `Field_IO_Feed_Inventory` builds **Android 1.22.0 (40)** and **Opta 4.5.0-four-cisterns**: four cisterns (C1–C3/I10, C4/I11), revised V5/I1 and V6/I4 feedback, cloud feed deliveries and daily consumption at 120 g per hen, proportional silo contents, and phone-only STEG/generator change notifications. See the [wiring, accounting rules, LED proposal and acceptance notes](docs/phase-5/13-feed-inventory-power-only-four-cisterns.md). No merge performed.
 

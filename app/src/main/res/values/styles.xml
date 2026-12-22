@@ -7,5 +7,6 @@
         <item name="android:navigationBarColor">@color/dashboard_background</item>
         <item name="android:statusBarColor">@color/dashboard_background</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>
