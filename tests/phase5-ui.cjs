@@ -80,7 +80,7 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     assert.equal(await page.evaluate(()=>testCalls.some(([a,p])=>a==='receipt_edit'&&p.id==='receipt1'&&p.quantity===120)),true);
     await page.evaluate(()=>elMajdNativeEvent('phase5_saved','receipt_edit'));
     await page.click('[data-nav="production"]');assert.equal(await page.locator('[data-delete]').isVisible(),false);
-    await page.click('[data-web-edit="1"]');await page.fill('#eggStock','1100');await page.click('#saveProduction');
+    await page.click('[data-web-edit="1"]');await page.fill('#eggStock','1100');await page.waitForFunction(()=>document.getElementById('webProductionValidation').dataset.state==='valid');await page.click('#noirHeaderTitle');assert.equal(await page.locator('#webProductionValidation').getAttribute('data-state'),'valid','blurring an unchanged checked field preserves its preview');await page.click('#saveProduction');
     assert.equal(await page.evaluate(()=>testCalls.some(([a,p])=>a==='edit'&&p.id===1&&p.stock===1100)),true);
     await page.evaluate(()=>elMajdNativeEvent('phase5_saved','edit'));
     await page.click('[data-nav="configuration"]');await page.click('[data-noir-setting="cartons"]');await page.fill('#receiptQuantity','100');await page.click('#receiptSave');

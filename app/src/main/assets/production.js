@@ -122,7 +122,8 @@
   }
   function reset(){lastRequest=null;lastResult=null;renderCalculation();}
   $('webResetEntry').onclick=()=>{if(saving)return;$('cancelProductionEdit').click();reset();};
-  for(const input of [e.date,e.stock,e.sortie,e.mortality])for(const type of ['input','change'])input.addEventListener(type,reset);
+  // A blur/change event after an unchanged, checked value must retain its server result.
+  for(const input of [e.date,e.stock,e.sortie,e.mortality])for(const type of ['input','change'])input.addEventListener(type,()=>{if(!sameInput(lastRequest))reset();});
   form.addEventListener('submit',()=>{if(!e.prodBtn.disabled||!state.cloud||!['owner','manager'].includes(role))return;/* Original handler has already disabled it for a valid save. */if(lastResult?.valid&&sameInput(lastRequest)){saving=true;renderCalculation();renderHistory();}});
   // Android Java bridge methods are read-only. Observe requests without replacing them.
   window.addEventListener('elmajd-production-preview-request',event=>{lastRequest={...event.detail};lastResult=null;renderCalculation();});
