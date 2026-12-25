@@ -1,0 +1,73 @@
+/* Live connection, a single S1-first receipt and a quieter Android model workspace. */
+html[data-live-workspace=clean][data-platform=android] .identity{max-width:158px;padding-right:8px}
+html[data-live-workspace=clean][data-platform=android] .identity img{width:147px}
+html[data-live-workspace=clean][data-platform=android] .flow-header-actions{gap:7px}
+html[data-live-workspace=clean] .compact-power{font-size:12px;max-width:84px;padding:5px 7px;gap:4px}
+html[data-live-workspace=clean][data-platform=android] .flow-header-button{width:31px;padding:4px}
+.header-live-link{position:relative;width:34px;min-width:34px;min-height:40px;padding:5px;background:transparent;border:0;border-radius:8px;color:#697786;display:grid;place-items:center;cursor:pointer}
+.header-live-link svg{width:24px;height:24px}.header-live-link i{position:absolute;right:2px;bottom:7px;width:7px;height:7px;background:currentColor;border:2px solid #f9fafc;border-radius:50%;box-sizing:content-box}
+.header-live-link[data-status=online]{color:#168047}.header-live-link[data-status=waiting]{color:#b57600}.header-live-link[data-status=offline]{color:#a84850}
+.live-link-slash{display:none}.header-live-link[data-status=offline] .live-link-slash{display:block}
+.header-live-link[data-status=waiting] i{animation:live-link-pulse 1.7s ease-in-out infinite}
+#combinedDeliveryRule,#combinedDeliveryPreview{font-size:11px;line-height:1.5;color:#65717f;margin:8px 0}
+#combinedDeliveryPreview:empty{display:none}html[data-live-workspace=clean] .compact-delivery-entry{margin-top:12px}
+.mockup-feed-history small{display:block;font-size:10px;font-weight:400;color:#768291;margin-top:3px}
+html[data-live-workspace=clean] .mockup-feed-history strong{color:#19814b}
+html[data-live-workspace=clean] [data-screen=live3d] .live3d-heading{padding:0;margin:0 0 9px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+html[data-live-workspace=clean] [data-screen=live3d] .live3d-heading h2{font-family:Arial,Helvetica,sans-serif;font-size:22px;letter-spacing:-.6px;font-weight:700;margin:0;color:#15202b}
+.live3d-link-badge{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:650;padding:5px 8px;border-radius:20px;background:#eff2f7;color:#6b7786;border:1px solid #dfe5ed}
+.live3d-link-badge:before{content:'';width:6px;height:6px;display:block;border-radius:50%;background:currentColor}.live3d-link-badge[data-status=online]{color:#247a54;background:#edf8f1;border-color:#d5e9dc}.live3d-link-badge[data-status=waiting]{color:#a06f19;background:#fff8e9;border-color:#f0e3bd}
+html[data-live-workspace=clean][data-platform=android] .web-live-workspace .live3d-summary{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+html[data-live-workspace=clean][data-platform=android] .web-live-workspace .live3d-summary>div,html[data-live-workspace=clean] .wl-temperature{padding:8px 7px;min-width:0;border-radius:11px;border-color:#d7deea;background:#fff;box-shadow:none;position:relative}
+html[data-live-workspace=clean] .live3d-summary>div>svg{width:14px;height:14px;margin:0 3px 0 0;color:#db7d16;vertical-align:middle}
+html[data-live-workspace=clean] .web-live-workspace .live3d-summary span{display:inline;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:0;color:#64717e}
+html[data-live-workspace=clean] .web-live-workspace .live3d-summary strong{display:block;font-size:15px;font-family:Arial,Helvetica,sans-serif;font-weight:700;color:#202f3a;margin:5px 0 0;line-height:1.1;white-space:nowrap}
+html[data-live-workspace=clean] .live3d-summary small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-live-workspace=clean] .wl-workspace{display:flex;flex-direction:column;gap:10px}
+html[data-live-workspace=clean] .wl-workspace>*{width:100%;min-width:0;box-sizing:border-box}
+html[data-live-workspace=clean] .wl-scene{padding:8px;border-radius:14px;background:linear-gradient(145deg,#fff,#f0f4fa);border-color:#d5ddea;overflow:hidden}
+html[data-live-workspace=clean] .wl-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 36px 36px;gap:4px;background:#edf1f6;padding:3px;border:1px solid #e1e6ee;border-radius:10px;align-items:center}
+html[data-live-workspace=clean][data-platform=android] .wl-toolbar button{min-width:0;min-height:36px;padding:7px 5px;display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;border-radius:7px;border-color:transparent;background:transparent;color:#687585;box-shadow:none}
+html[data-live-workspace=clean] .wl-toolbar button[aria-pressed=true]{background:#fff!important;border-color:#f0dbc1!important;color:#ac600f!important;box-shadow:0 1px 4px #1727350c!important}
+.wl-toolbar button>svg{width:18px;height:18px}
+html[data-live-workspace=clean] .wl-building{aspect-ratio:1.2;margin:6px -3px 0}
+html[data-live-workspace=clean] .wl-scene-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-live-workspace=clean] .wl-scene .live3d-model{margin:6px 0 0}
+html[data-live-workspace=clean] .wl-scene .live3d-model .live3d-viewport{height:350px;border-radius:10px}
+html[data-live-workspace=clean] .live3d-viewbar{display:flex;gap:5px;overflow-x:auto;flex-wrap:nowrap;padding:0 0 6px;overscroll-behavior-x:contain}
+html[data-live-workspace=clean] .live3d-viewbar button{min-width:max-content;min-height:34px;padding:5px 9px;font-size:11px;border-radius:8px}
+html[data-live-workspace=clean] .live3d-gesture{font-size:10px;margin:5px 0;color:#75808d}
+html[data-live-workspace=clean] .live3d-model-label{font-size:11px;opacity:.6}
+html[data-live-workspace=clean] .live3d-legend{font-size:9px;gap:6px;flex-wrap:wrap;margin-top:5px}
+html[data-live-workspace=clean][data-platform=android] .wl-workspace .live3d-detail{position:static;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:12px;border-radius:14px;border-color:#d5ddea;scroll-margin-top:84px;scroll-margin-bottom:84px}
+html[data-live-workspace=clean] .live3d-detail>.eyebrow{display:none}
+html[data-live-workspace=clean] .wl-workspace .live3d-detail h3{grid-column:1;grid-row:1;font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-.4px;margin:0 0 12px}
+html[data-live-workspace=clean][data-platform=android] .wl-workspace .live3d-detail #live3dSelectedState{grid-column:2;grid-row:1;align-self:start;font-size:10px;padding:5px 7px;margin:0;border-radius:7px;font-weight:600;max-width:130px}
+html[data-live-workspace=clean] .wl-history{grid-column:1/-1;border-top:1px solid #e6ebf2;padding-top:9px;margin:0}
+html[data-live-workspace=clean] .wl-history h4{font-family:Arial,Helvetica,sans-serif;font-size:13px;margin:0;color:#263441}
+html[data-live-workspace=clean] .wl-workspace .wl-history .wl-history-caption{font-size:10px;margin:3px 0 7px}
+html[data-live-workspace=clean] #wlChart text{font-family:Arial,Helvetica,sans-serif;font-size:12px}
+html[data-live-workspace=clean] #wlChartStatus,html[data-live-workspace=clean] #wlChartReading{font-size:10px!important;margin:5px 0;min-height:0}
+html[data-live-workspace=clean] .live3d-detail-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+html[data-live-workspace=clean] .live3d-detail-actions button{font-size:11px;min-height:34px;padding:7px 9px;border-radius:8px}
+html[data-live-workspace=clean] #live3dTechnical{grid-column:1/-1;border-top:1px solid #e8edf3;margin-top:10px;padding-top:6px;font-size:11px;color:#6b7786}
+#live3dTechnical>summary{cursor:pointer;min-height:30px;display:flex;align-items:center;gap:6px}#live3dTechnical>summary:before{content:'+';font-size:16px}#live3dTechnical[open]>summary:before{content:'−'}
+html[data-live-workspace=clean] .wl-workspace .live3d-detail #live3dTechnical p,html[data-live-workspace=clean] .wl-readings{font-size:11px;line-height:1.6;margin:7px 0;color:#6c7885}
+html[data-live-workspace=clean] .wl-readings>div{gap:6px;margin:6px 0}
+html[data-live-workspace=clean] .wl-workspace .live3d-detail .live3d-data{font-size:10px;line-height:1.6;margin:5px 0}
+html[data-live-workspace=clean] .wl-legend{padding:8px 0 0;margin:5px 0;border:0;gap:7px;font-size:10px}
+#live3dChains,.wl-equipment-lists{border:1px solid #d8e0eb;border-radius:12px;background:#fff;padding:0 11px}
+#live3dChains>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;font-size:12px;color:#344351;cursor:pointer}
+#live3dChains>summary span:before{content:'+';margin-right:7px;color:#74818f;font-size:16px}#live3dChains[open]>summary span:before{content:'−'}
+#live3dChainBadge{font-size:10px;color:#3c8d60;background:#edf6f1;padding:4px 7px;border-radius:6px}
+html[data-live-workspace=clean] .wl-matrix{border:0;background:transparent;padding:0 0 10px;margin:0}
+html[data-live-workspace=clean] .wl-matrix h3{display:none}
+html[data-live-workspace=clean] .wl-matrix-grid{grid-template-columns:58px repeat(4,minmax(0,1fr));gap:4px}
+html[data-live-workspace=clean] .wl-matrix-grid :is(strong,.wl-level){font-size:9px;line-height:1.4}
+html[data-live-workspace=clean] .wl-matrix-grid button{font-size:9px;min-height:34px;padding:5px 2px;gap:3px}
+html[data-live-workspace=clean] .wl-matrix-grid .wl-level{font-size:0}.wl-matrix-grid .wl-level:nth-child(2):before{content:'E1';font-size:10px}.wl-matrix-grid .wl-level:nth-child(3):before{content:'E2';font-size:10px}.wl-matrix-grid .wl-level:nth-child(4):before{content:'E3';font-size:10px}.wl-matrix-grid .wl-level:nth-child(5):before{content:'E4';font-size:10px}
+html[data-live-workspace=clean] .wl-equipment-lists{margin-top:10px;padding:0 11px}
+html[data-live-workspace=clean] .wl-equipment-lists>summary{min-height:42px;display:flex;align-items:center;font-size:12px;color:#677483;cursor:pointer}
+@keyframes live-link-pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.header-live-link[data-status=waiting] i{animation:none}}
+@media(max-width:360px){html[data-live-workspace=clean][data-platform=android] .identity{max-width:125px;padding-right:5px}html[data-live-workspace=clean][data-platform=android] .identity img{width:117px}html[data-live-workspace=clean][data-platform=android] .flow-header-actions{gap:3px}.header-live-link{width:31px;min-width:31px}html[data-live-workspace=clean] .compact-power{font-size:11px;padding:5px;max-width:68px;gap:3px}html[data-live-workspace=clean] .compact-power svg{width:17px;height:17px}html[data-live-workspace=clean] .wl-toolbar{grid-template-columns:repeat(3,minmax(0,1fr)) 32px 32px;gap:2px}html[data-live-workspace=clean] .web-live-workspace .live3d-summary strong{font-size:13px}html[data-live-workspace=clean] .live3d-summary>div>svg{display:none}html[data-live-workspace=clean] .wl-workspace #live3dSelectedState{max-width:100px;font-size:9px}}

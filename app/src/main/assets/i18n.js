@@ -154,7 +154,7 @@
     document.querySelector('[data-screen="configuration"]').insertAdjacentHTML('afterbegin',`<section class="panel">${selector}</section>`);
     document.querySelectorAll('[data-language]').forEach(s=>s.onchange=()=>set(s.value));
     new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')render(record.target);else record.addedNodes.forEach(n=>render(n));}}).observe(document.body,{subtree:true,childList:true,characterData:true});
-    document.addEventListener('invalid',event=>{const input=event.target;if(language!=='fr'||!input.setCustomValidity)return;
+    document.addEventListener('invalid',event=>{const input=event.target;if(language!=='fr'||!input.setCustomValidity||input.validity.customError)return;
       input.setCustomValidity(input.validity.valueMissing?'Veuillez renseigner ce champ.':input.validity.typeMismatch?'Veuillez saisir une adresse e-mail valide.':input.validity.rangeUnderflow?'La valeur est inférieure au minimum autorisé.':'Veuillez saisir une valeur valide.');},true);
     document.addEventListener('input',event=>event.target.setCustomValidity?.(''));
     set(language);

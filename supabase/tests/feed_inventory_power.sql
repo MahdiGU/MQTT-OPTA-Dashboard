@@ -12,9 +12,9 @@ begin
  insert into public.farm_members(farm_id,user_id,role) values(f,u,'owner');
  insert into public.alarm_settings(house_id,farm_id) values(h,f);
  insert into public.flock_settings(farm_id,chicken_count,updated_by) values(f,1000,u);
- insert into public.feed_stock_state(house_id,farm_id,silo1_kg,silo2_kg,accounted_through) values(h,f,12500,12500,(now() at time zone 'Etc/GMT-1')::date-3);
+ insert into public.feed_stock_state(house_id,farm_id,silo1_kg,silo2_kg,accounted_through) values(h,f,15000,15000,(now() at time zone 'Etc/GMT-1')::date-3);
  perform private.apply_feed_daily(h);
- if (select silo1_kg+silo2_kg from public.feed_stock_state where house_id=h)<>24760 then raise exception 'Daily 120 g calculation failed';end if;
+ if (select silo1_kg+silo2_kg from public.feed_stock_state where house_id=h)<>29760 then raise exception 'Daily 120 g calculation failed';end if;
  perform private.apply_feed_daily(h);
  if (select count(*) from public.feed_daily_usage where house_id=h)<>2 then raise exception 'Daily charging was not idempotent';end if;
  perform set_config('request.jwt.claim.sub',u::text,true);
@@ -22,10 +22,10 @@ begin
  if (select count(*) from public.feed_stock_events where house_id=h)<>1 then raise exception 'Refill retry duplicated an event';end if;
  result:=public.read_feed_inventory(h);if (result->>'daily_demand_kg')::numeric<>120 then raise exception 'Feed API demand failed';end if;
  perform public.record_feed_delivery(h,2,100,delivery_key);perform public.record_feed_delivery(h,2,100,delivery_key);
- if (select silo2_kg from public.feed_stock_state where house_id=h)<>12480 then raise exception 'Delivery was not added exactly once';end if;
- begin perform public.record_feed_delivery(h,2,100,gen_random_uuid());raise exception 'Over-capacity delivery was accepted';exception when raise_exception then if sqlerrm<>'Delivery exceeds the 12.5-tonne silo capacity' then raise;end if;end;
+ if (select silo2_kg from public.feed_stock_state where house_id=h)<>14980 then raise exception 'Delivery was not added exactly once';end if;
+ begin perform public.record_feed_delivery(h,2,100,gen_random_uuid());raise exception 'Over-capacity delivery was accepted';exception when raise_exception then if sqlerrm<>'Delivery exceeds the 15-tonne silo capacity' then raise;end if;end;
  perform public.configure_monitoring(h,21,true,true);
- if (select silo2_kg from public.feed_stock_state where house_id=h)<>12480 then raise exception 'Saving settings reset silo stock';end if;
+ if (select silo2_kg from public.feed_stock_state where house_id=h)<>14980 then raise exception 'Saving settings reset silo stock';end if;
  perform private.observe_power_source(f,h,'test',1,stamp,false);
  perform private.observe_power_source(f,h,'test',1,stamp+interval '5 seconds',false);
  if exists(select 1 from public.alarm_events where farm_id=f) then raise exception 'Startup must not notify';end if;

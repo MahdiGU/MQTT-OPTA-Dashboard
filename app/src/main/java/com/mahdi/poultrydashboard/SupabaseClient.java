@@ -368,6 +368,11 @@ final class SupabaseClient {
                 rpc="delete_carton_receipt";
                 body.put("receipt_id",input.getString("id"));
                 break;
+            case "feed_delivery_combined":
+                rpc="record_combined_feed_delivery";
+                body=new JSONObject().put("target_house",input.getString("house_id"))
+                    .put("delivered_kg",input.getDouble("delivered_kg")).put("request_key",input.getString("request_id"));
+                break;
             case "feed_delivery":
                 rpc="record_feed_delivery";
                 body=new JSONObject().put("target_house",input.getString("house_id")).put("silo_number",input.getInt("silo"))

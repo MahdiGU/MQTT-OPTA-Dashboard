@@ -151,7 +151,7 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.setViewportSize({width:390,height:844});
   for(const route of ['production','configuration','connection','alarms']){await page.click(route==='connection'?'#compactPower':`[data-nav="${route}"]`);await shot(route);}
   await page.evaluate(()=>I18n.set('en'));
-  assert.match(await page.locator('[data-wl-view="free"]').textContent(),/Free 3D view/);
+  assert.equal(await page.locator('[data-wl-view="free"]').textContent(),'Free');
   await page.evaluate(()=>{e.app.classList.add('hidden');e.login.classList.remove('hidden');});
   await page.waitForFunction(()=>state.rows.length===0);
   assert.equal(await page.locator('#flowPerformance .flow-chart-point').count(),0,'sign-out clears previous-account production charts');

@@ -40,12 +40,12 @@
   document.addEventListener('click',event=>{if(event.target.closest('[data-nav]')){delete configuration.dataset.compactFeed;navigationLabels();}},true);
   const stockVisual=document.createElement('div');stockVisual.className='compact-stock-visual';stockVisual.innerHTML=[1,2].map(n=>`<div>${siloVisual(n)}<b>S${n}</b><strong id="compactSiloKg${n}">— t</strong></div>`).join('');feedPanel.querySelector('header').after(stockVisual);
   // One delivery form forwards to the existing idempotent, role-checked write handler.
-  const delivery=document.createElement('form');delivery.id='compactDelivery';delivery.className='compact-delivery';delivery.innerHTML=`<div class="compact-delivery-heading"><h3>${icons.feed}<span>${t('Delivery')}</span></h3><details><summary aria-label="${t('More stock actions')}">•••</summary><div id="compactStockActions"></div></details></div><fieldset><legend class="compact-sr">Silo</legend>${[1,2].map(n=>`<label><input type="radio" name="compactSilo" value="${n}" ${n===1?'checked':''}><span>S${n}</span></label>`).join('')}</fieldset><div class="compact-delivery-entry"><label><span class="compact-sr">${t('Delivery')} (t)</span><input id="compactTonnes" type="number" min="0.001" max="12.5" step="0.001" required inputmode="decimal" placeholder="2,5"><span>t</span></label><button id="compactFeedAdd" type="submit" class="primary">${t('Add')}</button></div>`;
+  const delivery=document.createElement('form');delivery.id='compactDelivery';delivery.className='compact-delivery';delivery.innerHTML=`<div class="compact-delivery-heading"><h3>${icons.feed}<span>${t('Delivery')}</span></h3><details><summary aria-label="${t('More stock actions')}">•••</summary><div id="compactStockActions"></div></details></div><p id="combinedDeliveryRule">S1 d’abord, puis S2 · 15 t par silo</p><div class="compact-delivery-entry"><label><span class="compact-sr">${t('Delivery')} (t)</span><input id="compactTonnes" type="number" min="0.001" max="30" step="0.001" required inputmode="decimal" placeholder="Ex. 10"><span>t</span></label><button id="compactFeedAdd" type="submit" class="primary">${t('Add')}</button></div><p id="combinedDeliveryPreview" role="status"></p>`;
   feedPanel.querySelector('.feed-silo-pair').after(delivery);
   [1,2].forEach(n=>{const empty=feedPanel.querySelector(`[data-feed-silo="${n}"]`);$('compactStockActions').append(empty);});
-  delivery.addEventListener('submit',event=>{event.preventDefault();const n=delivery.elements.compactSilo.value,original=feedPanel.querySelector(`[data-feed-delivery="${n}"]`);if(original.disabled||!delivery.reportValidity())return;$('feedDelivery'+n).value=$('compactTonnes').value;original.click();});
+  delivery.addEventListener('submit',event=>{event.preventDefault();const original=feedPanel.querySelector('[data-feed-combined]');if(original.disabled||!delivery.reportValidity())return;$('feedCombinedDelivery').value=$('compactTonnes').value;original.click();});
   const advanced=document.createElement('details');advanced.className='compact-stock-details';advanced.innerHTML='<summary>'+t('Stock details')+'</summary>';feedPanel.append(advanced);advanced.append(feedPanel.querySelector('.feed-silo-pair'),$('feedStockNote'));
-  const sourceButton=feedPanel.querySelector('[data-feed-delivery="1"]');
+  const sourceButton=feedPanel.querySelector('[data-feed-combined]');
   function deliveryAccess(){const disabled=sourceButton.disabled;delivery.querySelectorAll('input,button').forEach(el=>el.disabled=disabled);}
   new MutationObserver(deliveryAccess).observe(sourceButton,{attributes:true,attributeFilter:['disabled']});deliveryAccess();
   function labels(){
@@ -78,7 +78,7 @@
    const estimated=snapshot.telemetry?.temperature_source==='fan_estimate';temp.dataset.estimated=String(estimated);temp.title=$('temperatureStatus').textContent;
    deliveryAccess();
   }
-  const previous=window.elMajdNativeEvent;window.elMajdNativeEvent=(type,data)=>{previous(type,data);if(type==='phase5_saved'&&data==='feed_delivery')$('compactTonnes').value='';if(type==='phase5_data'||type==='cloud_connection'||type==='phase5_saved'||type==='phase5_error')render();};
+  const previous=window.elMajdNativeEvent;window.elMajdNativeEvent=(type,data)=>{previous(type,data);if(type==='phase5_saved'&&['feed_delivery','feed_delivery_combined'].includes(data))$('compactTonnes').value='';if(type==='phase5_data'||type==='cloud_connection'||type==='phase5_saved'||type==='phase5_error')render();};
   window.addEventListener('elmajd-live3d',render);window.addEventListener('elmajd-flow-records',render);window.addEventListener('elmajd-language',()=>{labels();powerState();render();});
   new MutationObserver(()=>{if(e.app.classList.contains('hidden')){$('compactTonnes').value='';delivery.reset();delete configuration.dataset.compactFeed;render();}}).observe(e.app,{attributes:true,attributeFilter:['class']});
   labels();render();

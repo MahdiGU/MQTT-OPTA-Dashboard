@@ -24,6 +24,7 @@ on:
       - Field_IO_Temperature_Estimate
       - Field_IO_Feed_Inventory
       - Android_Compact_Visual
+      - Android_Feed_15T_Live3D
   workflow_dispatch:
 
 permissions:
@@ -109,13 +110,13 @@ jobs:
           "$signer" verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
 
       - name: Create named install package
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ElMajd-Automation-1.24.1.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ElMajd-Automation-1.25.0.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ElMajd-Automation-debug-apk
           path: |
-            app/build/outputs/apk/debug/ElMajd-Automation-1.24.1.apk
+            app/build/outputs/apk/debug/ElMajd-Automation-1.25.0.apk
           if-no-files-found: error
           retention-days: 30
