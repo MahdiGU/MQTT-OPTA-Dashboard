@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Insets;
 import android.graphics.Rect;
 import android.view.DisplayCutout;
@@ -97,6 +99,21 @@ public class SystemBarLayoutTest {
         assertEquals(2400, content.getHeight());
     }
 
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void darkStatusInsetKeepsLightNavigationAndSafeContent() {
+        root.dispatchApplyWindowInsets(new WindowInsets.Builder()
+                .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, 28, 0, 0))
+                .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, 36)).build());
+        layout(360, 800);
+        Bitmap bitmap = Bitmap.createBitmap(360, 800, Bitmap.Config.ARGB_8888);
+        root.draw(new Canvas(bitmap));
+        assertEquals(0xff18191d, bitmap.getPixel(180, 10));
+        assertEquals(0xfff5f6f8, bitmap.getPixel(180, 790));
+        assertEquals(28, content.getTop());
+        assertEquals(764, content.getBottom());
+        bitmap.recycle();
+    }
+
     @Test @Config(sdk = 29) @SuppressWarnings("deprecation")
     public void android10CombinesLegacyInsetsWithDisplayCutout() {
         DisplayCutout cutout = new DisplayCutout(new Rect(120, 0, 0, 0),
@@ -120,5 +137,7 @@ public class SystemBarLayoutTest {
         assertEquals(1808, content.getBottom());
         int flags = controller.get().getWindow().getDecorView().getSystemUiVisibility();
         assertEquals(0, flags & (View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION));
+        assertEquals(0, flags & View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        assertTrue((flags & View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) != 0);
     }
 }

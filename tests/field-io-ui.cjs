@@ -49,14 +49,14 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.click('[data-nav="overview"]');assert.match(await page.evaluate(()=>e.otemp.textContent),/≥ 24.8/);
   await page.clock.fastForward(21000);await page.waitForFunction(()=>document.querySelector('[data-live3d-item="fan-0"]').dataset.state==='unavailable');
   assert.equal(await page.locator('[data-live3d-item="silo-0"]').getAttribute('data-state'),'running','manual silo state does not expire with sensor telemetry');
-  await page.click('[data-nav="configuration"]');await page.fill('#fanFirstThreshold','22');await page.click('#monitoringSave');
+  await page.click('[data-nav="configuration"]');await page.click('[data-noir-setting="ventilation"]');await page.fill('#fanFirstThreshold','22');await page.click('#monitoringSave');
   assert.equal(await page.evaluate(()=>calls.some(([a,p])=>a==='monitoring'&&p.first_threshold===22&&p.silo1===true&&p.silo2===false)),true);
   await page.evaluate(()=>elMajdNativeEvent('phase5_saved','monitoring'));
   const stock={capacity_per_silo_kg:15000,silos_kg:[15000,7500],total_kg:22500,daily_demand_kg:120,flock:1000,days_remaining:187.5,configured:true,accounted_through:'2026-12-20',recent_usage:[],recent_deliveries:[]};
   await page.evaluate(({settings,stock})=>elMajdNativeEvent('phase5_data',JSON.stringify({...settings,feed_inventory:stock})),{settings,stock});
   assert.match(await page.locator('#feedTotal').textContent(),/22,5/);
   assert.match(await page.locator('#feedDaily').textContent(),/120/);
-  await page.fill('#compactTonnes','2.5');await page.click('#compactFeedAdd');
+  await page.click('[data-nav="configuration"]');await page.click('[data-noir-setting="feed"]');await page.fill('#compactTonnes','2.5');await page.click('#compactFeedAdd');
   assert.equal(await page.evaluate(()=>calls.some(([a,p])=>a==='feed_delivery_combined'&&p.delivered_kg===2500&&p.request_id)),true);
   await page.evaluate(()=>elMajdNativeEvent('phase5_saved','feed_delivery_combined'));
   const deliveries=await page.evaluate(()=>calls.filter(([a])=>a==='feed_delivery_combined').length);

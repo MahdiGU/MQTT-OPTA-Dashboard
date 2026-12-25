@@ -1,7 +1,10 @@
 package com.mahdi.poultrydashboard;
 
 import android.app.Activity;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.Paint;
 import android.os.Build;
 import android.view.DisplayCutout;
 import android.view.View;
@@ -16,9 +19,25 @@ import android.widget.FrameLayout;
 final class SystemBarLayout {
     private SystemBarLayout() {}
 
+    /** Paint the actual top inset dark while retaining a light keyboard/navigation area. */
+    private static final class SafeAreaFrame extends FrameLayout {
+        private final Paint statusPaint = new Paint();
+        SafeAreaFrame(Activity activity) {
+            super(activity);
+            statusPaint.setColor(0xff18191d);
+            setWillNotDraw(false);
+        }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            canvas.drawRect(0, 0, getWidth(), getPaddingTop(), statusPaint);
+        }
+    }
+
     @SuppressWarnings("deprecation")
     static FrameLayout attach(Activity activity, View content, int backgroundColor) {
         Window window = activity.getWindow();
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
         window.setSoftInputMode((window.getAttributes().softInputMode
                 & ~WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST)
                 | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
@@ -30,19 +49,20 @@ final class SystemBarLayout {
             if (controller != null) {
                 int lightBars = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                         | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                controller.setSystemBarsAppearance(lightBars, lightBars);
+                controller.setSystemBarsAppearance(
+                        WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS, lightBars);
             }
         } else {
             View decor = window.getDecorView();
-            decor.setSystemUiVisibility(decor.getSystemUiVisibility()
+            decor.setSystemUiVisibility((decor.getSystemUiVisibility()
                     | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                    | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                    | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                    | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+                    & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         }
 
-        FrameLayout safeArea = new FrameLayout(activity);
+        FrameLayout safeArea = new SafeAreaFrame(activity);
         safeArea.setBackgroundColor(backgroundColor);
         safeArea.addView(content, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

@@ -6,6 +6,8 @@ Current system specification: [v0.6 PDF](docs/specification/ElMAJD_Automation_Sy
 
 ## Branch guide
 
+`Android_Noir_Orange` builds **Android 1.26.0 (46)** with the approved dark-header/orange design, the original Effectif/Œufs/Ponte/Aliment home metrics, category-based settings and compact production cards. Native status-bar/cutout/keyboard protection remains in place with matching dark status color. See the [design and validation notes](docs/phase-5/17-android-noir-orange.md). No merge performed.
+
 `Opta_Fan_Mapping_V2_V5` builds **Android 1.25.1 (45)** and **Opta 4.6.0-fan-remap** for revised expansion fan inputs, with V2/V5 sharing I7 and V3 on I4. Supabase supports old and new profiles, preserving historical values and the seven-stage temperature estimate. See the [mapping and commissioning addendum](docs/phase-5/16-fan-mapping-v2-v5.md). No merge performed.
 
 `Android_Feed_15T_Live3D` builds **Android 1.25.0 (44)**: 15 t per silo, one combined delivery filling S1 before S2, shared receipts/allocation preview, a cleaner live 3D workspace and a header connection indicator. The Supabase capacity/atomic-delivery migrations are deployed; saved stock and equal-share daily consumption are preserved. See the [requirements, architecture and validation notes](docs/phase-5/15-combined-feed-clean-live-view.md). No merge performed.

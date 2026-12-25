@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,new URL(
   await page.evaluate(data=>{showApp();elMajdNativeEvent('cloud_connection','online');elMajdNativeEvent('phase5_data',JSON.stringify(data));},shared);
   assert.equal(await page.locator('[data-screen="overview"]>.hero').isVisible(),false);
   assert.equal(await page.locator('html').getAttribute('data-mockup'),'matched');
-  assert.equal(await page.locator('.identity img').getAttribute('src'),'elmajd-mobile-logo.svg');
+  assert.equal(await page.locator('.identity img').getAttribute('src'),'elmajd-mobile-logo-white.svg');
   assert.equal(await page.locator('#wlOverviewBuilding [data-wl-preview="fan-2"]>g').getAttribute('transform'),'translate(430 147)','Overview V3 is above V5, matching the Status wall');
   await page.evaluate(()=>elMajdNativeEvent('production_history',JSON.stringify([
    {id:1,production_date:'2026-11-11',production_rate:90,eggs:900,mortality:3,chicken_count:1000},
@@ -55,7 +55,7 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,new URL(
   await page.fill('#compactTonnes','20');assert.equal(await page.locator('#compactTonnes').evaluate(input=>input.checkValidity()),false);await page.click('#compactFeedAdd');assert.equal(await page.evaluate(()=>calls.filter(([a])=>a==='feed_delivery_combined').length),2,'remaining capacity is validated before submitting');
   await page.evaluate(data=>elMajdNativeEvent('phase5_data',JSON.stringify({...data,role:'viewer'})),shared);assert.equal(await page.locator('#compactFeedAdd').isDisabled(),true);
   await page.evaluate(()=>elMajdNativeEvent('cloud_connection','offline'));assert.equal(await page.locator('#compactFeedAdd').isDisabled(),true);assert.equal(await page.locator('#compactPower').getAttribute('data-state'),'unavailable');
-  await page.click('[data-nav="configuration"]');assert.equal(await page.locator('#monitoringPanel').isVisible(),true,'gear always restores complete settings');
+  await page.click('[data-nav="configuration"]');assert.equal(await page.locator('#noirSettingsMenu').isVisible(),true,'gear restores the settings category menu');await page.click('[data-noir-setting="ventilation"]');assert.equal(await page.locator('#monitoringPanel').isVisible(),true);
   await page.click('[data-nav="status"]');assert.equal(await page.locator('#fan-0 .compact-unknown').evaluate(n=>getComputedStyle(n).display),'block');assert.equal(await page.locator('#fan-0 .compact-shutters').evaluate(n=>getComputedStyle(n).display),'none');
   for(const width of [320,390,768,1100]){await page.setViewportSize({width,height:844});for(const route of ['overview','status','configuration','connection','production','alarms']){await page.click(route==='connection'?'#compactPower':`[data-nav="${route}"]`);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,route+' fits '+width);const box=await page.locator('.app>.nav').boundingBox();assert.ok(box.x>=0&&box.x+box.width<=width+1,'navigation remains on screen');}}
   await page.setViewportSize({width:390,height:844});await page.click('[data-nav="overview"]');await page.click('#feedOverview');await page.click('#mockupHeaderBack');assert.equal(await page.locator('[data-screen="overview"]').isVisible(),true);
