@@ -115,7 +115,7 @@ const server = http.createServer((request, response) => {
     await records([record(350)]);
     await page.click('[data-live3d-item="feed-6"]');
     assert.match(await page.locator('#live3dSelectedName').textContent(), /Rangée 2.*Étage 3/);
-    assert.match(await page.locator('#live3dSelectedSource').textContent(), /OPTA I4/);
+    assert.match(await page.locator('#live3dSelectedSource').textContent(), /OPTA I6/);
     await page.click('[data-live3d-view="fans"]');
     assert.equal(await page.locator('[data-live3d-view="fans"]').getAttribute('aria-pressed'), 'true');
     await page.locator('#live3dCanvas').scrollIntoViewIfNeeded();

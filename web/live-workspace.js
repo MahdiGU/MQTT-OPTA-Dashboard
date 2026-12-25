@@ -50,7 +50,7 @@
   matrix.innerHTML='<span></span>'+[1,2,3,4].map((n)=>'<span class="wl-level">E'+n+' · '+t('Level '+n)+'</span>').join('')+Array.from({length:4},(_,r)=>'<strong>'+t('Row '+(r+1))+'</strong>'+[0,1,2,3].map(l=>`<button type="button" data-wl-select="feed-${r*4+l}" data-state="unavailable" aria-pressed="false"><i></i><span>—</span></button>`).join('')).join('');
   let view='front',labels=true,selected='silo-0',lastApiSelection=null,scheduled=false,lastChartKey='',historyError=false;
   const building=scene.querySelector('#wlBuilding');
-  const equipment=api.snapshot().equipment;
+  let equipment=api.snapshot().equipment;
   const name=item=>item.kind==='feed'?t('Row '+item.row)+' · '+t('Level '+item.level):t(item.title);
   function group(id,body){const item=equipment.find(item=>item.id===id);return `<g class="wl-part wl-${item.kind}" data-wl-select="${id}" data-state="unavailable" role="button" tabindex="0" aria-label="${esc(name(item))}" aria-pressed="false"><title>${esc(name(item))}</title>${body}</g>`;}
   const label=(x,y,text,width=80)=>`<g class="wl-label"><rect x="${x-width/2}" y="${y-21}" width="${width}" height="30" rx="8"/><text x="${x}" y="${y}">${esc(text)}</text></g>`;
@@ -136,7 +136,7 @@
   let feedForLabels=null;
   const labelState=(item,status)=>item.kind==='silo'&&feedForLabels&&feedForLabels.silos_kg?.[Number(item.id.split('-')[1])]!=null?'≈ '+number(Number(feedForLabels.silos_kg[Number(item.id.split('-')[1])])/1000)+' t · estimé':item.kind==='depot'?document.getElementById('live3dStockState').textContent:status==='unavailable'?t('No recent data'):item.kind==='silo'||item.kind==='cistern'?t(status==='running'?'Full':'Empty'):item.kind==='fan'?t(status==='running'?'Running confirmed':'Stopped'):item.kind==='pad'?t(status==='running'?'Cooling active':'Stopped'):t(status==='running'?'Chain running':'Chain stopped');
   function update(){
-    scheduled=false;const snap=api.snapshot();feedForLabels=snap.feedInventory;if(snap.selected!==lastApiSelection){lastApiSelection=snap.selected;if(snap.selected)selected=snap.selected;}
+    scheduled=false;const snap=api.snapshot();equipment=snap.equipment;feedForLabels=snap.feedInventory;if(snap.selected!==lastApiSelection){lastApiSelection=snap.selected;if(snap.selected)selected=snap.selected;}
     screen.dataset.wlActive=String(!document.hidden&&screen.classList.contains('active'));
     overviewArt.dataset.wlActive=String(!document.hidden&&overviewCard.closest('.screen').classList.contains('active'));
     const reading=snap.telemetry?.i1,tempValue=reading?.fault===0&&typeof reading.temp_c==='number'&&Number.isFinite(reading.temp_c)?reading.temp_c:null;
@@ -160,7 +160,7 @@
     const status=item.kind==='temperature'?(tempValue===null?'unavailable':'running'):snap.statuses[item.id];
     detail.dataset.kind=item.kind;detail.dataset.state=status;document.getElementById('live3dSelectedName').textContent=name(item);
     document.getElementById('live3dSelectedState').textContent=item.kind==='temperature'?(tempValue===null?t('No recent data'):number(tempValue)+' °C'):item.kind==='depot'?document.getElementById('live3dStockState').textContent:labelState(item,status);
-    const sourceNotes={temperature:'Estimation · 7 étages de ventilation',cistern:t('Full / empty sensor only; no measured percentage.'),silo:t('Manual level saved in Configuration'),pad:t('Independent expansion feedback: left I9, right I8.'),feed:t('OPTA I4–I7 · four shared levels'),fan:t('V2/V3 share expansion I7; they form one temperature stage.'),depot:t('Actual flock × 7 eggs · 30 eggs per tray')};
+    const sourceNotes={temperature:'Estimation · 7 étages de ventilation',cistern:t('Full / empty sensor only; no measured percentage.'),silo:t('Manual level saved in Configuration'),pad:t('Independent expansion feedback: left I9, right I8.'),feed:t('OPTA I4–I7 · four shared levels'),fan:t(OptaFeedback.fanShared(snap.telemetry)+' share expansion I7; they form one temperature stage.'),depot:t('Actual flock × 7 eggs · 30 eggs per tray')};
     document.getElementById('live3dSelectedSource').textContent=(item.kind==='temperature'?'Estimation':item.kind==='silo'?'Manuel':item.physicalSource||item.source)+' · '+(item.kind==='depot'?t('Saved records'):t('Equipment status'));
     description.textContent=item.kind==='temperature'&&estimate?'Estimation par ventilation · seuil '+number(estimate.first_threshold_c)+' °C · pas 0,8 °C · '+number(estimate.active_stages)+' / 7 étages. '+(estimate.saturated?'Tous les étages sont actifs : la température peut être supérieure.':'Aucune mesure analogique.'):sourceNotes[item.kind];
     document.getElementById('wlSignal').textContent=item.kind==='temperature'?number(tempValue):item.kind==='depot'?number(inventory?.stock)+' / '+number(inventory?.capacity):status==='unavailable'?'—':status==='running'?'1':'0';

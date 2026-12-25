@@ -29,7 +29,7 @@ int main(){
   }
   mainInputs=0;
   auto& exp=OptaController.expansion;
-  const uint8_t expectedFans[16]={16,1,128,32,8,64,6,0,0,0,0,0,0,0,0,0};
+  const uint8_t expectedFans[16]={8,1,128,4,32,64,18,0,0,0,0,0,0,0,0,0};
   for(unsigned pin=0;pin<16;++pin){
     exp.inputs=1u<<pin;exp.reads.clear();exp.transactions=0;io.capture(frame);
     assert(frame.expansionAvailable&&frame.expansionInputsMask==(1u<<pin));
@@ -47,11 +47,13 @@ int main(){
   char payload[Config::MQTT_PAYLOAD_CAPACITY];
   assert(TelemetryCodec::encode(frame,"0123456789abcdef0123456789abcdef",false,120,UINT32_MAX,payload,sizeof(payload)));
   assert(std::strstr(payload,"\"expansion_inputs\":65535"));
+  assert(std::strstr(payload,"\"io_profile\":\"field-io-v4\""));
+  assert(std::strstr(payload,"\"firmware\":\"4.6.0-fan-remap\""));
   assert(std::strstr(payload,"\"volts\":null,\"temp_c\":null"));
   assert(std::strstr(payload,"\"feed_chains\":65535"));
   exp.readable=false;io.capture(frame);assert(!frame.expansionAvailable);
   assert(TelemetryCodec::encode(frame,"test",false,0,0,payload,sizeof(payload)));
   assert(std::strstr(payload,"\"fan_feedback\":null")&&std::strstr(payload,"\"power_sources\":3")&&std::strstr(payload,"\"expansion_inputs\":null"));
   OptaController.missing=true;io.capture(frame);assert(!frame.expansionAvailable&&frame.expansionInputsMask==0);
-  std::cout<<"PASS: field I/O mapping, shared V2/V3 and C1/C2, four shared feed levels, main-board power, no ADC sampling, expansion failures and maximum payload\n";
+  std::cout<<"PASS: revised fan terminals, shared V2/V5, four cisterns, four shared feed levels, main-board power, no ADC sampling, expansion failures and maximum payload\n";
 }

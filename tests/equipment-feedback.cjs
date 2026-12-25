@@ -21,4 +21,11 @@ assert.equal(f.fan({io_profile:'field-io-v2',fan_feedback:6},1),1);
 assert.equal(f.fan({io_profile:'field-io-v2',fan_feedback:6},2),1);
 assert.equal(f.fan({io_profile:'field-io-v2',fan_feedback:64},7),0,'V8 no longer mirrors V7');
 assert.equal(f.feedAvailable({feed_chains_mode:'shared_levels'}),true);
+for(const profile of ['field-io-v3','field-io-v4'])for(let mask=0;mask<256;mask++)for(let fan=0;fan<8;fan++)
+ assert.equal(f.fan({io_profile:profile,fan_feedback:mask},fan),(mask>>fan)&1,'display bits stay logical across profiles');
+assert.deepEqual(Array.from({length:8},(_,n)=>f.fanTerminal({io_profile:'field-io-v4'},n)),[2,7,4,1,7,5,6,3]);
+assert.deepEqual(Array.from({length:8},(_,n)=>f.fanTerminal({io_profile:'field-io-v3'},n)),[2,7,7,5,1,4,6,3]);
+assert.equal(f.fanShared({io_profile:'field-io-v4'}),'V2/V5');
+assert.equal(f.fanShared({io_profile:'field-io-v3'}),'V2/V3');
+assert.equal(f.fan({io_profile:'field-io-v4',fan_feedback:64},7),0,'V8 does not mirror V7 on new wiring');
 console.log('PASS: seven fan inputs, shared V7/V8, independent pads, invalid/missing feedback and explicit simulation');

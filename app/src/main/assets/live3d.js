@@ -18,11 +18,14 @@
     'Equipment details': 'Détails de l’équipement', 'Tap the model or choose an item below.': 'Touchez le modèle ou choisissez un élément ci-dessous.',
     'Front view · 2 + (2 × 2) + 2': 'Vue de face · 2 + (2 × 2) + 2',
     'Control active': 'Commande active', 'Control inactive': 'Commande inactive',
+    'V2/V5 share expansion I7; they form one temperature stage.': 'V2/V5 partagent I7 de l’extension et comptent comme un étage de température.',
     'V2/V3 share expansion I7; they form one temperature stage.': 'V2/V3 partagent I7 de l’extension et comptent comme un étage de température.',
+    'Expansion I1–I7 · V2/V3 shared': 'Extension I1–I7 · V2/V3 commun',
+    'V7/V8 share expansion I7; they form one temperature stage.': 'V7/V8 partagent I7 de l’extension.',
     'Running confirmed': 'Marche confirmée', 'Stopped': 'À l’arrêt',
     'Expansion running feedback': 'Retour de marche de l’extension',
     'Independent expansion feedback: left I9, right I8.': 'Retours indépendants de l’extension : gauche I9, droit I8.',
-    'Expansion I1–I7 · V2/V3 shared': 'Extension I1–I7 · V2/V3 commun',
+    'Expansion I1–I7 · V2/V5 shared': 'Extension I1–I7 · V2/V5 commun',
     'Expansion I9 left · I8 right': 'Extension I9 gauche · I8 droit',
     'Manual level saved in Configuration': 'État manuel enregistré dans Configuration',
     'OPTA I4–I7 · four shared levels': 'OPTA I4–I7 · quatre étages partagés',
@@ -60,7 +63,7 @@
   const equipment = [
     ...FANS.map(([section, key], index) => ({
       id: `fan-${index}`, kind: 'fan', title: `Fan ${index + 1}`, short: `V${index + 1}`,
-      source: `EXT I${[2,7,7,5,1,4,6,3][index]}`, section, key, historyKey: `V${index + 1}`,
+      source: `EXT I${[2,7,4,1,7,5,6,3][index]}`, section, key, historyKey: `V${index + 1}`,
     })),
     ...Array.from({ length: 16 }, (_, index) => ({
       id: `feed-${index}`, kind: 'feed', row: Math.floor(index / 4) + 1, level: index % 4 + 1,
@@ -143,8 +146,8 @@
           <small><span>Latest stock date</span> · <span id="live3dStockDate">—</span></small>
         </button><p class="live3d-note">Actual flock × 7 eggs · 30 eggs per tray</p><p class="live3d-note">Tray stacks are a scaled illustration of saved egg stock.</p>
       </section>
-      <section class="panel live3d-picker"><div class="panel-head"><h3>Fans</h3><span class="hint">Expansion I1–I7 · V2/V3 shared</span></div>
-        <div class="live3d-fans">${tiles('fan')}</div><p class="live3d-note">V2/V3 share expansion I7; they form one temperature stage.</p></section>
+      <section class="panel live3d-picker"><div class="panel-head"><h3>Fans</h3><span class="hint" id="fanWiringSummary">Expansion I1–I7 · V2/V5 shared</span></div>
+        <div class="live3d-fans">${tiles('fan')}</div><p class="live3d-note" id="fanSharedNote">V2/V5 share expansion I7; they form one temperature stage.</p></section>
       <section class="panel live3d-picker"><div class="panel-head"><h3>Feed chains</h3><span class="hint">OPTA I4–I7 · four shared levels</span></div>
         <div class="live3d-chains">${tiles('feed')}</div></section>
       <section class="panel live3d-picker"><div class="panel-head"><h3>Cooling pads</h3><span class="hint">Expansion I9 left · I8 right</span></div>
@@ -254,7 +257,7 @@
       return;
     }
     const descriptions = {
-      fan: 'V2/V3 share expansion I7; they form one temperature stage.',
+      fan: OptaFeedback.fanShared(latest)+' share expansion I7; they form one temperature stage.',
       feed: 'OPTA I4–I7 · four shared levels', pad: 'Independent expansion feedback: left I9, right I8.',
       cistern: 'Binary level feedback', silo: 'Manual level saved in Configuration',
     };
@@ -288,6 +291,7 @@
       && Number.isFinite(feedAge) && feedAge >= -60_000 && feedAge < maxAge;
     for (const item of equipment) {
       if (item.kind === 'depot') continue;
+      if(item.kind==='fan'){item.source='EXT I'+OptaFeedback.fanTerminal(latest,Number(item.id.split('-')[1]));tileNodes.get(item.id).querySelector('small').textContent=item.source;}
       let signal;
       if (available) {
         if (item.kind === 'fan') signal = OptaFeedback.fan(latest, Number(item.id.split('-')[1]));
@@ -314,6 +318,10 @@
       const running = group.filter(item => statuses[item.id] === 'running').length;
       $(id).textContent = known ? `${running} / ${count}` : `— / ${count}`;
     }
+    const shared=OptaFeedback.fanShared(latest);
+    $('fanWiringSummary').textContent=I18n.text('Expansion I1–I7 · '+shared+' shared');
+    $('fanSharedNote').textContent=I18n.text(shared+' share expansion I7; they form one temperature stage.');
+    const monitoringNote=$('monitoringFanNote');if(monitoringNote)monitoringNote.textContent='Estimation : premier étage + 0,8 °C par étage actif supplémentaire. '+shared+' comptent pour un étage. Ce réglage ne commande pas les ventilateurs. Aucun étage : température sous le seuil ; sept étages : limite d’estimation atteinte.';
     $('live3dDataState').dataset.state = available ? 'running' : 'unavailable';
     $('live3dPadSummary').dataset.state = statuses['pad-0'];
     $('live3dDataState').textContent = I18n.text(preview ? 'Illustrative preview' : available ? 'Live telemetry' : latest ? 'Telemetry delayed' : 'Waiting for live telemetry');
@@ -480,7 +488,7 @@
     snapshot: () => ({ statuses: { ...statuses }, selected,
       feedInventory: state.cloud&&!e.app.classList.contains('hidden')&&feedInventory?{...feedInventory}:null,
       equipment: equipment.map(item => ({ ...item })), inventory: depotReading ? { ...depotReading } : null,
-      telemetry: telemetryAvailable && latest ? { i1: { ...latest.i1 }, temperature_source: latest.temperature_source, temperature_estimate: latest.temperature_estimate, captured_at: latest.captured_at, received_at: latest.received_at } : null,
+      telemetry: telemetryAvailable && latest ? { io_profile: latest.io_profile, i1: { ...latest.i1 }, temperature_source: latest.temperature_source, temperature_estimate: latest.temperature_estimate, captured_at: latest.captured_at, received_at: latest.received_at } : null,
     }),
   });
   if (preview) {

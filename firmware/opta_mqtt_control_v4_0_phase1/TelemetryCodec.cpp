@@ -72,7 +72,7 @@ bool TelemetryCodec::encode(const TelemetryFrame& frame,
       "\"i1\":{\"volts\":%s,\"temp_c\":%s,\"fault\":%d},"
       "\"inputs\":{\"I2\":%d,\"I3\":%d,\"I4\":%d,\"I5\":%d,\"I6\":%d,\"I7\":%d,\"I8\":%d},"
       "\"feed_chains\":%s,\"feed_chains_mode\":\"shared_levels\","
-      "\"io_profile\":\"field-io-v3\",\"temperature_source\":\"fan_estimate\",\"fan_feedback\":%s,\"cooling_pads\":%s,\"power_sources\":%s,\"expansion_inputs\":%s,\"cistern_feedback\":%s}",
+      "\"io_profile\":\"field-io-v4\",\"temperature_source\":\"fan_estimate\",\"fan_feedback\":%s,\"cooling_pads\":%s,\"power_sources\":%s,\"expansion_inputs\":%s,\"cistern_feedback\":%s}",
       Config::TELEMETRY_SCHEMA, Config::FIRMWARE_VERSION, Config::FARM_ID,
       Config::HOUSE_ID, Config::DEVICE_ID, bootId,
       static_cast<unsigned long>(frame.sequence), epochText,

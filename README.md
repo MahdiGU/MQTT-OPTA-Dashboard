@@ -6,6 +6,8 @@ Current system specification: [v0.6 PDF](docs/specification/ElMAJD_Automation_Sy
 
 ## Branch guide
 
+`Opta_Fan_Mapping_V2_V5` builds **Android 1.25.1 (45)** and **Opta 4.6.0-fan-remap** for revised expansion fan inputs, with V2/V5 sharing I7 and V3 on I4. Supabase supports old and new profiles, preserving historical values and the seven-stage temperature estimate. See the [mapping and commissioning addendum](docs/phase-5/16-fan-mapping-v2-v5.md). No merge performed.
+
 `Android_Feed_15T_Live3D` builds **Android 1.25.0 (44)**: 15 t per silo, one combined delivery filling S1 before S2, shared receipts/allocation preview, a cleaner live 3D workspace and a header connection indicator. The Supabase capacity/atomic-delivery migrations are deployed; saved stock and equal-share daily consumption are preserved. See the [requirements, architecture and validation notes](docs/phase-5/15-combined-feed-clean-live-view.md). No merge performed.
 
 `Android_Compact_Visual` builds **Android 1.24.1 (43)** with the approved mockup composition and a native safe-area fix that keeps the header below phone status bars/camera cutouts and the bottom tabs above system navigation. It retains the white/orange wordmark, compact metrics, combined production/mortality chart, shaded equipment and split silo/stock feed page. Existing cloud workflows, histories and expanded daily/weekly charts remain available. See the [design, validation and acceptance notes](docs/phase-5/14-compact-android-design.md). Firmware and hosted web are unchanged. No merge performed.

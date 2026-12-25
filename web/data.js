@@ -20,16 +20,16 @@ export function telemetry(row) {
     feed_chains_received_at: raw.feed_chains_received_at ?? row.feed_chains_received_at ?? null,
     outputs: Object.fromEntries([0,1,2,3].map(n => ['D'+n, bit(row['d'+n])])),
     leds: Object.fromEntries([0,1,2,3].map(n => ['L'+n, bit(row['l'+n])])),
-    inputs: {...Object.fromEntries([2,3,4,5,6,7,8].map(n => ['I'+n, bit(row['i'+n])])),C4: raw.io_profile==='field-io-v3'||row.io_profile==='field-io-v3'?feedbackBit(raw.cistern_feedback??row.cistern_feedback,3,15):null},
-    cistern4: raw.io_profile==='field-io-v3'||row.io_profile==='field-io-v3'?feedbackBit(raw.cistern_feedback??row.cistern_feedback,3,15):null,
+    inputs: {...Object.fromEntries([2,3,4,5,6,7,8].map(n => ['I'+n, bit(row['i'+n])])),C4: ['field-io-v3','field-io-v4'].includes(raw.io_profile??row.io_profile)?feedbackBit(raw.cistern_feedback??row.cistern_feedback,3,15):null},
+    cistern4: ['field-io-v3','field-io-v4'].includes(raw.io_profile??row.io_profile)?feedbackBit(raw.cistern_feedback??row.cistern_feedback,3,15):null,
     i1: {volts: row.volts, temp_c: row.temp_c, fault: bit(row.sensor_fault)},
   };
 }
 export function history(rows) {
   return rows.map(row => ({t: Date.parse(row.bucket_start), temp: row.temp_last,
     ...Object.fromEntries([2,3,4,5,6,7].map(n => ['I'+n, bit(row['i'+n+'_last'])])),
-    ...Object.fromEntries(Array.from({length:8},(_,n)=>['V'+(n+1),feedbackBit(row.equipment_last?.fan_feedback,['field-io-v2','field-io-v3'].includes(row.equipment_last?.io_profile)?n:Math.min(n,6),255)])),
-    C4: row.equipment_last?.io_profile==='field-io-v3'?feedbackBit(row.equipment_last?.cistern_feedback,3,15):null,
+    ...Object.fromEntries(Array.from({length:8},(_,n)=>['V'+(n+1),feedbackBit(row.equipment_last?.fan_feedback,['field-io-v2','field-io-v3','field-io-v4'].includes(row.equipment_last?.io_profile)?n:Math.min(n,6),255)])),
+    C4: ['field-io-v3','field-io-v4'].includes(row.equipment_last?.io_profile)?feedbackBit(row.equipment_last?.cistern_feedback,3,15):null,
     P1: feedbackBit(row.equipment_last?.cooling_pads,0,3), P2: feedbackBit(row.equipment_last?.cooling_pads,1,3)
   })).filter(row => Number.isFinite(row.t));
 }

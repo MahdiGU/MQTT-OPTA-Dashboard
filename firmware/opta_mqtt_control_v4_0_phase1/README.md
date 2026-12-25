@@ -1,4 +1,4 @@
-# ElMAJD Opta firmware 4.5.0 — field wiring
+# ElMAJD Opta firmware 4.6.0 — field wiring
 
 Use every .ino/.cpp/.h file in this folder together. The sketch retains its original folder name. This firmware replaces analog temperature sampling and simulated feeding feedback.
 
@@ -12,13 +12,13 @@ Use every .ino/.cpp/.h file in this folder together. The sketch retains its orig
 
 | AFX00005 expansion, slot 0 | Function |
 | --- | --- |
-| I1 | V5 |
+| I1 | V4 |
 | I2 | V1 |
 | I3 | V8 |
-| I4 | V6 |
-| I5 | V4 |
+| I4 | V3 |
+| I5 | V6 |
 | I6 | V7 |
-| I7 | V2 + V3 shared running feedback |
+| I7 | V2 + V5 shared running feedback |
 | I8 | Right cooling pad |
 | I9 | Left cooling pad |
 | I10 | Cisterns 1 + 2 + 3 shared full/empty feedback |
@@ -29,9 +29,9 @@ Main inputs and all 16 expansion inputs are digital. No analogRead/ADC initializ
 
 ## Temperature and configuration
 
-The payload identifies io_profile=field-io-v3 and temperature_source=fan_estimate. The firmware publishes i1 with null volts/temp_c and fault=1 because there is no analog sensor. Supabase calculates the estimate from the seven independent fan stages and stores the correct estimate validity.
+The payload identifies io_profile=field-io-v4 and temperature_source=fan_estimate. The firmware publishes i1 with null volts/temp_c and fault=1 because there is no analog sensor. Supabase calculates the estimate from the seven independent fan stages and stores the correct estimate validity.
 
-Shared Configuration in Android 1.22.0 sets the first-stage threshold (default 20 °C) and manual full/empty/unknown silo states. V2/V3 count once; each additional active stage adds 0.8 °C. Zero stages gives a below-threshold inference; all seven give a saturated lower bound (24.8 °C by default). Actual temperature may be higher. Saving this threshold does not configure the external fan controller.
+Shared Configuration in Android 1.25.1 sets the first-stage threshold (default 20 °C) and manual full/empty/unknown silo states. V2/V5 count once; each additional active stage adds 0.8 °C. Zero stages gives a below-threshold inference; all seven give a saturated lower bound (24.8 °C by default). Actual temperature may be higher. Saving this threshold does not configure the external fan controller.
 
 See the [wiring/specification addendum, alarm limitations and field checks](../../docs/phase-5/12-field-io-estimated-temperature.md).
 
@@ -48,6 +48,8 @@ Telemetry is published to opta/outputs every five seconds, QoS 0, retain off. Co
 
 Feedback fields: fan_feedback (V1–V8 display bits), cooling_pads (left/right bits), cistern_feedback (C1/C2/C3/C4 bits), power_sources (STEG/generator bits), feed_chains (16 row-major bits), feed_chains_mode=shared_levels, and expansion_inputs (I1–I16). A failed expansion read produces null expansion feedback while main-board power/feeding feedback remain available.
 
-After flashing, confirm 4.5.0-four-cisterns in Communication and test each terminal, especially shared V2/V3 and C1/C2 and pad sides. Install Android 1.22.0 and configure the threshold/manual silos. New history accumulates without rewriting old measurements or deleting production records.
+After flashing, confirm 4.6.0-fan-remap in Communication and test each terminal, especially shared V2/V5 and C1/C2/C3 and pad sides. Install Android 1.25.1 and configure the threshold/manual silos. New history accumulates without rewriting old measurements or deleting production records.
 
-This revision adds a fourth cistern and swaps V5/V6. Only STEG/generator changeovers notify the phone; other equipment alerts and Gmail alarm fallback are disabled. Feed inventory is cloud-managed: 12.5 t per silo, deliveries added in tonnes, daily flock × 120 g consumption, equal draw while both have feed. Main LED assignment remains a proposal. See [current delivery notes](../../docs/phase-5/13-feed-inventory-power-only-four-cisterns.md).
+This revision changes fan feedback to I1/V4, I2/V1, I3/V8, I4/V3, I5/V6, I6/V7, I7/V2+V5. Earlier profiles retain their previous wiring interpretation in Supabase. Only STEG/generator changeovers notify the phone; other equipment alerts and Gmail alarm fallback are disabled. Feed inventory is cloud-managed: 15 t per silo, one combined delivery in tonnes filling S1 then S2, daily flock × 120 g consumption, equal draw while both have feed. Main LED assignment remains a proposal. See [current delivery notes](../../docs/phase-5/15-combined-feed-clean-live-view.md).
+
+See the [current fan wiring addendum](../../docs/phase-5/16-fan-mapping-v2-v5.md). Install Android 1.25.1 before flashing this profile.

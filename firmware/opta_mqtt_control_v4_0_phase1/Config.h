@@ -4,12 +4,12 @@
 
 namespace Config {
 
-constexpr char FIRMWARE_VERSION[] = "4.5.0-four-cisterns";
+constexpr char FIRMWARE_VERSION[] = "4.6.0-fan-remap";
 constexpr uint16_t TELEMETRY_SCHEMA = 2;
 constexpr uint8_t FEEDBACK_EXPANSION_SLOT = 0;
 constexpr uint8_t EXPANSION_DIGITAL_INPUT_COUNT = 16;
-// Zero-based expansion terminals; V2/V3 have one shared running signal.
-constexpr uint8_t FAN_INPUTS[8] = {1, 6, 6, 4, 0, 3, 5, 2};
+// Zero-based expansion terminals for V1..V8; V2/V5 share I7.
+constexpr uint8_t FAN_INPUTS[8] = {1, 6, 3, 0, 6, 4, 5, 2};
 constexpr uint8_t PAD_INPUTS[2] = {8, 7}; // left I9, right I8
 constexpr uint8_t CISTERN_INPUTS[4] = {9, 9, 9, 10}; // C1/C2/C3 shared I10; C4 I11
 

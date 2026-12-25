@@ -2,13 +2,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require('playwright'),esbuild=require('esbuild');
 const root=path.resolve(__dirname,'../web/dist');
 const dataModule={exports:{}};vm.runInNewContext(esbuild.transformSync(fs.readFileSync(path.resolve(__dirname,'../web/data.js'),'utf8'),{format:'cjs'}).code,{module:dataModule,exports:dataModule.exports});
-const {bit,telemetry,operation}=dataModule.exports;
+const {bit,telemetry,operation,history}=dataModule.exports;
 assert.equal(bit(null),null);assert.equal(bit(false),0);assert.equal(bit(1),1);
 assert.equal(telemetry({raw_payload:{feed_chains:2081,feed_chains_mode:'simulation',fan_feedback:18,cooling_pads:3,power_sources:1},i5:true}).feed_chains,2081);
 assert.equal(telemetry({}).inputs.I5,null,'unknown input never turns into an OFF measurement');
 assert.equal(telemetry({raw_payload:{power_sources:2}}).power_sources,2,'Realtime row carries generator supply');
 assert.equal(telemetry({power_sources:1}).power_sources,1,'projected polling row carries STEG supply');
 assert.equal(telemetry({}).power_sources,null,'old firmware stays unknown');
+assert.equal(telemetry({raw_payload:{io_profile:'field-io-v4',cistern_feedback:15}}).cistern4,1);
+assert.equal(telemetry({io_profile:'field-io-v4',cistern_feedback:7}).inputs.C4,0);
+const newHistory=history([{bucket_start:'2026-12-25T10:00:00Z',equipment_last:{io_profile:'field-io-v4',fan_feedback:18,cistern_feedback:15}}])[0];
+assert.equal(newHistory.V2,1);assert.equal(newHistory.V5,1);assert.equal(newHistory.V3,0);assert.equal(newHistory.V8,0);assert.equal(newHistory.C4,1);
 assert.throws(()=>operation('create',{stock:-1,sortie:0,mortality:0},'farm'));
 assert.equal(operation('receipt_delete',{id:'entry'},'farm')[1].receipt_id,'entry');
 

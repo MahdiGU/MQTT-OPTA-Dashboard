@@ -122,7 +122,7 @@ final class SupabaseClient {
             .put("temperature_source", feedSource.opt("temperature_source"))
             .put("temperature_estimate", feedSource.opt("temperature_estimate"))
             .put("cistern_feedback", feedSource.opt("cistern_feedback"))
-            .put("cistern4", "field-io-v3".equals(feedSource.optString("io_profile"))?feedbackBit(feedSource,"cistern_feedback",3,15):JSONObject.NULL)
+            .put("cistern4", hasFourCisterns(feedSource)?feedbackBit(feedSource,"cistern_feedback",3,15):JSONObject.NULL)
             .put("manual_silos", feedSource.opt("manual_silos"))
             .put("fan_feedback", feedSource.opt("fan_feedback"))
             .put("power_sources", feedSource.opt("power_sources"))
@@ -156,7 +156,7 @@ final class SupabaseClient {
                 .put("I6", bit(row, "i6"))
                 .put("I7", bit(row, "i7"))
                 .put("I8", bit(row, "i8"))
-                .put("C4", "field-io-v3".equals(feedSource.optString("io_profile"))?feedbackBit(feedSource,"cistern_feedback",3,15):JSONObject.NULL))
+                .put("C4", hasFourCisterns(feedSource)?feedbackBit(feedSource,"cistern_feedback",3,15):JSONObject.NULL))
             .toString();
     }
 
@@ -253,7 +253,7 @@ final class SupabaseClient {
                 .put("I5", historyBit(row,"i5_last"))
                 .put("I6", historyBit(row,"i6_last"))
                 .put("I7", historyBit(row,"i7_last"))
-                .put("C4", row.optJSONObject("equipment_last")!=null&&"field-io-v3".equals(row.optJSONObject("equipment_last").optString("io_profile"))?feedbackBit(row.optJSONObject("equipment_last"),"cistern_feedback",3,15):JSONObject.NULL)
+                .put("C4", hasFourCisterns(row.optJSONObject("equipment_last"))?feedbackBit(row.optJSONObject("equipment_last"),"cistern_feedback",3,15):JSONObject.NULL)
                 .put("P1", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",0,3))
                 .put("P2", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",1,3)));
             JSONObject point = result.getJSONObject(result.length()-1);
@@ -292,6 +292,10 @@ final class SupabaseClient {
 
     private static int bit(JSONObject row, String key) {
         return row.optBoolean(key, false) ? 1 : 0;
+    }
+
+    private static boolean hasFourCisterns(JSONObject source) {
+        return source != null && ("field-io-v3".equals(source.optString("io_profile")) || "field-io-v4".equals(source.optString("io_profile")));
     }
 
     private static Object feedbackBit(JSONObject source, String key, int bit, int max) {

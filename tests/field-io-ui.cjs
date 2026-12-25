@@ -10,12 +10,12 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.goto('http://127.0.0.1:'+server.address().port+'/');
   const settings={role:'manager',house_id:'house',settings:[{warning_c:30,critical_c:33,fan_first_threshold_c:20,silo1_full:true,silo2_full:false}]};
   await page.evaluate(data=>{showApp();elMajdNativeEvent('cloud_connection','online');elMajdNativeEvent('phase5_data',JSON.stringify(data));},settings);
-  const send=(fan=39,stages=3,temp=21.6)=>page.evaluate(({fan,stages,temp})=>elMajdNativeEvent('telemetry',JSON.stringify({
-   ...sample,io_profile:'field-io-v3',firmware:'4.5.0-four-cisterns',received_at:new Date().toISOString(),captured_at:new Date().toISOString(),mqtt_status:'online',
+  const send=(fan=39,stages=3,temp=21.6,profile='field-io-v3')=>page.evaluate(({fan,stages,temp,profile})=>elMajdNativeEvent('telemetry',JSON.stringify({
+   ...sample,io_profile:profile,firmware:profile==='field-io-v4'?'4.6.0-fan-remap':'4.5.0-four-cisterns',received_at:new Date().toISOString(),captured_at:new Date().toISOString(),mqtt_status:'online',
    fan_feedback:fan,cooling_pads:1,power_sources:2,cistern_feedback:7,cistern4:0,feed_chains:4369,feed_chains_mode:'shared_levels',
    temperature_source:'fan_estimate',temperature_estimate:{active_stages:stages,first_threshold_c:20,step_c:.8,below_threshold:stages===0,saturated:stages===7},
    i1:{volts:null,temp_c:temp,fault:0},inputs:{I2:1,I3:1,I4:1,I5:1,I6:0,I7:0,I8:null,C4:0}
-  })),{fan,stages,temp});
+  })),{fan,stages,temp,profile});
   await send();await page.click('[data-nav="live3d"]');
   assert.equal(await page.locator('.wl-matrix-grid button').count(),16);
   for(const i of [0,1,2,5])assert.equal(await page.locator('[data-live3d-item="fan-'+i+'"]').getAttribute('data-state'),'running');
@@ -30,6 +30,20 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   assert.equal(await page.locator('[data-live3d-item="pad-1"]').getAttribute('data-state'),'stopped');
   assert.equal(await page.locator('#powerSourceCard').getAttribute('data-power-state'),'generator');
   await page.waitForFunction(()=>document.getElementById('wlTemperature').textContent.includes('21,6'));
+  await send(18,1,20,'field-io-v4');
+  for(let fan=0;fan<8;fan++)assert.equal(await page.locator('[data-live3d-item="fan-'+fan+'"]').getAttribute('data-state'),[1,4].includes(fan)?'running':'stopped');
+  for(const [fan,input] of [2,7,4,1,7,5,6,3].entries())assert.equal(await page.locator('[data-live3d-item="fan-'+fan+'"] small').textContent(),'EXT I'+input);
+  assert.match(await page.locator('#fanSharedNote').textContent(),/V2\/V5/);
+  assert.match(await page.locator('#monitoringFanNote').textContent(),/V2\/V5/);
+  await page.evaluate(()=>ElMajdLive3D.select('fan-4'));
+  await page.waitForFunction(()=>document.getElementById('wlSelectedNote').textContent.includes('V2/V5'));
+  assert.match(await page.locator('#live3dSelectedSource').textContent(),/EXT I7/);
+  assert.match(await page.locator('#wlSelectedNote').textContent(),/V2\/V5/);
+  await send(4,1,20,'field-io-v4');assert.equal(await page.locator('[data-live3d-item="fan-2"]').getAttribute('data-state'),'running');assert.equal(await page.locator('[data-live3d-item="fan-4"]').getAttribute('data-state'),'stopped');
+  await send();assert.match(await page.locator('#fanSharedNote').textContent(),/V2\/V3/);
+  await page.waitForFunction(()=>document.getElementById('wlSelectedNote').textContent.includes('V2/V3'));
+  assert.match(await page.locator('#live3dSelectedSource').textContent(),/EXT I1/);
+  assert.match(await page.locator('#wlSelectedNote').textContent(),/V2\/V3/);
   await send(0,0,null);await page.waitForFunction(()=>document.getElementById('wlTemperature').textContent.includes('< 20'));
   await send(255,7,24.8);await page.waitForFunction(()=>document.getElementById('wlTemperature').textContent.includes('≥ 24,8'));
   await page.click('[data-nav="overview"]');assert.match(await page.evaluate(()=>e.otemp.textContent),/≥ 24.8/);
