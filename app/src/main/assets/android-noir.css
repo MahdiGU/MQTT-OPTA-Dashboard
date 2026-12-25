@@ -119,9 +119,10 @@ html[data-noir=true] .login{background:linear-gradient(#18191d 0 180px,#f1f2f5 1
 html[data-noir=true][data-platform=android] .wl-overview-card .flow-explore{height:33px;max-height:33px;top:auto;bottom:60px;align-self:auto}
 html[data-noir=true] #ovwlDepotCount{display:none}
 html[data-noir=true][data-platform=android] #productionForm .web-calculation{display:block;padding:12px;gap:0;flex:none}
-html[data-noir=true][data-platform=android] #productionForm #productionDate{height:28px;min-height:28px;padding:0}
+html[data-noir=true][data-platform=android] #productionForm #productionDate{height:28px;min-height:28px!important;padding:0}
 html[data-noir=true][data-platform=android] #productionForm .web-flock-context{flex-direction:row;flex-wrap:nowrap;min-height:24px;height:24px}
-html[data-noir=true][data-platform=android] #productionForm .production-grid .field>input{min-height:43px;height:43px;padding:7px 10px}
+html[data-noir=true][data-platform=android] #productionForm .production-grid .field>input{min-height:43px;height:43px;padding:7px 8px;font:750 17px NoirManrope,Arial,sans-serif!important;font-variant-numeric:tabular-nums}
+html[data-noir=true] #productionForm input[type=number]::-webkit-inner-spin-button,html[data-noir=true] #productionForm input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 html[data-noir=true][data-platform=android] #productionForm .production-grid .field{grid-template-rows:19px 16px;min-height:72px;height:72px;align-content:center}
 html[data-noir=true][data-platform=android] #productionForm .web-calculation #remainingChickenPreview{padding:0;border:0;min-height:0}
 html[data-noir=true][data-platform=android] #productionForm .web-entry-footer{flex-direction:column;gap:6px;padding:6px 0 0}
