@@ -9,10 +9,10 @@ assert.equal(telemetry({}).inputs.I5,null,'unknown input never turns into an OFF
 assert.equal(telemetry({raw_payload:{power_sources:2}}).power_sources,2,'Realtime row carries generator supply');
 assert.equal(telemetry({power_sources:1}).power_sources,1,'projected polling row carries STEG supply');
 assert.equal(telemetry({}).power_sources,null,'old firmware stays unknown');
-assert.equal(telemetry({raw_payload:{io_profile:'field-io-v4',cistern_feedback:15}}).cistern4,1);
-assert.equal(telemetry({io_profile:'field-io-v4',cistern_feedback:7}).inputs.C4,0);
+assert.equal(telemetry({raw_payload:{io_profile:'field-io-v4',cistern_feedback:15}}).cistern4,0);
+assert.equal(telemetry({io_profile:'field-io-v4',cistern_feedback:7}).inputs.C4,1);
 const newHistory=history([{bucket_start:'2026-12-25T10:00:00Z',equipment_last:{io_profile:'field-io-v4',fan_feedback:18,cistern_feedback:15}}])[0];
-assert.equal(newHistory.V2,1);assert.equal(newHistory.V5,1);assert.equal(newHistory.V3,0);assert.equal(newHistory.V8,0);assert.equal(newHistory.C4,1);
+assert.equal(newHistory.V2,1);assert.equal(newHistory.V5,1);assert.equal(newHistory.V3,0);assert.equal(newHistory.V8,0);assert.equal(newHistory.C4,0);
 assert.throws(()=>operation('create',{stock:-1,sortie:0,mortality:0},'farm'));
 assert.equal(operation('receipt_delete',{id:'entry'},'farm')[1].receipt_id,'entry');
 

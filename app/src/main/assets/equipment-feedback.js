@@ -7,6 +7,7 @@
     fanTerminal: (p, index) => (!p?.io_profile || p.io_profile==='field-io-v4' ? [2,7,4,1,7,5,6,3] : ['field-io-v2','field-io-v3'].includes(p.io_profile) ? [2,7,7,5,1,4,6,3] : [1,2,3,4,5,6,7,7])[index],
     fanShared: p => !p?.io_profile || p.io_profile==='field-io-v4' ? 'V2/V5' : ['field-io-v2','field-io-v3'].includes(p.io_profile) ? 'V2/V3' : 'V7/V8',
     pad: (p, index) => maskBit(p?.cooling_pads, index, 3),
+    cisternSignal: (p, index) => p?.cistern_input_mode==='low_is_full' && (index<3||['field-io-v3','field-io-v4'].includes(p?.io_profile)) ? maskBit(p?.cistern_feedback,index,p?.io_profile==='field-io-v2'?7:15) : null,
     feedAvailable: p => ['simulation','shared_levels'].includes(p?.feed_chains_mode),
     simulated: p => p?.feed_chains_mode === 'simulation',
     needsFirmwareUpdate: p => {

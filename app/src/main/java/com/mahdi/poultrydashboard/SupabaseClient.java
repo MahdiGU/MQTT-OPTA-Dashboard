@@ -122,7 +122,8 @@ final class SupabaseClient {
             .put("temperature_source", feedSource.opt("temperature_source"))
             .put("temperature_estimate", feedSource.opt("temperature_estimate"))
             .put("cistern_feedback", feedSource.opt("cistern_feedback"))
-            .put("cistern4", hasFourCisterns(feedSource)?feedbackBit(feedSource,"cistern_feedback",3,15):JSONObject.NULL)
+            .put("cistern_input_mode", hasCisternFeedback(feedSource)?"low_is_full":JSONObject.NULL)
+            .put("cistern4", cisternFull(feedSource,3))
             .put("manual_silos", feedSource.opt("manual_silos"))
             .put("fan_feedback", feedSource.opt("fan_feedback"))
             .put("power_sources", feedSource.opt("power_sources"))
@@ -149,14 +150,14 @@ final class SupabaseClient {
                 .put("temp_c", row.opt("temp_c"))
                 .put("fault", bit(row, "sensor_fault")))
             .put("inputs", new JSONObject()
-                .put("I2", bit(row, "i2"))
-                .put("I3", bit(row, "i3"))
-                .put("I4", bit(row, "i4"))
+                .put("I2", hasCisternFeedback(feedSource)?cisternFull(feedSource,0):historyBit(row,"i2"))
+                .put("I3", hasCisternFeedback(feedSource)?cisternFull(feedSource,1):historyBit(row,"i3"))
+                .put("I4", hasCisternFeedback(feedSource)?cisternFull(feedSource,2):historyBit(row,"i4"))
                 .put("I5", bit(row, "i5"))
                 .put("I6", bit(row, "i6"))
                 .put("I7", bit(row, "i7"))
                 .put("I8", bit(row, "i8"))
-                .put("C4", hasFourCisterns(feedSource)?feedbackBit(feedSource,"cistern_feedback",3,15):JSONObject.NULL))
+                .put("C4", cisternFull(feedSource,3)))
             .toString();
     }
 
@@ -241,25 +242,29 @@ final class SupabaseClient {
         String path = "/rest/v1/telemetry_five_minute?select=bucket_start,temp_last,i2_last,i3_last,i4_last,i5_last,i6_last,i7_last,equipment_last"
             + "&farm_id=eq." + farmId + "&bucket_start=gte." + since + "&order=bucket_start.asc&limit=1000";
         JSONArray rows = new JSONArray(request("GET", path, null, null, accessToken));
+        return payloadFromHistoryRows(rows).toString();
+    }
+
+    static JSONArray payloadFromHistoryRows(JSONArray rows) throws Exception {
         JSONArray result = new JSONArray();
         for (int index = 0; index < rows.length(); index++) {
             JSONObject row = rows.getJSONObject(index);
             result.put(new JSONObject()
                 .put("t", Instant.parse(row.getString("bucket_start")).toEpochMilli())
                 .put("temp", row.opt("temp_last"))
-                .put("I2", historyBit(row,"i2_last"))
-                .put("I3", historyBit(row,"i3_last"))
-                .put("I4", historyBit(row,"i4_last"))
+                .put("I2", hasCisternFeedback(row.optJSONObject("equipment_last"))?cisternFull(row.optJSONObject("equipment_last"),0):historyBit(row,"i2_last"))
+                .put("I3", hasCisternFeedback(row.optJSONObject("equipment_last"))?cisternFull(row.optJSONObject("equipment_last"),1):historyBit(row,"i3_last"))
+                .put("I4", hasCisternFeedback(row.optJSONObject("equipment_last"))?cisternFull(row.optJSONObject("equipment_last"),2):historyBit(row,"i4_last"))
                 .put("I5", historyBit(row,"i5_last"))
                 .put("I6", historyBit(row,"i6_last"))
                 .put("I7", historyBit(row,"i7_last"))
-                .put("C4", hasFourCisterns(row.optJSONObject("equipment_last"))?feedbackBit(row.optJSONObject("equipment_last"),"cistern_feedback",3,15):JSONObject.NULL)
+                .put("C4", cisternFull(row.optJSONObject("equipment_last"),3))
                 .put("P1", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",0,3))
                 .put("P2", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",1,3)));
             JSONObject point = result.getJSONObject(result.length()-1);
             for(int fan=0;fan<8;fan++) point.put("V"+(fan+1),feedbackBit(row.optJSONObject("equipment_last"),"fan_feedback",(row.optJSONObject("equipment_last")!=null&&row.optJSONObject("equipment_last").optString("io_profile").startsWith("field-io-v"))?fan:Math.min(fan,6),255));
         }
-        return result.toString();
+        return result;
     }
 
     String readProduction(int limit) throws Exception {
@@ -296,6 +301,17 @@ final class SupabaseClient {
 
     private static boolean hasFourCisterns(JSONObject source) {
         return source != null && ("field-io-v3".equals(source.optString("io_profile")) || "field-io-v4".equals(source.optString("io_profile")));
+    }
+
+    private static boolean hasCisternFeedback(JSONObject source) {
+        return hasFourCisterns(source) || (source != null && "field-io-v2".equals(source.optString("io_profile")));
+    }
+
+    /** Stored feedback is the electrical level; UI/history use 1=full, 0=empty. */
+    private static Object cisternFull(JSONObject source, int index) {
+        if (!hasCisternFeedback(source) || (index == 3 && !hasFourCisterns(source))) return JSONObject.NULL;
+        Object signal = feedbackBit(source,"cistern_feedback",index,hasFourCisterns(source)?15:7);
+        return signal == JSONObject.NULL ? JSONObject.NULL : 1 - ((Number)signal).intValue();
     }
 
     private static Object feedbackBit(JSONObject source, String key, int bit, int max) {

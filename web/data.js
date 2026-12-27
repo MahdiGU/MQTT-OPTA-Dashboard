@@ -1,8 +1,11 @@
 const feedbackBit=(value,index,max)=>Number.isInteger(value)&&value>=0&&value<=max?(value>>index)&1:null;
+const cisternProfile=profile=>['field-io-v2','field-io-v3','field-io-v4'].includes(profile);
+const cisternFull=(profile,mask,index)=>{if(!cisternProfile(profile)||(index===3&&profile==='field-io-v2'))return null;const signal=feedbackBit(mask,index,profile==='field-io-v2'?7:15);return signal===null?null:1-signal;};
 export const bit = value => value === true || value === 1 ? 1 : value === false || value === 0 ? 0 : null;
 export const businessDate = () => new Date(Date.now() + 3600000).toISOString().slice(0, 10);
 export function telemetry(row) {
   const raw = row.raw_payload || {};
+  const profile=raw.io_profile??row.io_profile,mask=raw.cistern_feedback??row.cistern_feedback;
   return {
     device_id: row.device_id, mqtt_status: row.mqtt_status, received_at: row.received_at,
     captured_at: row.captured_at, firmware: row.firmware_version, replay: row.replay,
@@ -11,6 +14,7 @@ export function telemetry(row) {
     temperature_source: raw.temperature_source ?? row.temperature_source ?? null,
     temperature_estimate: raw.temperature_estimate ?? row.temperature_estimate ?? null,
     cistern_feedback: raw.cistern_feedback ?? row.cistern_feedback ?? null,
+    cistern_input_mode: cisternProfile(profile)?'low_is_full':null,
     manual_silos: raw.manual_silos ?? row.manual_silos ?? null,
     fan_feedback: raw.fan_feedback ?? row.fan_feedback ?? null,
     power_sources: raw.power_sources ?? row.power_sources ?? null,
@@ -20,16 +24,16 @@ export function telemetry(row) {
     feed_chains_received_at: raw.feed_chains_received_at ?? row.feed_chains_received_at ?? null,
     outputs: Object.fromEntries([0,1,2,3].map(n => ['D'+n, bit(row['d'+n])])),
     leds: Object.fromEntries([0,1,2,3].map(n => ['L'+n, bit(row['l'+n])])),
-    inputs: {...Object.fromEntries([2,3,4,5,6,7,8].map(n => ['I'+n, bit(row['i'+n])])),C4: ['field-io-v3','field-io-v4'].includes(raw.io_profile??row.io_profile)?feedbackBit(raw.cistern_feedback??row.cistern_feedback,3,15):null},
-    cistern4: ['field-io-v3','field-io-v4'].includes(raw.io_profile??row.io_profile)?feedbackBit(raw.cistern_feedback??row.cistern_feedback,3,15):null,
+    inputs: {...Object.fromEntries([2,3,4,5,6,7,8].map(n => ['I'+n,n<=4&&cisternProfile(profile)?cisternFull(profile,mask,n-2):bit(row['i'+n])])),C4:cisternFull(profile,mask,3)},
+    cistern4: cisternFull(profile,mask,3),
     i1: {volts: row.volts, temp_c: row.temp_c, fault: bit(row.sensor_fault)},
   };
 }
 export function history(rows) {
   return rows.map(row => ({t: Date.parse(row.bucket_start), temp: row.temp_last,
-    ...Object.fromEntries([2,3,4,5,6,7].map(n => ['I'+n, bit(row['i'+n+'_last'])])),
+    ...Object.fromEntries([2,3,4,5,6,7].map(n => ['I'+n,n<=4&&cisternProfile(row.equipment_last?.io_profile)?cisternFull(row.equipment_last.io_profile,row.equipment_last.cistern_feedback,n-2):bit(row['i'+n+'_last'])])),
     ...Object.fromEntries(Array.from({length:8},(_,n)=>['V'+(n+1),feedbackBit(row.equipment_last?.fan_feedback,['field-io-v2','field-io-v3','field-io-v4'].includes(row.equipment_last?.io_profile)?n:Math.min(n,6),255)])),
-    C4: ['field-io-v3','field-io-v4'].includes(row.equipment_last?.io_profile)?feedbackBit(row.equipment_last?.cistern_feedback,3,15):null,
+    C4: cisternFull(row.equipment_last?.io_profile,row.equipment_last?.cistern_feedback,3),
     P1: feedbackBit(row.equipment_last?.cooling_pads,0,3), P2: feedbackBit(row.equipment_last?.cooling_pads,1,3)
   })).filter(row => Number.isFinite(row.t));
 }

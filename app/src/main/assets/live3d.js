@@ -44,6 +44,7 @@
     'Cistern 4':'Citerne 4', 'Water cisterns': 'Citernes d’eau', 'Exterior silos': 'Silos extérieurs', 'Egg depot': 'Dépôt d’œufs',
     'Water': 'Eau', 'Silos': 'Silos', 'Depot': 'Dépôt',
     'Full': 'Plein', 'Empty': 'Vide', 'Binary level feedback': 'Retour de niveau binaire',
+    'No voltage = full; voltage present = empty.': 'Sans tension = plein ; tension présente = vide.',
     'Silo 1': 'Silo 1', 'Silo 2': 'Silo 2',
     'Inside the poultry house': 'À l’intérieur du bâtiment', 'Outside the poultry house': 'À l’extérieur du bâtiment',
     'View level history': 'Voir l’historique du niveau', 'Open production': 'Ouvrir la production',
@@ -259,7 +260,7 @@
     const descriptions = {
       fan: OptaFeedback.fanShared(latest)+' share expansion I7; they form one temperature stage.',
       feed: 'OPTA I4–I7 · four shared levels', pad: 'Independent expansion feedback: left I9, right I8.',
-      cistern: 'Binary level feedback', silo: 'Manual level saved in Configuration',
+      cistern: latest?.cistern_input_mode==='low_is_full'?'No voltage = full; voltage present = empty.':'Binary level feedback', silo: 'Manual level saved in Configuration',
     };
     $('live3dSelectedSource').textContent = `${item.physicalSource || (item.kind === 'silo' ? 'Manuel' : item.source)} · ${I18n.text(descriptions[item.kind])}`;
   }
@@ -306,6 +307,9 @@
       else if(item.kind==='silo' && state.cloud && manualSettings){const manual=manualSettings[Number(item.id.split('-')[1])];signal=manual===true?1:manual===false?0:null;}
       const status = signal === 1 ? 'running' : signal === 0 ? 'stopped' : 'unavailable';
       statuses[item.id] = status;
+      if(item.kind==='cistern'){
+        const card=$('asset-'+item.source);if(card){card.classList.toggle('full',status==='running');card.dataset.flowState=status;card.querySelector('.equipment-state').textContent=I18n.text(status==='unavailable'?'No recent data':status==='running'?'Full':'Empty');if(latest?.cistern_input_mode==='low_is_full')card.setAttribute('aria-description',I18n.text('No voltage = full; voltage present = empty.'));else card.removeAttribute('aria-description');}
+      }
       const node = tileNodes.get(item.id);
       node.dataset.state = status;
       node.title = title(item);
@@ -488,7 +492,7 @@
     snapshot: () => ({ statuses: { ...statuses }, selected,
       feedInventory: state.cloud&&!e.app.classList.contains('hidden')&&feedInventory?{...feedInventory}:null,
       equipment: equipment.map(item => ({ ...item })), inventory: depotReading ? { ...depotReading } : null,
-      telemetry: telemetryAvailable && latest ? { io_profile: latest.io_profile, i1: { ...latest.i1 }, temperature_source: latest.temperature_source, temperature_estimate: latest.temperature_estimate, captured_at: latest.captured_at, received_at: latest.received_at } : null,
+      telemetry: telemetryAvailable && latest ? { io_profile: latest.io_profile, cistern_feedback: latest.cistern_feedback, cistern_input_mode: latest.cistern_input_mode, i1: { ...latest.i1 }, temperature_source: latest.temperature_source, temperature_estimate: latest.temperature_estimate, captured_at: latest.captured_at, received_at: latest.received_at } : null,
     }),
   });
   if (preview) {

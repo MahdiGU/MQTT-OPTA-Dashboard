@@ -6,6 +6,8 @@ Current system specification: [v0.6 PDF](docs/specification/ElMAJD_Automation_Sy
 
 ## Branch guide
 
+`Android_Cistern_Active_Low` builds **Android 1.26.1 (47)**: all four cisterns now show **no voltage = full / voltage present = empty**, including the live views and 12-hour history. C1–C3 still share extension I10; C4 uses I11. Raw electrical records remain unchanged, and missing/stale readings stay unknown. No firmware reflash or Supabase migration is needed. See the [polarity and validation notes](docs/phase-5/18-cistern-active-low.md). No merge performed.
+
 `Android_Noir_Orange` builds **Android 1.26.0 (46)** with the approved dark-header/orange design, the original Effectif/Œufs/Ponte/Aliment home metrics, category-based settings and compact production cards. Native status-bar/cutout/keyboard protection remains in place with matching dark status color. See the [design and validation notes](docs/phase-5/17-android-noir-orange.md). No merge performed.
 
 `Opta_Fan_Mapping_V2_V5` builds **Android 1.25.1 (45)** and **Opta 4.6.0-fan-remap** for revised expansion fan inputs, with V2/V5 sharing I7 and V3 on I4. Supabase supports old and new profiles, preserving historical values and the seven-stage temperature estimate. See the [mapping and commissioning addendum](docs/phase-5/16-fan-mapping-v2-v5.md). No merge performed.

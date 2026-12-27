@@ -29,8 +29,8 @@ android {
         applicationId = "com.mahdi.poultrydashboard"
         minSdk = 26
         targetSdk = 35
-        versionCode = 46
-        versionName = "1.26.0"
+        versionCode = 47
+        versionName = "1.26.1"
     }
 
     signingConfigs {
