@@ -166,42 +166,21 @@
     document.getElementById('wlSignal').textContent=item.kind==='cistern'&&snap.telemetry?.cistern_input_mode==='low_is_full'?(OptaFeedback.cisternSignal(snap.telemetry,Number(item.id.split('-')[1]))??'—'):item.kind==='temperature'?number(tempValue):item.kind==='depot'?number(inventory?.stock)+' / '+number(inventory?.capacity):status==='unavailable'?'—':status==='running'?'1':'0';
     document.getElementById('wlMeasuredAt').textContent=item.kind==='depot'?document.getElementById('live3dStockDate').textContent:time(snap.telemetry?.captured_at);
     document.getElementById('wlReceivedAt').textContent=item.kind==='depot'?'—':time(snap.telemetry?.received_at);
-    document.getElementById('live3dLevelHistory').classList.toggle('hidden',!['cistern','silo','temperature','pad','fan'].includes(item.kind));
+    document.getElementById('live3dLevelHistory').classList.toggle('hidden',!['cistern','silo','temperature','pad','fan','feed'].includes(item.kind));
     document.getElementById('live3dOpenProduction').classList.toggle('hidden',item.kind!=='depot');
     document.getElementById('flowSelectedHistory').hidden=true;
     drawHistory(item);
   }
   function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(update);}}
-  let points=[];
+  const interactiveHistory=SensorHistory.create({chart:document.getElementById('wlChart'),status:document.getElementById('wlChartStatus'),output:document.getElementById('wlChartReading')});
   function drawHistory(item){
-    const chart=document.getElementById('wlChart'),status=document.getElementById('wlChartStatus'),output=document.getElementById('wlChartReading');
     const sensor=item.kind==='temperature'?'temp':item.historyKey||(['cistern','silo'].includes(item.kind)?item.source:null);
-    const end=Date.now(),start=end-43200000;
-    const rows=(state.cloud&&sensor?state.history:[]).filter(row=>Number.isFinite(row.t)&&row.t>=start&&row.t<=end).sort((a,b)=>a.t-b.t);
-    const key=JSON.stringify([item.id,rows.map(r=>[r.t,r[sensor]]),historyError,I18n.locale(),Math.floor(end/300000),state.cloud]);if(key===lastChartKey)return;lastChartKey=key;output.textContent='';
-    points=rows.filter(row=>typeof row[sensor]==='number'&&Number.isFinite(row[sensor])&&(sensor==='temp'||row[sensor]===0||row[sensor]===1));
-    status.textContent=historyError?t('History could not be refreshed. Showing previously loaded samples.'):!sensor?t('No stored history for this equipment.'):!points.length?t('No valid samples in the last 12 hours.'):'';
+    const end=Date.now(),rows=state.cloud&&sensor?state.history:[];
+    const key=JSON.stringify([item.id,rows.map(r=>[r.t,r[sensor]]),historyError,I18n.locale(),Math.floor(end/300000),state.cloud]);if(key===lastChartKey)return;lastChartKey=key;
     history.querySelector('.wl-history-caption').hidden=!sensor;
-    if(!points.length){chart.innerHTML='';return;}
-    const min=sensor==='temp'?Math.min(...points.map(r=>r[sensor])):0,max=sensor==='temp'?Math.max(...points.map(r=>r[sensor])):1;
-    const pad=sensor==='temp'?Math.max(.5,(max-min)*.12):.15,lo=min-pad,hi=max+pad;
-    const x=tm=>60+(tm-start)/43200000*280,y=v=>130-(v-lo)/(hi-lo)*100;
-    let path='',previous=null;
-    for(const row of rows){const valid=points.includes(row);if(!valid){previous=null;continue;}const gap=!previous||row.t-previous.t>450000;path+=(gap?'M':sensor==='temp'?'L':'H')+x(row.t).toFixed(2)+(gap||sensor==='temp'?' '+y(row[sensor]).toFixed(2):'V'+y(row[sensor]).toFixed(2));previous=row;}
-    const binaryLabel=value=>t(item.kind==='pad'||item.kind==='fan'?(value?(item.kind==='fan'?'Running confirmed':'Cooling active'):'Stopped'):(value?'Full':'Empty'));
-    const axis=sensor==='temp'?[lo,(lo+hi)/2,hi]:[0,1];
-    chart.innerHTML=`<svg viewBox="0 0 360 177" role="img" aria-label="${esc(name(item)+' · '+t('12-hour history'))}">
-      ${axis.map(v=>`<path d="M60 ${y(v)}H340" stroke="#dce2e8" stroke-dasharray="3 4"/><text x="52" y="${y(v)+4}" text-anchor="end">${sensor==='temp'?number(Number(v.toFixed(1))):item.kind==='pad'||item.kind==='fan'?(v?'ON':'OFF'):binaryLabel(v)}</text>`).join('')}
-      ${[0,4,8,12].map(h=>{const tm=start+h*3600000;return `<text x="${x(tm)}" y="159" text-anchor="middle">${new Date(tm).toLocaleTimeString(I18n.locale(),{hour:'2-digit',minute:'2-digit'})}</text>`;}).join('')}
-      <path class="wl-history-line ${sensor==='temp'?'is-temperature':item.kind==='pad'||item.kind==='fan'?'is-cooling':''}" d="${path}"/>${points.map(r=>`<circle cx="${x(r.t)}" cy="${y(r[sensor])}" r="2.8" class="wl-history-dot"><title>${esc(new Date(r.t).toLocaleString(I18n.locale())+' · '+number(r[sensor]))}</title></circle>`).join('')}
-      <line id="wlChartCursor" x1="60" x2="60" y1="15" y2="135" hidden/><rect class="wl-chart-hit" x="60" y="15" width="280" height="120" fill="transparent" tabindex="0" role="slider" aria-label="${esc(t('History sample'))}" aria-valuemin="0" aria-valuemax="${points.length-1}" aria-valuenow="0"/>
-    </svg>`;
-    const hit=chart.querySelector('.wl-chart-hit');let index=0;
-    function show(n){index=Math.max(0,Math.min(points.length-1,n));const row=points[index],value=row[sensor],cursor=document.getElementById('wlChartCursor');cursor.removeAttribute('hidden');cursor.setAttribute('x1',x(row.t));cursor.setAttribute('x2',x(row.t));const text=new Date(row.t).toLocaleString(I18n.locale())+' · '+(sensor==='temp'?number(value)+' °C':item.kind==='pad'||item.kind==='fan'?t(value?(item.kind==='fan'?'Running confirmed':'Cooling active'):'Stopped'):t(value?'Full':'Empty'));output.textContent=text;hit.setAttribute('aria-valuenow',String(index));hit.setAttribute('aria-valuetext',text);}
-    hit.addEventListener('pointermove',event=>{const rect=chart.querySelector('svg').getBoundingClientRect(),tm=start+Math.max(0,Math.min(1,((event.clientX-rect.left)/rect.width*360-60)/280))*43200000;show(points.reduce((best,row,n)=>Math.abs(row.t-tm)<Math.abs(points[best].t-tm)?n:best,0));});
-    hit.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();show(event.key==='Home'?0:event.key==='End'?points.length-1:index+(event.key==='ArrowRight'?1:-1));}});hit.addEventListener('focus',()=>show(index));
+    interactiveHistory.set({id:item.id,sensor,kind:item.kind,title:name(item),rows,end,error:historyError});
   }
-  document.getElementById('live3dLevelHistory').onclick=()=>{const item=equipment.find(i=>i.id===selected);if(item?.historyKey){document.querySelector('[data-sensor="'+item.historyKey+'"]')?.click();return;}document.querySelector(selected==='temperature'?'#tempCard':'#asset-'+item?.source)?.click();};
+  document.getElementById('live3dLevelHistory').onclick=()=>{const item=equipment.find(i=>i.id===selected);if(item?.historyKey){SensorHistory.open(item.historyKey);return;}document.querySelector(selected==='temperature'?'#tempCard':'#asset-'+item?.source)?.click();};
   const previous=window.elMajdNativeEvent;window.elMajdNativeEvent=(type,data)=>{previous(type,data);if(type==='history_error')historyError=true;if(type==='history')historyError=false;if(['history','history_error','cloud_connection','cloud_error','production_history','configuration'].includes(type))schedule();};
   window.addEventListener('elmajd-live3d',schedule);
   function translate(){

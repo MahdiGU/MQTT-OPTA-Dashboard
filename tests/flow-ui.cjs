@@ -117,8 +117,8 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.click('#live3dLevelHistory');
   assert.equal(await page.locator('#historyDialog').getAttribute('data-sensor'),'I6');
   await page.evaluate(()=>{const now=Date.now();elMajdNativeEvent('history',JSON.stringify([{t:now-13*3600000,I6:99},{t:now-3600000,I6:0},{t:now-3300000,I6:1}]));});
-  await page.waitForFunction(()=>document.getElementById('historyChart').getAttribute('aria-label')?.includes('Mesures: 2'));
-  assert.match(await page.locator('#historyChart').getAttribute('aria-label'),/Minimum: 0.*Maximum: 1/);
+  await page.waitForFunction(()=>document.querySelector('#sensorHistoryChart svg')?.getAttribute('aria-label')?.includes('Mesures: 2'));
+  assert.match(await page.locator('#sensorHistoryChart svg').getAttribute('aria-label'),/Vide.*Plein/);
   assert.match(await page.evaluate(()=>e.chartTitle.textContent),/12/);
   await page.click('#closeChart');
   await shot('live3d');

@@ -28,7 +28,7 @@
   const chainBody=document.createElement('div');chainBody.className='compact-chain-body';chains.append(chainBody);
   const matrix=document.createElement('div');matrix.className='compact-chain-matrix';matrix.innerHTML='<div class="compact-levels"><span></span><b>E1</b><b>E2</b><b>E3</b><b>E4</b></div>';
   chains.querySelectorAll('.feed-chain-row').forEach(row=>matrix.append(row));chainBody.append(matrix,silos);silos.querySelector('.panel-head').hidden=true;
-  const tiles=[...chains.querySelectorAll('.feed-chain-tile')];tiles.forEach((tile,i)=>{tile.tabIndex=0;tile.setAttribute('role','button');const select=()=>{q('[data-nav="live3d"]').click();window.ElMajdLive3D.select('feed-'+i);};tile.onclick=select;tile.onkeydown=event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();select();}};});
+  const tiles=[...chains.querySelectorAll('.feed-chain-tile')];tiles.forEach((tile,i)=>{tile.tabIndex=0;tile.setAttribute('role','button');const select=()=>{SensorHistory.open('F'+(i+1));};tile.onclick=select;tile.onkeydown=event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();select();}};});
   const fanGraphic='<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="3" y="3" width="66" height="66" rx="9" fill="#e2e7ec" stroke="#a8b3bc"/><circle cx="36" cy="36" r="28" fill="#34434c" stroke="#81949d"/><g class="compact-blades" fill="currentColor"><path d="M36 33C17 20 28 6 37 17c4 5 3 11-1 16Z"/><path d="M39 36c13-19 27-8 16 1-5 4-11 3-16-1Z"/><path d="M36 39c19 13 8 27-1 16-4-5-3-11 1-16Z"/><path d="M33 36C20 55 6 44 17 35c5-4 11-3 16 1Z"/></g><circle cx="36" cy="36" r="5" fill="#d2dde1"/><g class="compact-shutters" stroke="#8e9ba6" stroke-width="3"><path d="M17 19h38M13 26h46M11 33h50M11 40h50M13 47h46M17 54h38"/></g><text class="compact-unknown" x="36" y="45" text-anchor="middle" fill="#fff" font-size="28">?</text></svg>';
   document.querySelectorAll('.fan-card .fan').forEach(n=>n.innerHTML=fanGraphic);
   const caption=document.createElement('p');caption.className='compact-state-key';caption.setAttribute('data-compact-key','');fans.append(caption);
@@ -58,7 +58,7 @@
    caption.textContent=I18n.locale().startsWith('fr')?'● Marche   ▤ Arrêt   ? Sans données':'● Running   ▤ Off   ? No data';
    back.querySelector('span').textContent=t('Feed');delivery.querySelector('h3 span').textContent=t('Delivery');$('compactFeedAdd').textContent=t('Add');
    feed.querySelector('h3').textContent=t('Feed');[1,2].forEach(n=>feedPanel.querySelector(`[data-feed-silo="${n}"]`).textContent='S'+n+' · '+t('Declare empty'));
-   flock.querySelector(':scope > span').textContent=I18n.locale().startsWith('fr')?'Effectif':'Flock';eggs.querySelector(':scope > span').textContent=t('Eggs');rate.querySelector(':scope > span').textContent=I18n.locale().startsWith('fr')?'Ponte':'Laying rate';
+   flock.querySelector(':scope > span').textContent=I18n.locale().startsWith('fr')?'Effectif':'Flock';eggs.querySelector(':scope > span').textContent=t('Stock');rate.querySelector(':scope > span').textContent=I18n.locale().startsWith('fr')?'Ponte':'Laying rate';
   }
   function render(){
    const snapshot=window.ElMajdLive3D.snapshot();

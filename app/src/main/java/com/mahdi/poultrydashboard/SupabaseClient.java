@@ -239,7 +239,7 @@ final class SupabaseClient {
     String readHistory(long sinceMs) throws Exception {
         ensureSession();
         String since = URLEncoder.encode(Instant.ofEpochMilli(sinceMs).toString(), StandardCharsets.UTF_8);
-        String path = "/rest/v1/telemetry_five_minute?select=bucket_start,temp_last,i2_last,i3_last,i4_last,i5_last,i6_last,i7_last,equipment_last"
+        String path = "/rest/v1/telemetry_five_minute?select=bucket_start,last_recorded_at,temp_last,i2_last,i3_last,i4_last,i5_last,i6_last,i7_last,equipment_last"
             + "&farm_id=eq." + farmId + "&bucket_start=gte." + since + "&order=bucket_start.asc&limit=1000";
         JSONArray rows = new JSONArray(request("GET", path, null, null, accessToken));
         return payloadFromHistoryRows(rows).toString();
@@ -250,7 +250,7 @@ final class SupabaseClient {
         for (int index = 0; index < rows.length(); index++) {
             JSONObject row = rows.getJSONObject(index);
             result.put(new JSONObject()
-                .put("t", Instant.parse(row.getString("bucket_start")).toEpochMilli())
+                .put("t", Instant.parse(row.isNull("last_recorded_at")?row.getString("bucket_start"):row.getString("last_recorded_at")).toEpochMilli())
                 .put("temp", row.opt("temp_last"))
                 .put("I2", hasCisternFeedback(row.optJSONObject("equipment_last"))?cisternFull(row.optJSONObject("equipment_last"),0):historyBit(row,"i2_last"))
                 .put("I3", hasCisternFeedback(row.optJSONObject("equipment_last"))?cisternFull(row.optJSONObject("equipment_last"),1):historyBit(row,"i3_last"))
@@ -263,6 +263,7 @@ final class SupabaseClient {
                 .put("P2", feedbackBit(row.optJSONObject("equipment_last"),"cooling_pads",1,3)));
             JSONObject point = result.getJSONObject(result.length()-1);
             for(int fan=0;fan<8;fan++) point.put("V"+(fan+1),feedbackBit(row.optJSONObject("equipment_last"),"fan_feedback",(row.optJSONObject("equipment_last")!=null&&row.optJSONObject("equipment_last").optString("io_profile").startsWith("field-io-v"))?fan:Math.min(fan,6),255));
+            for(int chain=0;chain<16;chain++) point.put("F"+(chain+1),feedHistoryBit(row.optJSONObject("equipment_last"),chain));
         }
         return result;
     }
@@ -305,6 +306,14 @@ final class SupabaseClient {
 
     private static boolean hasCisternFeedback(JSONObject source) {
         return hasFourCisterns(source) || (source != null && "field-io-v2".equals(source.optString("io_profile")));
+    }
+
+    private static Object feedHistoryBit(JSONObject source, int index) {
+        if (source == null) return JSONObject.NULL;
+        boolean shared=source.optString("io_profile").matches("field-io-v[1-4]") || "shared_levels".equals(source.optString("feed_chains_mode"));
+        boolean simulated="simulation".equals(source.optString("feed_chains_mode"));
+        if (!shared && (!simulated || index%4==3)) return JSONObject.NULL;
+        return feedbackBit(source,"feed_chains",shared?index:(index/4)*3+index%4,shared?65535:4095);
     }
 
     /** Stored feedback is the electrical level; UI/history use 1=full, 0=empty. */

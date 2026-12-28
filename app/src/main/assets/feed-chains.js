@@ -52,7 +52,7 @@
   const rows = Array.from({ length: 4 }, (_, row) => {
     const levels = Array.from({ length: 4 }, (_, level) => {
       const input = row * 4 + level + 1;
-      return `<div class="feed-chain-tile" data-input="${input}">
+      return `<div class="feed-chain-tile" data-input="${input}" data-sensor="F${input}">
         ${symbol}
         <strong>Level ${level + 1}</strong><small>OPTA I${level + 4} · 4 rangées</small>
         <span class="feed-chain-state">Chain status unavailable</span>
@@ -70,8 +70,10 @@
       ${rows}
     </section>`);
 
+  for(let i=0;i<16;i++)NAMES['F'+(i+1)]='R'+(Math.floor(i/4)+1)+' · E'+(i%4+1);
   const summary = document.querySelector('#feedChainSummary');
   const tiles = [...document.querySelectorAll('.feed-chain-tile')];
+  tiles.forEach((tile,index)=>{tile.tabIndex=0;tile.setAttribute('role','button');tile.setAttribute('aria-label',NAMES['F'+(index+1)]+' · '+I18n.text('Last 12 hours'));tile.onclick=()=>SensorHistory.open('F'+(index+1));tile.onkeydown=event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();tile.click();}};});
   let latest;
   let expiryTimer;
   const maxAgeMs = 20_000;

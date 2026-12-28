@@ -119,8 +119,8 @@ const server=http.createServer((req,res)=>{const name=req.url.split('?')[0]==='/
     await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('#productionOlder').evaluate(n=>getComputedStyle(n).minHeight),'44px');
     await page.click('[data-nav="status"]');await page.locator('[data-screen="status"] [data-sensor="temp"]').click();
     await page.evaluate(()=>{const now=Date.now();elMajdNativeEvent('history',JSON.stringify([{t:now-3600000,temp:25},{t:now-3300000,temp:26},{t:now-3000000,temp:null},{t:now-2700000,temp:27},{t:now-1200000,temp:28}]));});
-    await page.waitForFunction(()=>document.getElementById('historyChart').getAttribute('aria-label')?.includes('Minimum: 25'));
-    assert.match(await page.locator('#historyChart').getAttribute('aria-label'),/Mesures: 4/);await page.click('#closeChart');
+    await page.waitForFunction(()=>document.querySelector('#sensorHistoryChart svg')?.getAttribute('aria-label')?.includes('Minimum: 25'));
+    assert.match(await page.locator('#sensorHistoryChart svg').getAttribute('aria-label'),/Mesures: 4/);await page.click('#closeChart');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual(errors,[]);
     console.log('PASS: seven tabs, localization, account flows, production/carton roles, paging without overview regression, stale/invalid preview rejection, numeric bounds, accessible charts and phone layout');

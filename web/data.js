@@ -1,6 +1,7 @@
 const feedbackBit=(value,index,max)=>Number.isInteger(value)&&value>=0&&value<=max?(value>>index)&1:null;
 const cisternProfile=profile=>['field-io-v2','field-io-v3','field-io-v4'].includes(profile);
 const cisternFull=(profile,mask,index)=>{if(!cisternProfile(profile)||(index===3&&profile==='field-io-v2'))return null;const signal=feedbackBit(mask,index,profile==='field-io-v2'?7:15);return signal===null?null:1-signal;};
+const feedHistoryBit=(source,index)=>{const shared=/^field-io-v[1-4]$/.test(source?.io_profile)||source?.feed_chains_mode==='shared_levels',simulated=source?.feed_chains_mode==='simulation';return shared?feedbackBit(source?.feed_chains,index,65535):simulated&&index%4<3?feedbackBit(source?.feed_chains,Math.floor(index/4)*3+index%4,4095):null;};
 export const bit = value => value === true || value === 1 ? 1 : value === false || value === 0 ? 0 : null;
 export const businessDate = () => new Date(Date.now() + 3600000).toISOString().slice(0, 10);
 export function telemetry(row) {
@@ -30,7 +31,8 @@ export function telemetry(row) {
   };
 }
 export function history(rows) {
-  return rows.map(row => ({t: Date.parse(row.bucket_start), temp: row.temp_last,
+  return rows.map(row => ({t: Date.parse(row.last_recorded_at||row.bucket_start), temp: row.temp_last,
+    ...Object.fromEntries(Array.from({length:16},(_,n)=>['F'+(n+1),feedHistoryBit(row.equipment_last,n)])),
     ...Object.fromEntries([2,3,4,5,6,7].map(n => ['I'+n,n<=4&&cisternProfile(row.equipment_last?.io_profile)?cisternFull(row.equipment_last.io_profile,row.equipment_last.cistern_feedback,n-2):bit(row['i'+n+'_last'])])),
     ...Object.fromEntries(Array.from({length:8},(_,n)=>['V'+(n+1),feedbackBit(row.equipment_last?.fan_feedback,['field-io-v2','field-io-v3','field-io-v4'].includes(row.equipment_last?.io_profile)?n:Math.min(n,6),255)])),
     C4: cisternFull(row.equipment_last?.io_profile,row.equipment_last?.cistern_feedback,3),

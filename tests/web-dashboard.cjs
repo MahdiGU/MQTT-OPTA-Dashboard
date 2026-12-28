@@ -168,8 +168,8 @@ const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://lo
   await page.click('[data-wl-reset]');assert.equal(await page.locator('#wlBuilding .wl-architecture').isVisible(),true);
   await page.click('[data-wl-labels]');
   await page.locator('.wl-matrix-grid [data-wl-select="feed-15"]').click();
-  await page.waitForFunction(()=>document.getElementById('live3dSelectedName').textContent.includes('Rangée 4')&&document.getElementById('wlChartStatus').textContent.includes('Aucun historique'));
-  assert.match(await page.locator('#wlChartStatus').textContent(),/Aucun historique/,'no invented history for chain feedback');
+  await page.waitForFunction(()=>document.getElementById('live3dSelectedName').textContent.includes('Rangée 4')&&document.getElementById('wlChartStatus').textContent.includes('Aucune mesure'));
+  assert.match(await page.locator('#wlChartStatus').textContent(),/Aucune mesure/,'missing stored chain readings remain unknown');
   await page.evaluate(()=>I18n.set('en'));assert.equal(await page.locator('[data-wl-view="front"]').textContent(),'Front view');
   await page.evaluate(()=>I18n.set('fr'));assert.equal(await page.locator('[data-wl-view="front"]').textContent(),'Vue avant');
   await page.evaluate(()=>elMajdNativeEvent('device_status','offline'));

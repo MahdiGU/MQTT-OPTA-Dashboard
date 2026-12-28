@@ -40,7 +40,7 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,new URL(
   assert.equal(await page.locator('#fan-0 .compact-blades').evaluate(n=>getComputedStyle(n).display),'inline');
   await page.click('#asset-C4');assert.equal(await page.locator('#historyDialog').getAttribute('data-sensor'),'C4');await page.click('#closeChart');
   await page.locator('.feed-chain-tile').first().focus();await page.keyboard.press('Enter');
-  assert.equal(await page.locator('[data-screen="live3d"]').isVisible(),true);assert.equal(await page.evaluate(()=>ElMajdLive3D.snapshot().selected),'feed-0');
+  assert.equal(await page.locator('#historyDialog').getAttribute('data-sensor'),'F1');await page.click('#closeChart');
   await page.click('[data-nav="overview"]');await page.click('#feedOverview');
   assert.equal(await page.locator('#monitoringPanel').isVisible(),false,'feed subpage keeps unrelated settings out of the delivery workflow');
   const [visual,total,daily,days]=await Promise.all(['.compact-stock-visual','.mockup-stock-total','#feedDaily','#feedDays'].map(box));assert.ok(visual.x<total.x,'silos sit to the left of the stock total');assert.equal(Math.round(daily.y),Math.round(days.y),'consumption and cover share a horizontal footer');

@@ -69,6 +69,7 @@
     ...Array.from({ length: 16 }, (_, index) => ({
       id: `feed-${index}`, kind: 'feed', row: Math.floor(index / 4) + 1, level: index % 4 + 1,
       short: `R${Math.floor(index / 4) + 1} · E${index % 4 + 1}`, source: `OPTA I${index % 4 + 4}`, bit: index,
+      historyKey: `F${index + 1}`,
     })),
     ...Array.from({ length: 2 }, (_, index) => ({
       id: `pad-${index}`, kind: 'pad', title: index === 0 ? 'Left cooling pad' : 'Right cooling pad', short: `P${index + 1}`, source: `EXT I${index === 0 ? 9 : 8}`, historyKey: `P${index + 1}`, bit: index,
@@ -250,7 +251,7 @@
     $('live3dSelectedState').textContent = stateLabel(item, statuses[item.id]);
     $('live3dDetail').dataset.state = statuses[item.id];
     $('live3dDetail').dataset.kind = item.kind;
-    const level = ['cistern','silo','fan','pad'].includes(item.kind);
+    const level = ['cistern','silo','fan','pad','feed'].includes(item.kind);
     $('live3dLevelHistory').classList.toggle('hidden', !level);
     $('live3dOpenProduction').classList.toggle('hidden', item.kind !== 'depot');
     if (item.kind === 'depot') {
@@ -431,7 +432,7 @@
   $('live3dReset').onclick = () => screen.querySelector('[data-live3d-view="overview"]').click();
   $('live3dLevelHistory').onclick = () => {
     const item = equipment.find(candidate => candidate.id === selected);
-    if(item?.historyKey) document.querySelector('[data-sensor="'+item.historyKey+'"]')?.click();
+    if(item?.historyKey) SensorHistory.open(item.historyKey);
     else if(item) $(`asset-${item.source}`)?.click();
   };
   $('live3dOpenProduction').onclick = () => document.querySelector('[data-nav="production"]').click();
