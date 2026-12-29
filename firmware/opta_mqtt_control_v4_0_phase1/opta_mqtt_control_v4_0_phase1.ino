@@ -1,19 +1,13 @@
 /*
-  ElMAJD Automation - Arduino Opta firmware 4.3.1-digital-inputs
+  ElMAJD Automation - Arduino Opta firmware 4.7.0-connection-recovery
 
-  Phase 1 changes from v3.3:
-  - sensor, I/O, time, encoding and buffering are separate modules;
-  - telemetry carries schema/firmware/farm/house/device/boot identity;
-  - every sample receives its sequence at capture time;
-  - a bounded oldest-first RAM buffer replays samples after reconnect;
-  - boot_id + seq is the cloud idempotency key;
-  - captured_at is populated after NTP synchronization;
-  - I1 uses the approved 0-10 V = -50..100 C baseline;
-  - I2-I6 are binary full/empty sensors; main I7/I8 are reserved legacy telemetry;
-  - expansion I1-I6: V1-V6, I7: shared V7/V8, I8: left pad, I9: right pad;
-  - expansion I10 confirms STEG supply and I11 confirms generator supply;
-  - feeding chains are explicitly simulated and have no physical input mapping;
-  - relay/LED values remain command/control status, not proof of equipment motion.
+  - field-io-v4 retains the current fan, pad, cistern and power mapping;
+  - main I4-I7 report four feeding levels shared across the four rows;
+  - all inputs are digital; Supabase estimates temperature from fan stages;
+  - NTP timestamps and a bounded 120-frame RAM replay buffer remain;
+  - Wi-Fi/MQTT retries continue during an outage;
+  - ten continuous minutes without Wi-Fi/IP and MQTT cause a software reset;
+  - startup sets main relays D0-D3 OFF; unsent RAM samples do not survive reset.
 
   MQTT telemetry and commands use QoS 0. Commands must never be retained.
 */
@@ -21,6 +15,7 @@
 #include <WiFi.h>
 #include <WiFiSSLClient.h>
 #include <ArduinoMqttClient.h>
+#include <mbed.h>
 #include <ctype.h>
 #include <string.h>
 
@@ -30,6 +25,7 @@
 #include "TelemetryBuffer.h"
 #include "TelemetryCodec.h"
 #include "TimeSync.h"
+#include "ConnectionRecovery.h"
 
 #define DEBUG_SERIAL 1
 #if DEBUG_SERIAL
@@ -45,6 +41,7 @@ MqttClient mqttClient(sslClient);
 IoManager io;
 TelemetryBuffer telemetryBuffer;
 TimeSync timeSync;
+ConnectionRecovery connectionRecovery(Config::CONNECTION_RESET_MS);
 
 char bootId[32] = {0};
 uint32_t nextSequence = 0;
@@ -245,7 +242,29 @@ void setup() {
   LOGLN(bootId);
 }
 
+void checkConnectionRecovery() {
+  const uint32_t now = millis();
+  const bool wifiReady = WiFi.status() == WL_CONNECTED &&
+                         WiFi.localIP() != IPAddress(0, 0, 0, 0);
+  const bool connectionReady = wifiReady && mqttClient.connected();
+  const bool outageWasActive = connectionRecovery.outageActive();
+  const bool resetDue = connectionRecovery.update(now, connectionReady);
+
+  if (!outageWasActive && connectionRecovery.outageActive()) {
+    LOGLN("Connection unavailable; retrying for up to 10 minutes");
+  } else if (outageWasActive && !connectionRecovery.outageActive()) {
+    LOGLN("Connection restored; automatic reset cancelled");
+  }
+
+  if (resetDue) {
+    LOGLN("Connection unavailable for 10 minutes; restarting OPTA");
+    // Do not wait for network teardown or serial flushing before resetting.
+    NVIC_SystemReset();
+  }
+}
+
 void loop() {
+  checkConnectionRecovery();
   io.updateExpansion();
   handleWifi();
   handleMqtt();
@@ -258,4 +277,5 @@ void loop() {
     captureTelemetry();
   }
   drainTelemetry();
+  checkConnectionRecovery();
 }

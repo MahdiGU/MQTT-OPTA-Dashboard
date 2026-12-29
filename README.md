@@ -6,6 +6,8 @@ Current system specification: [v0.6 PDF](docs/specification/ElMAJD_Automation_Sy
 
 ## Branch guide
 
+`Opta_Connection_Auto_Reset` builds **Opta 4.7.0-connection-recovery** on top of `Android_Interactive_History`. Wi-Fi and MQTT retries continue; ten continuous minutes without usable Wi-Fi/IP plus an MQTT connection cause a main-OPTA software reset. Recovery cancels the timer. I/O mapping and cloud payload profile remain unchanged; Android 1.27.0 remains compatible. See the [reset behavior, tests and commissioning notes](docs/phase-1/connection-auto-reset-4.7.0.md). No merge performed.
+
 `Android_Interactive_History` builds **Android 1.27.0 (48)**: Accueil shows latest saved Stock instead of daily egg production; feeding-chain history opens from the equipment tiles; equipment plots support pinch/wheel/button zoom, drag/pan, sample inspection and observed-change navigation. Binary axes show ON/OFF or Plein/Vide. Existing five-minute samples and their measurement timestamps are reused. See the [behavior and validation notes](docs/phase-5/19-interactive-equipment-history.md). No merge performed.
 
 `Android_Cistern_Active_Low` builds **Android 1.26.1 (47)**: all four cisterns now show **no voltage = full / voltage present = empty**, including the live views and 12-hour history. C1–C3 still share extension I10; C4 uses I11. Raw electrical records remain unchanged, and missing/stale readings stay unknown. No firmware reflash or Supabase migration is needed. See the [polarity and validation notes](docs/phase-5/18-cistern-active-low.md). No merge performed.

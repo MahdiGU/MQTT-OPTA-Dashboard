@@ -4,7 +4,7 @@
 
 namespace Config {
 
-constexpr char FIRMWARE_VERSION[] = "4.6.0-fan-remap";
+constexpr char FIRMWARE_VERSION[] = "4.7.0-connection-recovery";
 constexpr uint16_t TELEMETRY_SCHEMA = 2;
 constexpr uint8_t FEEDBACK_EXPANSION_SLOT = 0;
 constexpr uint8_t EXPANSION_DIGITAL_INPUT_COUNT = 16;
@@ -34,6 +34,9 @@ constexpr char TOPIC_COMMAND[] = "opta/cmd";
 constexpr uint32_t SAMPLE_INTERVAL_MS = 5000;
 constexpr uint32_t WIFI_RETRY_MS = 20000;
 constexpr uint32_t MQTT_RETRY_MS = 5000;
+constexpr uint32_t CONNECTION_RESET_MS = 10UL * 60UL * 1000UL;
+static_assert(CONNECTION_RESET_MS > 0 && CONNECTION_RESET_MS < 0x80000000UL,
+              "Connection reset delay must be positive and rollover-safe");
 constexpr uint32_t MQTT_KEEPALIVE_S = 60;
 constexpr uint32_t NTP_RETRY_MS = 60000;
 constexpr uint32_t NTP_RESYNC_MS = 6UL * 60UL * 60UL * 1000UL;
