@@ -59,7 +59,7 @@ jobs:
           arduino-cli compile --fqbn arduino:mbed_opta:opta firmware/opta_mqtt_control_v4_0_phase1 --output-dir firmware-build
       - name: Verify linked crash recorder and retained section
         run: |
-          tool_dir=$(dirname "$(rg --files "$HOME/.arduino15/packages/arduino/tools/arm-none-eabi-gcc" | rg "/arm-none-eabi-nm$" | head -n1)")
+          tool_dir="$HOME/.arduino15/packages/arduino/tools/arm-none-eabi-gcc/7-2017q4/bin"
           node scripts/verify-opta-diagnostics.cjs firmware-build/opta_mqtt_control_v4_0_phase1.ino.elf "$tool_dir/arm-none-eabi-nm" "$tool_dir/arm-none-eabi-objdump"
       - uses: actions/upload-artifact@v4
         with:
