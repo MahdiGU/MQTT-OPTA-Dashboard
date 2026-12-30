@@ -84,6 +84,10 @@ bool storePending() {
 // No Serial, networking, filesystem, heap allocation or RTOS/statistics calls here.
 // Stack/memory corruption can still prevent this hook from executing successfully.
 extern "C" void mbed_error_hook(const mbed_error_ctx* context) {
+  // The pinned core also invokes this hook for nonfatal mbed_warning(). Its
+  // in-progress accessor is a lock-free flag read; warnings must not occupy
+  // the pending crash slot and hide a later fatal error.
+  if (!mbed_get_error_in_progress()) return;
   // Preserve an earlier uncommitted incident if startup/storage fails again.
   if (valid(retainedFault) && retainedFault.kind != Heartbeat) return;
   static Record fault;
