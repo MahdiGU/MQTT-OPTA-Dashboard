@@ -18,11 +18,13 @@ flowchart LR
 
 `mbed_error_hook()` copies the Mbed error status, error address/value, thread ID/entry/stack addresses and Cortex-M fault registers (CFSR, HFSR, BFAR, MMFAR). It also keeps the last operation, uptime, firmware version and most recent normal-operation heap/stack statistics. BFAR/MMFAR are meaningful only when the corresponding CFSR validity bits are set. Statuses and addresses are transmitted as unsigned 32-bit numbers; an error status can be reinterpreted as signed or hexadecimal during analysis.
 
-The hook performs no filesystem, network, Serial, RTOS statistics or heap-allocation operations. It does not dereference the recorded stack addresses or collect a full memory dump/backtrace. Severe corruption can prevent the hook from running. The recorded operation/uptime precedes the error; memory/epoch snapshots can be approximately a minute older. An epoch of zero means no valid NTP time was available in the snapshot, not an ingestion failure.
+The hook performs no filesystem, network, Serial, RTOS statistics or heap-allocation operations. The pinned core also invokes the hook for `mbed_warning()`; a lock-free fatal-in-progress flag filters those warnings so they cannot occupy the pending crash slot. It does not dereference the recorded stack addresses or collect a full memory dump/backtrace. Severe corruption can prevent the hook from running. The recorded operation/uptime precedes the error; memory/epoch snapshots can be approximately a minute older. An epoch of zero means no valid NTP time was available in the snapshot, not an ingestion failure.
 
 Two CRC-protected heartbeat slots and a pending incident live in the linker's `.keep.uninitialized` / NOLOAD RAM section. Cortex-M7 cache lines are cleaned to SRAM. Each heartbeat alternates slots, allowing an interrupted update to leave the preceding complete record available. A pending report takes priority over a second incident until it is committed to flash; startup failures must not overwrite the original evidence.
 
 On reboot, a valid pending fatal/software-reset report is recovered first. Otherwise, hardware watchdog reset flags plus a valid preceding heartbeat produce a `watchdog` report identifying the last operation. Reset flags are sampled before this application clears them. Whether the board bootloader preserves these flags and retained SRAM must be verified on the physical OPTA; compile/link checks alone cannot prove this. A full power loss before post-boot flash commit can lose a RAM-only report.
+
+For fatal/software reports, `reset_flags` describes the boot at the beginning of the failing run; a watchdog-only report uses the flags observed on its recovery boot. The report's `kind` distinguishes the incident. A zero/stale reset flag alone must not be used to rule out a watchdog reset if the bootloader cleared hardware flags first.
 
 ## Watchdog and the ten-minute outage policy
 
@@ -69,6 +71,22 @@ limit 20;
 
 Heap counters describe Mbed-tracked allocations/reserved space and allocation failures, not a complete measurement of fragmentation or all available physical RAM. Stack statistics are aggregate high-water/reservation figures; they do not identify every thread's remaining stack. These measurements provide evidence for diagnosis, not proof that a memory leak caused the previous crash.
 
+Minute-rate health snapshots also appear in normal raw telemetry. For example, inspect the last two hours without scanning all history:
+
+```sql
+select recorded_at,
+       raw_payload#>>'{diagnostics,heap_current}' as heap_current,
+       raw_payload#>>'{diagnostics,heap_peak}' as heap_peak,
+       raw_payload#>>'{diagnostics,heap_failures}' as heap_failures,
+       raw_payload#>>'{diagnostics,stack_max}' as stack_max,
+       raw_payload#>>'{diagnostics,flash_ready}' as flash_ready,
+       raw_payload#>>'{diagnostics,watchdog_ms}' as watchdog_ms
+from public.telemetry
+where recorded_at > now() - interval '2 hours'
+  and raw_payload ? 'diagnostics'
+order by recorded_at desc;
+```
+
 ## Symbols and packages
 
 Use the complete `ElMAJD-OPTA-4.8.0-crash-diagnostics.zip` source package and fill private Wi-Fi/MQTT values in its new `Config.h`. Do not replace that file with an older header. The source package intentionally contains placeholders and cannot connect until configured.
@@ -92,7 +110,7 @@ Physical acceptance is **pending**, on a bench setup where the normal relay-OFF 
 
 1. Flash the privately configured build and confirm `4.8.0-crash-diagnostics`; save its exact ELF/map.
 2. Inspect startup diagnostics for watchdog arming, mounted user filesystem and successful journal commit. If no filesystem is available, report that condition before treating local storage as commissioned.
-3. On a deliberately instrumented bench build, exercise a controlled Mbed fatal error and a separate non-returning operation. Confirm automatic restart, correct report kind/phase and preservation through the installed bootloader. No remotely callable crash/hang test is included in the production firmware.
+3. On a deliberately instrumented bench build, first issue a nonfatal Mbed warning and confirm it is not treated as a crash. Then exercise a controlled Mbed fatal error and a separate non-returning operation. Confirm automatic restart, correct report kind/phase and preservation through the installed bootloader. No remotely callable crash/hang test is included in the production firmware.
 4. Restore connectivity and verify a corresponding `device_crash_reports` row, without duplicate rows on replay. Check error addresses against the matching ELF.
 5. After a verified flash commit, power-cycle and confirm local replay still works. Test an interrupted inactive-bank write on a bench unit; do not interrupt flash operations on the deployed farm controller for this check.
 6. Verify successful reconnection before ten minutes cancels the outage timer; a progressing ten-minute outage resets as before. Confirm normal weak-Wi-Fi attempts do not cause unwanted watchdog cycles.

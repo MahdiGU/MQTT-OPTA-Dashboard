@@ -1,0 +1,68 @@
+{
+  "firmware": "4.8.0-crash-diagnostics",
+  "branch": "Opta_Crash_Diagnostics",
+  "firmware_source_commit": "9a8cdeeb6879c2e5a10ddccee456e2ab06ee1446",
+  "verified_at": "2026-12-30T11:41:16.778Z",
+  "ci": {
+    "run_id": 52742226792,
+    "url": "https://github.com/MahdiGU/MQTT-OPTA-Dashboard/actions/runs/52742226792",
+    "result": "success",
+    "checks": [
+      "host storage/CRC/torn-write/bounds/rollover tests",
+      "existing I/O and connection-recovery tests",
+      "worst-case complete telemetry JSON decoding",
+      "full pinned Arduino compile",
+      "strong hook and retained NOLOAD section verification"
+    ]
+  },
+  "local_build": {
+    "cli": "1.4.1",
+    "core": "arduino:mbed_opta@4.6.0",
+    "mqtt": "0.1.8",
+    "blueprint": "0.2.9",
+    "flash_bytes": 505188,
+    "static_ram_bytes": 89056,
+    "link_check": "passed",
+    "warning_filter": "confirmed in linked disassembly",
+    "elf_sha256": "cc3371ac785316e411af350fb96a15a43110318884c79f6b344c731cf37fc241"
+  },
+  "supabase": {
+    "project": "zlmaombpfdznambrgqiv",
+    "migration": "20261230112740_opta_crash_diagnostics",
+    "deployed": true,
+    "table": "public.device_crash_reports",
+    "transactional_tests": "passed and rolled back",
+    "checks": [
+      "validation",
+      "deduplication",
+      "sanitization",
+      "actual ingestion RPC",
+      "service-only writes",
+      "farm-member SELECT",
+      "cross-farm denial",
+      "no test rows left"
+    ],
+    "critical_issues": 0,
+    "issues_coverage": [
+      "security complete",
+      "performance complete",
+      "health complete"
+    ],
+    "existing_4_7_ingestion": "current after migration"
+  },
+  "packages": [
+    {
+      "path": "artifacts/ElMAJD-OPTA-4.8.0-crash-diagnostics.zip",
+      "sha256": "051d607bdd489bd54341c438e6d2fdf0543fc133dcc18c8c22847b1a2655bc10"
+    },
+    {
+      "path": "artifacts/ElMAJD-OPTA-4.8.0-reference-symbols.zip",
+      "sha256": "ea6da7685c38472f0557702467de56faa9a4deb610f043286e1ed4cc915b6d9d"
+    }
+  ],
+  "physical_acceptance": "pending: flash mount, warm-reset retention/reset flags through installed bootloader, fatal/warning/watchdog tests, weak-network behavior and 48-hour soak",
+  "controller_flashed": false,
+  "controller_reset": false,
+  "merged": false,
+  "android_update_required": false
+}
