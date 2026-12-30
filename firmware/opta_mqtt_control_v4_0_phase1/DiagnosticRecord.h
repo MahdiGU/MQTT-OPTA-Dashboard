@@ -19,6 +19,7 @@ struct alignas(32) Record {
   uint32_t magic, version, size, generation, kind, nonce, upMs, phase, epoch;
   uint32_t resetFlags, errorStatus, errorAddress, errorValue;
   uint32_t threadId, threadEntry, stackSize, stackMem, currentSp;
+  uint32_t cfsr, hfsr, bfar, mmfar;
   uint32_t heapCurrent, heapPeak, heapReserved, heapFailures;
   uint32_t stackMax, stackReserved, statsUpMs;
   char firmware[40];

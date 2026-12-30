@@ -9,7 +9,7 @@ class CrashDiagnostics {
   static void setBootId(const char* bootId);
   static void mark(Diagnostics::Phase phase);
   static void snapshot(uint32_t epoch);
-  static void loopCompleted();
+  static void operationCompleted();
   static void connectionReset();
   // Appends an optional bounded diagnostics object to a complete telemetry JSON.
   // Reports are replayed cyclically once per minute; local copies are not deleted

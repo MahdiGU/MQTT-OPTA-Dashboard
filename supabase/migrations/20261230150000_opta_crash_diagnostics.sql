@@ -25,7 +25,7 @@ create function private.store_device_crash_report(farm uuid, device text, house 
 returns void language plpgsql security definer set search_path='' as $$
 declare r jsonb:=raw#>'{diagnostics,report}'; clean jsonb; field text;
   numeric_fields text[]:=array['up_ms','epoch','reset_flags','error_status','error_address','error_value',
-    'thread_id','thread_entry','stack_size','stack_mem','current_sp','heap_current','heap_peak',
+    'thread_id','thread_entry','stack_size','stack_mem','current_sp','cfsr','hfsr','bfar','mmfar','heap_current','heap_peak',
     'heap_reserved','heap_failures','stack_max','stack_reserved','stats_up_ms'];
 begin
   -- Optional malformed diagnostics must not reject otherwise valid telemetry.
@@ -76,7 +76,7 @@ begin
     end if;
     normalized:=private.normalize_field_io(normalized,registered_house_id);
     stored:=public.ingest_device_telemetry(registered_farm_id,target_device,normalized);
-    if normalized#>'{raw_payload,diagnostics,report}' is not null then
+    if normalized#>'{raw_payload,diagnostics,report}' is not null and stored->>'identity_mismatch'='false' then
       perform private.store_device_crash_report(registered_farm_id,target_device,registered_house_id,normalized->'raw_payload');
     end if;
     return jsonb_build_object('accepted',true,'kind','telemetry','result',stored);

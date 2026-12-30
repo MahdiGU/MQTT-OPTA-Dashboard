@@ -8,6 +8,8 @@
   - Wi-Fi/MQTT retries continue during an outage;
   - ten continuous minutes without Wi-Fi/IP and MQTT cause a software reset;
   - startup sets main relays D0-D3 OFF; unsent RAM samples do not survive reset.
+  - crash context is retained, journaled after reboot and replayed to Supabase;
+  - a hardware watchdog resets operations that fail to return in its timeout.
 
   MQTT telemetry and commands use QoS 0. Commands must never be retained.
 */
@@ -246,9 +248,10 @@ void setup() {
 #endif
   CrashDiagnostics::mark(Diagnostics::IoBegin);
   io.begin();
-  CrashDiagnostics::loopCompleted();
+  WiFi.setTimeout(7000);
+  CrashDiagnostics::operationCompleted();
   CrashDiagnostics::mountJournal();
-  CrashDiagnostics::loopCompleted();
+  CrashDiagnostics::operationCompleted();
   createBootId();
   CrashDiagnostics::setBootId(bootId);
   mqttClient.onMessage(onMqttMessage);
@@ -285,12 +288,16 @@ void loop() {
   checkConnectionRecovery();
   CrashDiagnostics::mark(Diagnostics::Expansion);
   io.updateExpansion();
+  CrashDiagnostics::operationCompleted();
   CrashDiagnostics::mark(Diagnostics::Wifi);
   handleWifi();
+  CrashDiagnostics::operationCompleted();
   CrashDiagnostics::mark(Diagnostics::Mqtt);
   handleMqtt();
+  CrashDiagnostics::operationCompleted();
   CrashDiagnostics::mark(Diagnostics::Ntp);
   timeSync.tick(wifiWasConnected);
+  CrashDiagnostics::operationCompleted();
   CrashDiagnostics::snapshot(timeSync.currentEpoch());
 
   const uint32_t now = millis();
@@ -301,6 +308,7 @@ void loop() {
     captureTelemetry();
   }
   drainTelemetry();
+  CrashDiagnostics::operationCompleted();
   checkConnectionRecovery();
-  CrashDiagnostics::loopCompleted();
+  CrashDiagnostics::operationCompleted();
 }

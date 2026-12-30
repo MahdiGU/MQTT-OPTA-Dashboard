@@ -5,6 +5,7 @@
 #include <mbed.h>
 #include <platform/mbed_error.h>
 #include <platform/mbed_stats.h>
+#include <platform/mbed_retarget.h>
 #include <BlockDevice.h>
 #include <MBRBlockDevice.h>
 #include <LittleFileSystem.h>
@@ -12,7 +13,6 @@
 #include <errno.h>
 #include <stdio.h>
 #include <sys/stat.h>
-#include <unistd.h>
 
 using namespace Diagnostics;
 namespace {
@@ -92,6 +92,8 @@ extern "C" void mbed_error_hook(const mbed_error_ctx* context) {
     memcpy(fault.firmware, Config::FIRMWARE_VERSION, sizeof(Config::FIRMWARE_VERSION));
   }
   fault.kind = MbedFatal;
+  fault.cfsr = SCB->CFSR; fault.hfsr = SCB->HFSR;
+  fault.bfar = SCB->BFAR; fault.mmfar = SCB->MMFAR;
   if (context) {
     fault.errorStatus = static_cast<uint32_t>(context->error_status);
     fault.errorAddress = context->error_address; fault.errorValue = context->error_value;
@@ -196,9 +198,10 @@ void CrashDiagnostics::snapshot(uint32_t epoch) {
   current.statsUpMs = now; current.epoch = epoch;
   lastSnapshot = now;
 }
-void CrashDiagnostics::loopCompleted() {
+void CrashDiagnostics::operationCompleted() {
   mark(Idle);
-  // Feed only from the completed main loop, never a background timer/error hook.
+  // Feed only after an operation returns to setup/the main loop. No feed inside
+  // a potentially stuck library call, background timer or fatal-error hook.
   if (watchdogReady) mbed::Watchdog::get_instance().kick();
 }
 void CrashDiagnostics::connectionReset() {

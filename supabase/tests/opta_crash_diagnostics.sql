@@ -10,7 +10,8 @@ begin
     'report_id','ABCDEF01-00001234-ABCDEF02','kind','mbed_fatal','firmware','4.8.0-crash-diagnostics',
     'phase','mqtt_connect','up_ms',4660,'epoch',0,'reset_flags',0,'error_status',4294967295,
     'error_address',134217729,'error_value',0,'thread_id',1,'thread_entry',2,'stack_size',4096,
-    'stack_mem',100,'current_sp',200,'heap_current',10000,'heap_peak',20000,'heap_reserved',90000,
+    'stack_mem',100,'current_sp',200,'cfsr',0,'hfsr',0,'bfar',0,'mmfar',0,
+    'heap_current',10000,'heap_peak',20000,'heap_reserved',90000,
     'heap_failures',0,'stack_max',4000,'stack_reserved',16000,'stats_up_ms',4000,
     'ignored_untrusted_field','must not be stored')));
   perform private.store_device_crash_report(f,d,h,sample);
@@ -20,6 +21,7 @@ begin
   if exists(select 1 from public.device_crash_reports where report_id='ABCDEF01-00001234-ABCDEF02'
       and (report ? 'ignored_untrusted_field' or reported_epoch<>0 or report->>'error_status'<>'4294967295'))
     then raise exception 'Sanitization failed'; end if;
+  sample:=jsonb_set(sample,'{diagnostics,report,report_id}','"ABCDEF03-00001234-ABCDEF04"');
   perform private.store_device_crash_report(f,d,h,'{}');
   perform private.store_device_crash_report(f,d,h,jsonb_set(sample,'{diagnostics,report,heap_current}','-1'));
   perform private.store_device_crash_report(f,d,h,jsonb_set(sample,'{diagnostics,report,heap_current}','4294967296'));

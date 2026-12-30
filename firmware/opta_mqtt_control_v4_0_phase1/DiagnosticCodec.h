@@ -25,6 +25,7 @@ inline bool appendJson(char* payload, size_t capacity, char* scratch, size_t scr
       "\"up_ms\":%lu,\"phase\":\"%s\",\"epoch\":%lu,\"reset_flags\":%lu,"
       "\"error_status\":%lu,\"error_address\":%lu,\"error_value\":%lu,"
       "\"thread_id\":%lu,\"thread_entry\":%lu,\"stack_size\":%lu,\"stack_mem\":%lu,\"current_sp\":%lu,"
+      "\"cfsr\":%lu,\"hfsr\":%lu,\"bfar\":%lu,\"mmfar\":%lu,"
       "\"heap_current\":%lu,\"heap_peak\":%lu,\"heap_reserved\":%lu,\"heap_failures\":%lu,"
       "\"stack_max\":%lu,\"stack_reserved\":%lu,\"stats_up_ms\":%lu}",
       (unsigned long)report->nonce, (unsigned long)report->upMs, (unsigned long)report->crc,
@@ -33,6 +34,7 @@ inline bool appendJson(char* payload, size_t capacity, char* scratch, size_t scr
       (unsigned long)report->errorStatus, (unsigned long)report->errorAddress, (unsigned long)report->errorValue,
       (unsigned long)report->threadId, (unsigned long)report->threadEntry, (unsigned long)report->stackSize,
       (unsigned long)report->stackMem, (unsigned long)report->currentSp,
+      (unsigned long)report->cfsr, (unsigned long)report->hfsr, (unsigned long)report->bfar, (unsigned long)report->mmfar,
       (unsigned long)report->heapCurrent, (unsigned long)report->heapPeak, (unsigned long)report->heapReserved,
       (unsigned long)report->heapFailures, (unsigned long)report->stackMax,
       (unsigned long)report->stackReserved, (unsigned long)report->statsUpMs);
