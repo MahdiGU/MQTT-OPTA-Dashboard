@@ -1,5 +1,5 @@
 /*
-  ElMAJD Automation - Arduino Opta firmware 4.7.0-connection-recovery
+  ElMAJD Automation - Arduino Opta firmware 4.8.0-crash-diagnostics
 
   - field-io-v4 retains the current fan, pad, cistern and power mapping;
   - main I4-I7 report four feeding levels shared across the four rows;
@@ -26,6 +26,7 @@
 #include "TelemetryCodec.h"
 #include "TimeSync.h"
 #include "ConnectionRecovery.h"
+#include "CrashDiagnostics.h"
 
 #define DEBUG_SERIAL 1
 #if DEBUG_SERIAL
@@ -61,6 +62,7 @@ bool publishText(const char* topic, const char* text, bool retain) {
 }
 
 void stopMqtt() {
+  CrashDiagnostics::mark(Diagnostics::MqttStop);
   mqttClient.stop();
   sslClient.stop();
 }
@@ -172,6 +174,7 @@ void handleWifi() {
 void handleMqtt() {
   if (!wifiWasConnected) return;
   if (mqttClient.connected()) {
+    CrashDiagnostics::mark(Diagnostics::MqttPoll);
     mqttClient.poll();
     return;
   }
@@ -187,6 +190,7 @@ void handleMqtt() {
   mqttClient.print("offline");
   mqttClient.endWill();
 
+  CrashDiagnostics::mark(Diagnostics::MqttConnect);
   if (!mqttClient.connect(Config::MQTT_HOST, Config::MQTT_PORT)) {
     nextMqttAttemptAt = millis() + Config::MQTT_RETRY_MS;
     return;
@@ -208,19 +212,25 @@ void drainTelemetry() {
   if (!frame) return;
   const bool replay = telemetryBuffer.size() > 1 ||
       millis() - frame->capturedUpMs > Config::SAMPLE_INTERVAL_MS * 2;
-  char payload[Config::MQTT_PAYLOAD_CAPACITY];
+  // Static buffer avoids enlarging the main thread stack.
+  static char payload[Config::MQTT_PAYLOAD_CAPACITY];
   if (!TelemetryCodec::encode(*frame, bootId, replay, telemetryBuffer.size(),
                               telemetryBuffer.dropped(), payload, sizeof(payload))) {
     LOGLN("Telemetry encoding failed; dropping invalid frame");
     telemetryBuffer.pop();
     return;
   }
+  if (!CrashDiagnostics::appendTelemetry(payload, sizeof(payload), millis())) {
+    LOGLN("Diagnostics encoding failed; sending ordinary telemetry");
+  }
+  CrashDiagnostics::mark(Diagnostics::Publish);
   if (!publishText(Config::TOPIC_TELEMETRY, payload, false)) {
     LOGLN("Telemetry publish failed; keeping frame for reconnect replay");
     stopMqtt();
     nextMqttAttemptAt = millis() + Config::MQTT_RETRY_MS;
     return;
   }
+  CrashDiagnostics::published(millis());
   const uint32_t publishedSequence = frame->sequence;
   telemetryBuffer.pop();
   LOG("Published sequence ");
@@ -228,13 +238,19 @@ void drainTelemetry() {
 }
 
 void setup() {
+  CrashDiagnostics::begin();
 #if DEBUG_SERIAL
   Serial.begin(115200);
   const uint32_t serialStartedAt = millis();
   while (!Serial && millis() - serialStartedAt < 3000) delay(10);
 #endif
+  CrashDiagnostics::mark(Diagnostics::IoBegin);
   io.begin();
+  CrashDiagnostics::loopCompleted();
+  CrashDiagnostics::mountJournal();
+  CrashDiagnostics::loopCompleted();
   createBootId();
+  CrashDiagnostics::setBootId(bootId);
   mqttClient.onMessage(onMqttMessage);
   LOG("ElMAJD Opta firmware ");
   LOG(Config::FIRMWARE_VERSION);
@@ -244,6 +260,7 @@ void setup() {
 
 void checkConnectionRecovery() {
   const uint32_t now = millis();
+  CrashDiagnostics::mark(Diagnostics::Wifi);
   const bool wifiReady = WiFi.status() == WL_CONNECTED &&
                          WiFi.localIP() != IPAddress(0, 0, 0, 0);
   const bool connectionReady = wifiReady && mqttClient.connected();
@@ -259,23 +276,31 @@ void checkConnectionRecovery() {
   if (resetDue) {
     LOGLN("Connection unavailable for 10 minutes; restarting OPTA");
     // Do not wait for network teardown or serial flushing before resetting.
+    CrashDiagnostics::connectionReset();
     NVIC_SystemReset();
   }
 }
 
 void loop() {
   checkConnectionRecovery();
+  CrashDiagnostics::mark(Diagnostics::Expansion);
   io.updateExpansion();
+  CrashDiagnostics::mark(Diagnostics::Wifi);
   handleWifi();
+  CrashDiagnostics::mark(Diagnostics::Mqtt);
   handleMqtt();
+  CrashDiagnostics::mark(Diagnostics::Ntp);
   timeSync.tick(wifiWasConnected);
+  CrashDiagnostics::snapshot(timeSync.currentEpoch());
 
   const uint32_t now = millis();
   if (captureNow || now - lastSampleAt >= Config::SAMPLE_INTERVAL_MS) {
     captureNow = false;
     lastSampleAt = now;
+    CrashDiagnostics::mark(Diagnostics::Sample);
     captureTelemetry();
   }
   drainTelemetry();
   checkConnectionRecovery();
+  CrashDiagnostics::loopCompleted();
 }

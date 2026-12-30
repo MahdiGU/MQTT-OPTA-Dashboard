@@ -4,7 +4,7 @@
 
 namespace Config {
 
-constexpr char FIRMWARE_VERSION[] = "4.7.0-connection-recovery";
+constexpr char FIRMWARE_VERSION[] = "4.8.0-crash-diagnostics";
 constexpr uint16_t TELEMETRY_SCHEMA = 2;
 constexpr uint8_t FEEDBACK_EXPANSION_SLOT = 0;
 constexpr uint8_t EXPANSION_DIGITAL_INPUT_COUNT = 16;
@@ -45,7 +45,7 @@ constexpr bool NTP_DIAGNOSTICS = true;
 
 // Ten minutes at the five-second sample interval. Oldest-first drop on overflow.
 constexpr size_t TELEMETRY_BUFFER_CAPACITY = 120;
-constexpr size_t MQTT_PAYLOAD_CAPACITY = 896;
+constexpr size_t MQTT_PAYLOAD_CAPACITY = 2304;
 
 // Temperature is inferred in Supabase from seven fan stages; no ADC sampling.
 

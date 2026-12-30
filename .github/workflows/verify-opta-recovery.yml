@@ -1,8 +1,8 @@
-name: Verify Opta connection recovery
+name: Verify Opta crash diagnostics
 
 on:
   push:
-    branches: [Opta_Connection_Auto_Reset]
+    branches: [Opta_Connection_Auto_Reset, Opta_Crash_Diagnostics]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,8 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror -Itests/firmware-io -Ifirmware/opta_mqtt_control_v4_0_phase1 tests/firmware-io/connection-recovery.cpp -o /tmp/test-opta-recovery
           /tmp/test-opta-recovery
+          g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/opta_mqtt_control_v4_0_phase1 tests/firmware-io/diagnostic-record.cpp -o /tmp/test-opta-diagnostics
+          /tmp/test-opta-diagnostics
           g++ -std=c++17 -Itests/firmware-io -Ifirmware/opta_mqtt_control_v4_0_phase1 tests/firmware-io/main.cpp firmware/opta_mqtt_control_v4_0_phase1/IoManager.cpp firmware/opta_mqtt_control_v4_0_phase1/TelemetryCodec.cpp -o /tmp/test-opta-inputs
           /tmp/test-opta-inputs
       - name: Compile the complete Opta firmware
@@ -30,6 +32,6 @@ jobs:
           arduino-cli compile --fqbn arduino:mbed_opta:opta firmware/opta_mqtt_control_v4_0_phase1 --output-dir firmware-build
       - uses: actions/upload-artifact@v4
         with:
-          name: ElMAJD-Opta-4.7.0-compile-check
+          name: ElMAJD-Opta-4.8.0-compile-check
           path: firmware-build/
           retention-days: 30

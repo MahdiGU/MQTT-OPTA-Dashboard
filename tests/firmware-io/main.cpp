@@ -48,7 +48,7 @@ int main(){
   assert(TelemetryCodec::encode(frame,"0123456789abcdef0123456789abcdef",false,120,UINT32_MAX,payload,sizeof(payload)));
   assert(std::strstr(payload,"\"expansion_inputs\":65535"));
   assert(std::strstr(payload,"\"io_profile\":\"field-io-v4\""));
-  assert(std::strstr(payload,"\"firmware\":\"4.7.0-connection-recovery\""));
+  assert(std::strstr(payload,"\"firmware\":\"4.8.0-crash-diagnostics\""));
   assert(std::strstr(payload,"\"volts\":null,\"temp_c\":null"));
   assert(std::strstr(payload,"\"feed_chains\":65535"));
   exp.readable=false;io.capture(frame);assert(!frame.expansionAvailable);
