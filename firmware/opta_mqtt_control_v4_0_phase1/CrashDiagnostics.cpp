@@ -84,6 +84,8 @@ bool storePending() {
 // No Serial, networking, filesystem, heap allocation or RTOS/statistics calls here.
 // Stack/memory corruption can still prevent this hook from executing successfully.
 extern "C" void mbed_error_hook(const mbed_error_ctx* context) {
+  // Preserve an earlier uncommitted incident if startup/storage fails again.
+  if (valid(retainedFault) && retainedFault.kind != Heartbeat) return;
   static Record fault;
   const Record* heartbeat = latest(retainedHeartbeat[0], retainedHeartbeat[1]);
   if (heartbeat) fault = *heartbeat;
@@ -180,6 +182,7 @@ void CrashDiagnostics::mountJournal() {
   log("Diagnostics: user filesystem mounted; bounded 8-report journal ready");
   if (pendingValid && !storePending())
     log("Diagnostics: flash commit failed; report remains in retained RAM");
+  if (journal.count) reportCursor = (journal.next + JOURNAL_CAPACITY - 1) % JOURNAL_CAPACITY;
   if (Serial) {
     Serial.print("Diagnostics: watchdog timeout ms="); Serial.println(watchdogReady ? watchdogMs : 0);
     Serial.print("Diagnostics: saved reports="); Serial.println(journal.count + (pendingValid ? 1 : 0));
@@ -205,6 +208,7 @@ void CrashDiagnostics::operationCompleted() {
   if (watchdogReady) mbed::Watchdog::get_instance().kick();
 }
 void CrashDiagnostics::connectionReset() {
+  if (valid(retainedFault) && retainedFault.kind != Heartbeat) return;
   current.kind = ConnectionReset; current.upMs = millis(); seal(current);
   saveRetained(retainedFault, current);
 }

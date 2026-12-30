@@ -49,13 +49,18 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/opta_mqtt_control_v4_0_phase1 tests/firmware-io/diagnostic-record.cpp -o /tmp/test-opta-diagnostics
           /tmp/test-opta-diagnostics
           g++ -std=c++17 -Itests/firmware-io -Ifirmware/opta_mqtt_control_v4_0_phase1 tests/firmware-io/main.cpp firmware/opta_mqtt_control_v4_0_phase1/IoManager.cpp firmware/opta_mqtt_control_v4_0_phase1/TelemetryCodec.cpp -o /tmp/test-opta-inputs
-          /tmp/test-opta-inputs
+          /tmp/test-opta-inputs /tmp/opta-telemetry.json
+          node -e 'const p=JSON.parse(require("fs").readFileSync("/tmp/opta-telemetry.json")); if(p.diagnostics.report.error_status!==4294967295 || p.diagnostics.report.kind!=="mbed_fatal" || p.fan_feedback!==255) throw Error("Invalid diagnostic JSON");'
       - name: Compile the Opta feedback firmware
         run: |
           arduino-cli core update-index
           arduino-cli core install arduino:mbed_opta@4.6.0
           arduino-cli lib install ArduinoMqttClient@0.1.8 Arduino_Opta_Blueprint@0.2.9
           arduino-cli compile --fqbn arduino:mbed_opta:opta firmware/opta_mqtt_control_v4_0_phase1 --output-dir firmware-build
+      - name: Verify linked crash recorder and retained section
+        run: |
+          tool_dir=$(dirname "$(rg --files "$HOME/.arduino15/packages/arduino/tools/arm-none-eabi-gcc" | rg "/arm-none-eabi-nm$" | head -n1)")
+          node scripts/verify-opta-diagnostics.cjs firmware-build/opta_mqtt_control_v4_0_phase1.ino.elf "$tool_dir/arm-none-eabi-nm" "$tool_dir/arm-none-eabi-objdump"
       - uses: actions/upload-artifact@v4
         with:
           name: ElMAJD-Opta-4.8.0-compile-check

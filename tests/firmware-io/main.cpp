@@ -1,10 +1,12 @@
 #include <cassert>
 #include <cstring>
 #include <iostream>
+#include <fstream>
 #include "OptaBlue.h"
 #include "Config.h"
 #include "IoManager.h"
 #include "TelemetryCodec.h"
+#include "DiagnosticCodec.h"
 
 Opta::Controller OptaController;
 int modes[40];
@@ -16,7 +18,7 @@ int analogRead(uint8_t){assert(false && "No analog temperature reading is permit
 void analogReadResolution(int){assert(false && "No ADC setup is permitted");}
 uint32_t millis(){return 0;}
 
-int main(){
+int main(int argc, char** argv){
   std::memset(modes,-1,sizeof(modes));
   IoManager io;io.begin();
   for(unsigned pin=A0;pin<=A7;++pin)assert(modes[pin]==INPUT);
@@ -51,6 +53,14 @@ int main(){
   assert(std::strstr(payload,"\"firmware\":\"4.8.0-crash-diagnostics\""));
   assert(std::strstr(payload,"\"volts\":null,\"temp_c\":null"));
   assert(std::strstr(payload,"\"feed_chains\":65535"));
+  Diagnostics::Record diagnostic{};
+  std::memset(&diagnostic,0xFF,offsetof(Diagnostics::Record,firmware));
+  std::strcpy(diagnostic.firmware,Config::FIRMWARE_VERSION);
+  diagnostic.kind=Diagnostics::MbedFatal;diagnostic.phase=Diagnostics::MqttConnect;
+  Diagnostics::seal(diagnostic);
+  char scratch[900];
+  assert(Diagnostics::appendJson(payload,sizeof(payload),scratch,sizeof(scratch),diagnostic,&diagnostic,true,30000));
+  if(argc>1){std::ofstream fixture(argv[1]);fixture<<payload;assert(fixture.good());}
   exp.readable=false;io.capture(frame);assert(!frame.expansionAvailable);
   assert(TelemetryCodec::encode(frame,"test",false,0,0,payload,sizeof(payload)));
   assert(std::strstr(payload,"\"fan_feedback\":null")&&std::strstr(payload,"\"power_sources\":3")&&std::strstr(payload,"\"expansion_inputs\":null"));

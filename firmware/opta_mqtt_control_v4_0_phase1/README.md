@@ -1,6 +1,10 @@
-# ElMAJD Opta firmware 4.7.0 — connection recovery and field wiring
+# ElMAJD Opta firmware 4.8.0 — crash diagnostics and field wiring
 
 Use every .ino/.cpp/.h file in this folder together. The sketch retains its original folder name. This firmware replaces analog temperature sampling and simulated feeding feedback.
+
+## Crash diagnostics
+
+Version **4.8.0-crash-diagnostics** adds a minimal Mbed error recorder, retained-RAM phase/memory context, an independent hardware watchdog and an eight-incident journal in an existing user filesystem. It never formats or repartitions QSPI. Reports replay through the existing MQTT route to the deployed Supabase `device_crash_reports` table. Read the [storage limitations, exact-build symbols and physical acceptance procedure](../../docs/phase-1/crash-diagnostics-4.8.0.md) before commissioning. No Android update is required.
 
 ## Automatic connection recovery
 
@@ -8,7 +12,7 @@ Version **4.7.0-connection-recovery** adds the owner's approved automatic reset 
 
 The timer uses unsigned `millis()` elapsed time, including counter rollover, and is checked before and after each main loop. A software reset uses `NVIC_SystemReset()` without waiting for network cleanup or serial flushing. The next boot repeats normal setup and retry behavior. If the network remains unavailable, reset cycles repeat. MQTT reachability is the internet proxy; keep-alive detection can delay the start of the timer. This does not test whether Supabase has accepted each message.
 
-As approved, startup sets main-board D0–D3 OFF and clears unsent RAM telemetry. This does not power-cycle the repeater or expansion, add a hardware watchdog, or guarantee recovery if execution is stuck inside a library call. No Android or Supabase update is required; current Android 1.27.0 and `field-io-v4` remain compatible. See the [validation and field procedure](../../docs/phase-1/connection-auto-reset-4.7.0.md).
+As approved, startup sets main-board D0–D3 OFF and clears unsent RAM telemetry. The 4.7.0 software-timer change did not power-cycle the repeater/expansion or handle a stuck library call. Version 4.8.0 adds the separate hardware watchdog described above. No Android or Supabase update is required; current Android 1.27.0 and `field-io-v4` remain compatible. See the [validation and field procedure](../../docs/phase-1/connection-auto-reset-4.7.0.md).
 
 | Main OPTA WiFi terminal | Function |
 | --- | --- |
@@ -56,7 +60,7 @@ Telemetry is published to opta/outputs every five seconds, QoS 0, retain off. Co
 
 Feedback fields: fan_feedback (V1–V8 display bits), cooling_pads (left/right bits), cistern_feedback (C1/C2/C3/C4 bits), power_sources (STEG/generator bits), feed_chains (16 row-major bits), feed_chains_mode=shared_levels, and expansion_inputs (I1–I16). A failed expansion read produces null expansion feedback while main-board power/feeding feedback remain available.
 
-After flashing, confirm 4.7.0-connection-recovery in Communication and test each terminal, especially shared V2/V5 and C1/C2/C3 and pad sides. Android 1.25.1 or later supports this profile; the current build is 1.27.0. New history accumulates without rewriting old measurements or deleting production records. Cistern electrical zero is interpreted as full by app 1.26.1 and later; electrical one is empty.
+After flashing, confirm 4.8.0-crash-diagnostics in Communication and test each terminal, especially shared V2/V5 and C1/C2/C3 and pad sides. Android 1.25.1 or later supports this profile; the current build is 1.27.0. New history accumulates without rewriting old measurements or deleting production records. Cistern electrical zero is interpreted as full by app 1.26.1 and later; electrical one is empty.
 
 This revision changes fan feedback to I1/V4, I2/V1, I3/V8, I4/V3, I5/V6, I6/V7, I7/V2+V5. Earlier profiles retain their previous wiring interpretation in Supabase. Only STEG/generator changeovers notify the phone; other equipment alerts and Gmail alarm fallback are disabled. Feed inventory is cloud-managed: 15 t per silo, one combined delivery in tonnes filling S1 then S2, daily flock × 120 g consumption, equal draw while both have feed. Main LED assignment remains a proposal. See [current delivery notes](../../docs/phase-5/15-combined-feed-clean-live-view.md).
 

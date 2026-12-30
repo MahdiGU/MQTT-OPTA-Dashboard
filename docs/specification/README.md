@@ -21,3 +21,7 @@ python docs/specification/build_specification_v04.py 0.6
 The renderer writes the PDF to `output/pdf/` and regenerates the companion Markdown. After review, copy the PDF into this directory for repository distribution.
 
 The PDF was rendered and reviewed across all 29 pages. Text checks confirmed the contents, page numbering, headings, requirement identifiers, fan mapping, current APK/hash/build evidence and acceptance references. Screenshots use simulated preview readings. Physical phone and field acceptance remain pending.
+
+## Later firmware addendum
+
+[Opta 4.8.0 crash diagnostics and watchdog](../phase-1/crash-diagnostics-4.8.0.md), issued 30 December 2026, supplements the historical PDF with retained capture, mount-only flash journaling, cloud incident storage, restart behavior, exact-build symbol handling and pending physical acceptance. It does not assert that the historical PDF reflects all intervening app/wiring revisions.

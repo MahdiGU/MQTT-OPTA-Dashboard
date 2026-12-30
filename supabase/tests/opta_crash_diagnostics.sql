@@ -1,7 +1,8 @@
 -- Run with the SQL editor / migration-owner role. All fixtures roll back.
 begin;
 do $$
-declare f uuid; h uuid; d text; sample jsonb; before_count bigint; after_count bigint;
+declare f uuid; h uuid; d text; sample jsonb; normalized jsonb; result jsonb;
+  before_count bigint; after_count bigint; member_id uuid;
 begin
   select farm_id,house_id,mqtt_client_id into f,h,d from public.devices where enabled order by created_at limit 1;
   if f is null then raise exception 'An existing pilot device is required'; end if;
@@ -38,5 +39,32 @@ begin
     then raise exception 'RLS missing'; end if;
   if public.ingest_mqtt_message('unknown-test-farm',d,'opta/outputs','{}','unknown',now())->>'accepted'<>'false'
     then raise exception 'Unknown device accepted'; end if;
+  -- Exercise the deployed ingestion route without changing committed live state.
+  select to_jsonb(l) into normalized from public.device_latest l where farm_id=f and device_id=d;
+  normalized:=normalized || jsonb_build_object('captured_at',now()-interval '1 day',
+    'received_at',now(),'boot_id','diagnostics-rollback-test','seq',1,
+    'raw_payload',(normalized->'raw_payload') || sample);
+  result:=public.ingest_mqtt_message((select slug from public.farms where id=f),d,
+    (select telemetry_topic from public.devices where farm_id=f and mqtt_client_id=d),normalized,'unknown',now());
+  if result->>'accepted'<>'true' or (select count(*) from public.device_crash_reports)<>after_count+1
+    then raise exception 'Ingestion route did not persist valid diagnostics'; end if;
+  select user_id into member_id from public.farm_members where farm_id=f limit 1;
+  if member_id is null then raise exception 'Pilot membership fixture required'; end if;
+  perform set_config('request.jwt.claim.sub',member_id::text,true);
+  perform set_config('test.crash_farm',f::text,true);
 end $$;
+set local role authenticated;
+do $$ begin
+  if (select count(*) from public.device_crash_reports where farm_id=current_setting('test.crash_farm')::uuid)<2
+    then raise exception 'Farm member cannot read reports'; end if;
+end $$;
+reset role;
+do $$ begin
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+end $$;
+set local role authenticated;
+do $$ begin
+  if exists(select 1 from public.device_crash_reports) then raise exception 'Cross-farm report leak'; end if;
+end $$;
+reset role;
 rollback;
